@@ -132,3 +132,27 @@ class Corpus(unittest.TestCase):
     def test_micrometres(self):
         self.assertEqual(fdcheck.micrometres([Decimal("29999.9999999997"), None, 30000]),
                          (30000, None, 30000))
+
+
+class Balance(unittest.TestCase):
+    FEED = os.path.join(ROOT, "data", "alkylation", "feed.csv")
+
+    def test_parse_formula(self):
+        self.assertEqual(fdcheck.parse_formula("C8H18"), {"C": 8, "H": 18})
+        self.assertEqual(fdcheck.parse_formula("CH3CH2OH"), {"C": 2, "H": 6, "O": 1})
+
+    def test_alkylation(self):
+        code, rep = run(self.FEED, "--balance", "nu", "--key", "formula", "--value", "component")
+        self.assertEqual(code, 1)
+        ok = {c["check"]: c["ok"] for c in rep["checks"]}
+        self.assertEqual(ok, {"formula -> component": False,
+                              "every element balances (sum of nu x atoms = 0)": True})
+
+    def test_unbalanced(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "r.csv")
+            with open(self.FEED, encoding="utf-8") as f, open(p, "w", encoding="utf-8") as g:
+                g.write(f.read().replace("C8H18", "C8H16"))
+            code, rep = run(p, "--balance", "nu")
+        self.assertEqual(code, 1)
+        self.assertEqual(rep["checks"][0]["findings"], [{"element": "H", "net": "-2"}])

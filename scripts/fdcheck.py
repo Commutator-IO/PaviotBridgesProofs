@@ -21,7 +21,9 @@ import argparse
 import csv
 import json
 import os
+import re
 import sys
+from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -29,7 +31,7 @@ import ifc_to_lean  # noqa: E402
 import sbom_to_lean  # noqa: E402
 
 REPO = "https://github.com/Commutator-IO/PaviotBridgesProofs"
-PIN = "57ae77d9982cf6190de9b71988dc1748bad70a5c"
+PIN = "26198e2609c831f62514b6673f90ceb5ce268675"
 
 # Theorem name -> (file, line) at PIN; `tests/test_fdcheck.py` checks each line against git.
 THEOREMS = {
@@ -41,6 +43,7 @@ THEOREMS = {
     "SpdxDoc.exists_componentTable_iff": ("PaviotBridges/Hua/SBOM/Basic.lean", 120),
     "RealDocs.Nginx.purlSet_spdx_eq": ("PaviotBridges/Hua/SBOM/RealDocs.lean", 294),
     "RealDocs.Nginx.edgeSet_eq": ("PaviotBridges/Hua/SBOM/RealDocs.lean", 306),
+    "Process.mass_balanced_of_balanced": ("PaviotBridges/Hua/Process/Alkylation.lean", 100),
 }
 
 
@@ -102,6 +105,35 @@ def check_csv(path, keys, values, rep):
             fd_violations(rows, lambda r: tuple(r[c] for c in keys),
                           lambda r: tuple(r[c] for c in values)),
             "rows are line numbers of %s" % path)
+
+
+def parse_formula(text):
+    """`C4H10` -> {"C": 4, "H": 10}; an element may repeat, as in `CH3CH2OH`."""
+    if not re.fullmatch(r"(?:[A-Z][a-z]?\d*)+", text):
+        raise SystemExit("not a molecular formula: %r" % text)
+    out = {}
+    for el, n in re.findall(r"([A-Z][a-z]?)(\d*)", text):
+        out[el] = out.get(el, 0) + (int(n) if n else 1)
+    return out
+
+
+def check_balance(path, coef, formula_col, rep):
+    with open(path, newline="", encoding="utf-8") as f:
+        rd = csv.DictReader(f)
+        missing = [c for c in (coef, formula_col) if c not in (rd.fieldnames or [])]
+        if missing:
+            raise SystemExit("columns not in %s: %s" % (path, ", ".join(missing)))
+        rows = [(i + 2, r) for i, r in enumerate(rd)]
+    total = {}
+    for _, r in rows:
+        nu = Fraction(r[coef] or "0")
+        for el, n in parse_formula(r[formula_col]).items():
+            total[el] = total.get(el, 0) + nu * n
+    rep.info.update(elements=sorted(total))
+    rep.add("every element balances (sum of %s x atoms = 0)" % coef,
+            "Process.mass_balanced_of_balanced",
+            [{"element": el, "net": str(v)} for el, v in sorted(total.items()) if v != 0],
+            "when every element balances, mass balances too, whatever the atomic masses")
 
 
 # --- IFC ------------------------------------------------------------------------------------
@@ -230,6 +262,11 @@ def main(argv=None):
     ap.add_argument("files", nargs="+")
     ap.add_argument("--key", help="CSV: comma-separated key columns")
     ap.add_argument("--value", help="CSV: comma-separated value columns")
+    ap.add_argument("--balance", metavar="COLUMN",
+                    help="CSV: check that the reaction with these stoichiometric coefficients "
+                    "balances every element of the formula column")
+    ap.add_argument("--formula", default="formula", help="CSV: the formula column (default: "
+                    "formula)")
     ap.add_argument("--json", action="store_true", help="print a JSON report")
     a = ap.parse_args(argv)
     kinds = [kind(p) for p in a.files]
@@ -241,9 +278,12 @@ def main(argv=None):
         cdx = a.files[kinds.index("cdx")]
         check_sbom(spdx, cdx, rep)
     elif kinds == ["csv"]:
-        if not (a.key and a.value):
-            raise SystemExit("a CSV table needs --key and --value")
-        check_csv(a.files[0], a.key.split(","), a.value.split(","), rep)
+        if not (a.key and a.value) and not a.balance:
+            raise SystemExit("a CSV table needs --key and --value, or --balance")
+        if a.key and a.value:
+            check_csv(a.files[0], a.key.split(","), a.value.split(","), rep)
+        if a.balance:
+            check_balance(a.files[0], a.balance, a.formula, rep)
     else:
         raise SystemExit("expected one IFC file, one SPDX and one CycloneDX document, or one CSV "
                          "table; got %s" % ", ".join(kinds))

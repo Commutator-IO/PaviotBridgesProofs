@@ -117,6 +117,11 @@ Details, divergences and the review are in [`docs/paviot-2026/`](docs/paviot-202
     the profile name determines the area and the material name the Young modulus, so the
     analytical tables exist (`exists_tables_iff`); the file gives no yield strength, and one
     profile (`UU 150/75/125/8/6/12/0/0`, used by one bar) has no number for two dimensions.
+  - `Process/Alkylation.lean`: a refinery stream. The alkylation `i-C₄H₁₀ + C₄H₈ → C₈H₁₈`
+    balances every element, and an element balance gives the mass balance whatever the atomic
+    masses; molar masses come from a table keyed by formula, but isobutane and n-butane share
+    C₄H₁₀, so no formula-keyed table carries what tells them apart (the tertiary carbon where the
+    reaction takes place).
 - `Challenge.lean`: the trusted statements, written with Mathlib alone and left unproved.
 - `Solution.lean`: the same statements, proved through the library. `lake comparator`
   (`comparator.json`) checks that they match and use only `propext`, `Quot.sound` and
@@ -136,6 +141,7 @@ pipeline; `--json` gives a machine-readable report.
 python3 -I scripts/fdcheck.py Mymodel.ifc
 python3 -I scripts/fdcheck.py requests.spdx.json requests.cdx.json
 python3 -I scripts/fdcheck.py sections.csv --key profile --value area
+python3 -I scripts/fdcheck.py data/alkylation/feed.csv --balance nu --key formula --value component
 ```
 
 On an IFC model it checks that the profile name determines the section and the material name the
@@ -144,7 +150,10 @@ profile, that the profiles in use have every dimension, and that the materials s
 On Dlubal's `Mymodel.ifc` the last two fail, as `RealIfc` proves. On an SPDX and a CycloneDX
 document of the same artefact it checks the package-URL dependency of each
 (`SpdxDoc.exists_componentTable_iff`) and compares their package URLs and dependency edges. On a
-CSV table it checks any functional dependency given by `--key` and `--value`. Manifests and
+CSV table it checks any functional dependency given by `--key` and `--value`, and with
+`--balance COLUMN` that the reaction with these stoichiometric coefficients balances every
+element of the `formula` column (`Process.mass_balanced_of_balanced`). On the alkylation feed
+the balance passes and `formula -> component` fails on isobutane and n-butane. Manifests and
 lockfiles come with #12.
 
 An IFC bar without a profile set takes the profile its geometry sweeps (through shared
