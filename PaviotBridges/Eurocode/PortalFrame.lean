@@ -50,25 +50,40 @@ inductive PortalElement
 
 open PortalElement
 
+/-- Profile name of an element. -/
+def profileOf : PortalElement → String
+  | cladding => "sandwich panel"
+  | _ => "IPE 300"
+
+/-- Grade name of an element. -/
+def gradeOf : PortalElement → String
+  | cladding => "panel"
+  | _ => "S355"
+
+/-- Cross-section area of an element, in mm². -/
+noncomputable def areaOf : PortalElement → ℝ
+  | cladding => 0
+  | _ => 5381
+
+/-- Yield strength of an element, in N/mm². -/
+noncomputable def fyOf : PortalElement → ℝ
+  | cladding => 0
+  | _ => 355
+
+/-- Elastic modulus of an element, in N/mm². -/
+noncomputable def eOf : PortalElement → ℝ
+  | cladding => 0
+  | _ => 210000
+
 /-- The BIM view of the portal frame. -/
 noncomputable def portalBim : BimModel where
   Member := PortalElement
-  profile
-    | cladding => "sandwich panel"
-    | _ => "IPE 300"
-  grade
-    | cladding => "panel"
-    | _ => "S355"
+  profile := profileOf
+  grade := gradeOf
   structural e := e ≠ cladding
-  area
-    | cladding => 0
-    | _ => 5381
-  fy
-    | cladding => 0
-    | _ => 355
-  E
-    | cladding => 0
-    | _ => 210000
+  area := areaOf
+  fy := fyOf
+  E := eOf
 
 /-- The bars of the analytical model: the elements other than the cladding. -/
 abbrev PortalBar : Type := {e : PortalElement // e ≠ cladding}
@@ -91,12 +106,16 @@ noncomputable def portalAnalytical : AnalyticalModel where
   mat_surjective _ := ⟨⟨beam, by decide⟩, rfl⟩
 
 theorem portalBim_gradeFD : portalBim.GradeFD := by
-  intro m n h
-  cases m <;> cases n <;> simp_all [portalBim]
+  intro (m : PortalElement) (n : PortalElement) h
+  change gradeOf m = gradeOf n at h
+  change fyOf m = fyOf n ∧ eOf m = eOf n
+  cases m <;> cases n <;> simp_all [gradeOf, fyOf, eOf]
 
 theorem portalBim_profileFD : portalBim.ProfileFD := by
-  intro m n h
-  cases m <;> cases n <;> simp_all [portalBim]
+  intro (m : PortalElement) (n : PortalElement) h
+  change profileOf m = profileOf n at h
+  change areaOf m = areaOf n
+  cases m <;> cases n <;> simp_all [profileOf, areaOf]
 
 /-- The BIM properties of the frame come from a section table and a material table. -/
 theorem portalBim_exists_tables :
@@ -122,7 +141,17 @@ theorem portalAnalytical_flatten_eq (b : portalAnalytical.Bar) :
       portalAnalytical.flatten.fy b = portalBim.fy b.1 ∧
       portalAnalytical.flatten.E b = portalBim.E b.1 := by
   obtain ⟨e, he⟩ := b
-  cases e <;> simp_all [portalBim, portalAnalytical, AnalyticalModel.flatten]
+  refine ⟨he, ?_, ?_, ?_, ?_, ?_⟩
+  · change "IPE 300" = profileOf e
+    cases e <;> first | rfl | exact absurd rfl he
+  · change "S355" = gradeOf e
+    cases e <;> first | rfl | exact absurd rfl he
+  · change (5381 : ℝ) = areaOf e
+    cases e <;> first | rfl | exact absurd rfl he
+  · change (355 : ℝ) = fyOf e
+    cases e <;> first | rfl | exact absurd rfl he
+  · change (210000 : ℝ) = eOf e
+    cases e <;> first | rfl | exact absurd rfl he
 
 /-- **The obstruction.** The cladding panel has no analytical counterpart. -/
 theorem portalBim_not_surjective_structural :
@@ -141,29 +170,34 @@ def beamBar : portalAnalytical.Bar := ⟨beam, by decide⟩
 theorem column_compression_passes :
     UlsHolds 1200000 (compressionResistance (portalAnalytical.area (portalAnalytical.sec
       leftColumnBar)) (portalAnalytical.fy (portalAnalytical.mat leftColumnBar)) 1) := by
-  norm_num [UlsHolds, compressionResistance, portalAnalytical]
+  unfold UlsHolds compressionResistance
+  change (1200000 : ℝ) ≤ 5381 * 355 / 1
+  norm_num
 
 /-- The same cross-section does not resist 2000 kN. -/
 theorem column_compression_fails :
     ¬ UlsHolds 2000000 (compressionResistance (portalAnalytical.area (portalAnalytical.sec
       leftColumnBar)) (portalAnalytical.fy (portalAnalytical.mat leftColumnBar)) 1) := by
-  norm_num [UlsHolds, compressionResistance, portalAnalytical]
+  unfold UlsHolds compressionResistance
+  change ¬ (2000000 : ℝ) ≤ 5381 * 355 / 1
+  norm_num
 
 /-- The compression check transferred to the BIM member. -/
 theorem column_compression_passes_bim :
     UlsHolds 1200000
       (compressionResistance (portalBim.area leftColumn) (portalBim.fy leftColumn) 1) := by
-  norm_num [UlsHolds, compressionResistance, portalBim]
+  unfold UlsHolds compressionResistance
+  change (1200000 : ℝ) ≤ 5381 * 355 / 1
+  norm_num
 
 /-- EN 1993-1-1 §6.2.3 with `γ_M0 = 1.0`: the beam bar carries 1500 kN in tension. -/
 theorem beam_tension_passes : portalAnalytical.barTensionCheck 1 beamBar 1500000 := by
-  norm_num [AnalyticalModel.barTensionCheck, TensionCheck, UlsHolds, tensionResistance,
-    portalAnalytical]
+  unfold AnalyticalModel.barTensionCheck TensionCheck UlsHolds tensionResistance
+  change (1500000 : ℝ) ≤ 5381 * 355 / 1
+  norm_num
 
 /-- The tension check transferred, through the flattening, to the BIM member. -/
-theorem beam_tension_passes_bim : portalBim.bimTensionCheck 1 beam 1500000 := by
-  have h := (bimTensionCheck_flatten portalAnalytical 1 beamBar 1500000).2 beam_tension_passes
-  simpa [BimModel.bimTensionCheck, AnalyticalModel.flatten, portalAnalytical, portalBim,
-    beamBar] using h
+theorem beam_tension_passes_bim : portalBim.bimTensionCheck 1 beam 1500000 :=
+  (bimTensionCheck_flatten portalAnalytical 1 beamBar 1500000).2 beam_tension_passes
 
 end PaviotBridges.Eurocode.PortalFrame

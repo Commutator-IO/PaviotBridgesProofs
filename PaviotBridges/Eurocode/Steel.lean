@@ -113,6 +113,8 @@ theorem example_fails : ¬ TensionCheck 800000 2000 355 1 := by
 
 /-- The beam of `twoMemberBim` (5381 mm², S355, `γ_M0 = 1`) carries 1500 kN in tension. -/
 theorem twoMemberBim_beam_passes : twoMemberBim.bimTensionCheck 1 true 1500000 := by
-  norm_num [BimModel.bimTensionCheck, TensionCheck, UlsHolds, tensionResistance, twoMemberBim]
+  unfold BimModel.bimTensionCheck TensionCheck UlsHolds tensionResistance
+  change (1500000 : ℝ) ≤ 5381 * 355 / 1
+  norm_num
 
 end PaviotBridges.Eurocode
