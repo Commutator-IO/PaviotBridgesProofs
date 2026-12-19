@@ -285,36 +285,20 @@ satisfied by every flattening.\footnote{\CT{469}{of\_fd\_of\_flatten}.}} Appendi
 \section{Classifying toposes}
 \label{sec:topos}
 
-\hua{The essential result is that of Section~\ref{sec:cat}, which holds in every regular
-category: building $\mathrm{Material}$ as an image and factoring through it needs images stable
-under pullback, and nothing more. For a regular theory the classifying topos is the topos of
-sheaves on its syntactic regular category, so the statement on toposes follows from the regular
-one. It is given here because it is the form Paviot, Fortineau and Lamouri chose.}
+\hua{The result that matters is that of Section~\ref{sec:cat}, valid in every regular category.
+For a regular theory the classifying topos is the topos of sheaves on its syntactic regular
+category, so the statement below follows from it; it is checked because it is the form the
+article chose. For data, it covers families of tables at once: a bill of materials per revision,
+or a table per site that agrees where the sites overlap.}
 
-\hua{What this level adds for data is a family of tables rather than one. A model in the topos
-of presheaves on a poset of revisions is a bill of materials per revision, with a restriction
-from each revision to the earlier ones; a model in a topos of sheaves on the sites of a company is
-a table per site that agrees where the sites overlap. Since the two classifying toposes are
-equivalent, the normalisation is valid for all such families at once, compatibly with the
-restrictions, and not only for one table.}
-
-The lean-pool library~\cite{leanpool} develops geometric logic over Mathlib's first-order
-languages and the classifying sites of geometric theories~\cite{makkaireyes1977,johnstone2002}. Its languages have one sort, so each theory is encoded in the
-usual way: one unary relation per sort, axioms saying that every element has exactly one sort,
-and typing axioms for each attribute. \hua{The encoding is faithful on set-models: the encoding
-of a flat structure is a model of $\T_A$ exactly when the structure satisfies the FD,\footnote{\CL{248}{isSetModel\_encA\_iff}.} and every set-model of the encoded $\T_A$ or $\T_B$ decodes to
-a many-sorted model.\footnote{\CL{302}{decModelA}, \CL{554}{decModelB}.}}
-
-On a classifying site of $\T_{A'}$, the topology that classifies $\T_A=\T_{A'}+\mathrm{FD}$ is the
-smallest finer topology for which the sheafified generic model satisfies the FD, and every
-geometric morphism whose inverse image sends the generic model to a model of $\T_A$ factors
-through it.\footnote{\CL{599}{fd\_largestSubtopos}.} \paviot{So $\E_{\T_A}$ is the largest subtopos of
-$\E_{\T_{A'}}$ in which the FD holds, as Sections~4.5 and~5.2.4 state.}{\S4.5, \S5.2.4} The further claim that this subtopos is
-equivalent to $\E_{\T_B}$ is Proposition~5.1 at the level of toposes. \hua{Lean proves it.\footnote{\CU{388}{moritaEquivalent\_TA\_TB}.}
+The lean-pool library~\cite{leanpool} encodes each theory in one-sorted geometric logic, with one
+unary relation per sort; \hua{the encoding is faithful on set-models.\footnote{\CL{248}{isSetModel\_encA\_iff}, \CL{302}{decModelA}, \CL{554}{decModelB}.}}
+\paviot{$\E_{\T_A}$ is the largest subtopos of $\E_{\T_{A'}}$ in which the FD holds}{\S4.5,
+\S5.2.4},\footnote{\CL{599}{fd\_largestSubtopos}.} and \hua{it is equivalent to $\E_{\T_B}$,
+which is Proposition~5.1 at the level of toposes.\footnote{\CU{388}{moritaEquivalent\_TA\_TB}.}
 The proof builds two translations between the encoded theories in every topos of sheaves, inverse
-to each other on models and commuting with inverse images; Appendix~2 gives it in full. The
-proof uses Morita equivalence in the sense of classifying toposes and the construction of the
-classifying topos from a site~\cite{makkaireyes1977,johnstone2002}.}
+to each other on models and commuting with inverse images. It uses only the construction of the
+classifying topos from a site~\cite{makkaireyes1977,johnstone2002}; Appendix~2 gives it in full.}
 
 \section{Solver checks as theorems}
 \label{sec:solver}
