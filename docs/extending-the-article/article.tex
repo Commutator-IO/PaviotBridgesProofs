@@ -97,6 +97,45 @@ each Lean name links to its declaration and is coloured by the author of the cod
 \textcolor{penPaviot}{green} for those of Paviot, Fortineau and Lamouri, with the place in their
 article in the margin, \textcolor{penHua}{blue} for the extensions of this note.
 
+Figure~\ref{fig:deps} shows how the Lean modules depend on each other. The lemma
+\PM{573}{exists\_normalization\_iff} of the set-level module is reused as the restoring
+condition by the pedagogical checks, by the classifying toposes and by both extensions.
+\texttt{Classifying} is the only module that depends on lean-pool~\cite{leanpool}.
+\texttt{Categorical} and \texttt{Industrial} depend on Mathlib alone, and the statements that the
+comparator checks (\texttt{Challenge.lean}) import Mathlib alone.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=stealth,
+  m/.style={draw,rounded corners,inner sep=3pt,fill=white},
+  pv/.style={m,draw=penPaviot,text=penPaviot},
+  hu/.style={m,draw=penHua,text=penHua},
+  ext/.style={m,fill=black!5}]
+\node[ext,minimum width=13.6cm] (ml) at (-0.3,0) {Mathlib v4.36.0 (imported by every module)};
+\node[ext,align=center] (lp) at (-5.6,1.5) {lean-pool \texttt{27074af}\\\texttt{ClassifyingTopoi}};
+\node[pv] (pm) at (-2.0,1.5) {\texttt{PartMaterial}};
+\node[pv] (ct) at (2.0,1.5) {\texttt{Categorical}};
+\node[pv] (in) at (4.8,1.5) {\texttt{Industrial}};
+\node[pv] (cl) at (-6.0,3.0) {\texttt{Classifying}};
+\node[pv] (pc) at (-3.2,3.0) {\texttt{PedagogicalChecks}};
+\node[hu] (eb) at (0.4,3.0) {\texttt{Eurocode.Basic}};
+\node[hu] (sb) at (3.4,3.0) {\texttt{SBOM.Basic}};
+\node[hu] (sv) at (5.8,3.0) {\texttt{SBOM.Vex}};
+\node[hu] (es) at (0.4,4.2) {\texttt{Eurocode.Steel}};
+\node[hu] (ep) at (0.4,5.4) {\texttt{Eurocode.PortalFrame}};
+\node[hu] (sr) at (3.4,4.4) {\texttt{SBOM.Requests}};
+\node[hu] (vb) at (5.8,5.4) {\texttt{SBOM.VexBridge}};
+\draw[->] (cl) -- (pm); \draw[->] (cl) -- (lp);
+\draw[->] (pc) -- (pm); \draw[->] (eb) -- (pm); \draw[->] (sb) -- (pm);
+\draw[->] (es) -- (eb); \draw[->] (ep) -- (es);
+\draw[->] (sr) -- (sb); \draw[->] (sr) -- (sv); \draw[->] (vb) -- (sv);
+\end{tikzpicture}
+\caption{Lean modules of the repository and their imports, an arrow going from a module to a
+module it imports. Green: the article's theories (\texttt{Paviot2026}); blue: the extensions
+(\texttt{Hua}). Every module also imports Mathlib.}
+\label{fig:deps}
+\end{figure}
+
 \section{Models in sets}
 \label{sec:set}
 

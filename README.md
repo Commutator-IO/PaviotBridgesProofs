@@ -56,6 +56,54 @@ Details, divergences and the review are in [`docs/paviot-2026/`](docs/paviot-202
   `Classical.choice`.
 - `scripts/CheckAxioms.lean`: the axiom check run by the CI.
 
+## Module dependencies
+
+Arrows go from a module to the modules it imports. Every module imports Mathlib (v4.36.0), so Mathlib is left out of the graph. The root `PaviotBridges.lean` imports every leaf, and `Solution.lean` imports the root.
+
+```mermaid
+flowchart BT
+  subgraph LP["lean-pool @ 27074af (ToposTheoreticBridges.ClassifyingTopoi)"]
+    LP1[TypeSemantics]
+    LP2[Quotients]
+    LP3[Bridges]
+    LP4[Unconditional]
+  end
+  subgraph P["Paviot2026 — the paper"]
+    PM[PartMaterial]
+    PC[PedagogicalChecks]
+    CT[Categorical]
+    CL[Classifying]
+    IN[Industrial]
+  end
+  subgraph H["Hua — extensions"]
+    EB[Eurocode.Basic]
+    ES[Eurocode.Steel]
+    EP[Eurocode.PortalFrame]
+    SB[SBOM.Basic]
+    SV[SBOM.Vex]
+    SR[SBOM.Requests]
+    VB[SBOM.VexBridge]
+  end
+  PC --> PM
+  CL --> PM
+  CL --> LP1 & LP2 & LP3 & LP4
+  EB --> PM
+  ES --> EB
+  EP --> ES
+  SB --> PM
+  SR --> SB
+  SR --> SV
+  VB --> SV
+  Challenge[Challenge.lean<br/>Mathlib only]
+```
+
+What the graph shows:
+
+- `PartMaterial` holds `exists_normalization_iff`. Four modules reuse it as their restoring condition: `PedagogicalChecks`, `Classifying`, `Eurocode.Basic` (twice, for grade and profile) and `SBOM.Basic` (for the package URL).
+- `Categorical` (Proposition 5.1 in a category with effective-epi/mono factorisations) and `Industrial` (the solver checks of Section 6) depend on Mathlib alone. `Categorical` does not import `PartMaterial`; its `Type` instance covers the set case independently.
+- `Classifying` is the only module that depends on lean-pool, and through lean-pool on Tau Ceti (aa3cfad). It uses `exists_isClassifyingSite`, `IsClassifyingSite.quotient`, `quotientTopology`, `quotientTopology_le_iff`, `CatStructure.isModel_map_iff_isIso`, `isSheaf_rightAdjoint_of_isModel`, `MoritaEquivalent` and `exists_orderIso_quotients_of_moritaEquivalent`. It does not import `Categorical`, because the topos case of Proposition 5.1 is only reduced to a Morita equivalence, not proved.
+- `Challenge.lean` imports Mathlib alone, so the comparator covers the statements about sets and categories. It does not cover those of `Classifying` or of `Hua/`.
+
 ## Relation to other libraries
 
 [lean-pool](https://github.com/LeanPool/lean-pool) is a dependency, pinned in `lakefile.toml`
