@@ -36,6 +36,7 @@
 \newcommand{\EB}[2]{\LL{Hua/Eurocode/Basic}{#1}{#2}}
 \newcommand{\ES}[2]{\LL{Hua/Eurocode/Steel}{#1}{#2}}
 \newcommand{\EP}[2]{\LL{Hua/Eurocode/PortalFrame}{#1}{#2}}
+\newcommand{\doi}[1]{doi:\href{https://doi.org/#1}{#1}}
 \newcommand{\T}{\mathbb{T}}
 \newcommand{\E}{\mathcal{E}}
 
@@ -84,12 +85,23 @@ wrong yield strength in a design check, a missing component in a vulnerability r
 Paviot, Fortineau and Lamouri~\cite{paviot2026} propose to state each schema as a logical theory
 and to verify the translations once and for all. Their checks are run with the Z3 solver on
 encodings that are not public. This article verifies their mathematical claims with a proof
-assistant, Lean~4, and applies the same method to two other engineering settings. Its
-contributions are:
+assistant, Lean~4, and applies the same method to two other engineering settings.
+
+\hua{The set-level core of the question is classical. In the relational model~\cite{codd1970}, a
+relation satisfying a functional dependency $X\to Y$ is the join of its projections on $XY$ and
+on $X$ with the remaining attributes~\cite{heath1971}, and lossless decompositions were
+characterised soon after~\cite{rissanen1977,aho1979}. A flat parts table normalises into parts
+and materials exactly in this way. Treating schemas as categories and translations between them
+as functors, with data migration that is correct by construction, is the programme of
+Spivak~\cite{spivak2012} and of the CQL tool~\cite{schultz2017}. What this article adds is a
+machine-checked verification of the claims of Paviot, Fortineau and Lamouri, including their
+categorical and topos-theoretic form, an analysis of their solver checks, and the transfer of the
+same condition to engineering checks on BIM and software bills of materials.} Its contributions
+are:
 \begin{enumerate}
 \item a machine-checked proof that the functional dependency of the flat schema is necessary and
-  sufficient for normalisation, and that it is the weakest such condition
-  (Sections~\ref{sec:set} and~\ref{sec:cat});
+  sufficient for normalisation, the classical decomposition theorem in this setting, and that it
+  is the weakest such condition (Sections~\ref{sec:set} and~\ref{sec:cat});
 \item an extension of the main result from sets to regular categories, and its reduction for
   classifying toposes (Sections~\ref{sec:cat} and~\ref{sec:topos});
 \item a reconstruction of the solver checks as theorems, which shows which ones follow from the
@@ -180,7 +192,8 @@ single density?'', has an answer on the other, ``is the material table well defi
 sections below check that this translation is exact: first for tables of sets, then in any
 category, then for the toposes of the article.}
 
-Models of $\T_A$ and $\T_B$ in \texttt{Type} are many-sorted Lean structures; homomorphisms are
+\hua{In database terms the result of this section is Heath's decomposition
+theorem~\cite{heath1971} for the schemas of the article.} Models of $\T_A$ and $\T_B$ in \texttt{Type} are many-sorted Lean structures; homomorphisms are
 families of maps commuting with every function symbol. Flattening a normalised model (composing
 the material map with designation and density) is a functor \PM{266}{flatten}, and
 \paviot{Lean proves it full, faithful and essentially surjective
@@ -549,6 +562,20 @@ takes full responsibility for the content of the publication.
 \begin{thebibliography}{99}
 \bibitem{paviot2026} T.~Paviot, V.~Fortineau, S.~Lamouri, \emph{Toposes as Bridges for Verifying
 Semantic Interoperability Across Lifecycle Bill-of-Materials Views}, arXiv:2612.25357v1, 2026.
+\bibitem{codd1970} E.~F.~Codd, \emph{A relational model of data for large shared data banks},
+Communications of the ACM 13(6) (1970) 377--387, \doi{10.1145/362384.362685}.
+\bibitem{heath1971} I.~J.~Heath, \emph{Unacceptable file operations in a relational data base},
+Proceedings of the 1971 ACM SIGFIDET Workshop on Data Description, Access and Control, 1971,
+\doi{10.1145/1734714.1734717}.
+\bibitem{rissanen1977} J.~Rissanen, \emph{Independent components of relations}, ACM Transactions
+on Database Systems 2(4) (1977) 317--325, \doi{10.1145/320576.320580}.
+\bibitem{aho1979} A.~V.~Aho, C.~Beeri, J.~D.~Ullman, \emph{The theory of joins in relational
+databases}, ACM Transactions on Database Systems 4(3) (1979) 297--314,
+\doi{10.1145/320083.320091}.
+\bibitem{spivak2012} D.~I.~Spivak, \emph{Functorial data migration}, Information and Computation
+217 (2012) 31--51, \doi{10.1016/j.ic.2012.05.001}.
+\bibitem{schultz2017} P.~Schultz, R.~Wisnesky, \emph{Algebraic data integration}, Journal of
+Functional Programming 27 (2017), \doi{10.1017/S0956796817000168}.
 \bibitem{mathlib} The mathlib Community, \emph{The Lean mathematical library}, CPP 2020,
 doi:10.1145/3372885.3373824.
 \bibitem{leanpool} LeanPool, \emph{Topos-theoretic bridges for presheaf topoi} and
