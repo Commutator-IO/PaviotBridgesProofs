@@ -103,6 +103,9 @@ Details, divergences and the review are in [`docs/paviot-2026/`](docs/paviot-202
   - `SBOM/RealDocs.lean`: on these data, checked by the kernel: both formats list the same
     package URLs (the SPDX file of the image adds the image's own) and the same dependency edges,
     the package-URL dependency holds in each, and the counts (6 and 4; 151, 150 and 400).
+  - `SBOM/Data/NginxTrivy.lean`, `SBOM/ToolPair.lean`: the same image read by Trivy 0.77.0, and
+    the comparison with Syft: the package URL is not a shared key (32 of 149 agree as strings), the
+    name and version are; Trivy's 320 edges are among Syft's 400.
   - `SBOM/Vex.lean`: when a component proof applies to an SBOM entry, and when a VEX statement
     may cite it (issue #3).
   - `SBOM/Nginx2Root.lean`: what a bill of materials decides about CVE-2026-123007 (NGINX2Root):
@@ -179,13 +182,8 @@ Arrows go from a module to the modules it imports. Every module imports Mathlib 
 
 ```mermaid
 flowchart BT
-  subgraph LP["lean-pool @ 99dbe30, head of PR 1429 (ToposTheoreticBridges)"]
-    LP1[TypeSemantics]
-    LP2[Quotients]
-    LP3[Bridges]
-    LP4[Unconditional]
-    LP5[SheafRegular]
-  end
+  LP["lean-pool @ 14aa6ad<br/>ClassifyingTopoi: TypeSemantics,<br/>Quotients, Bridges, Unconditional"]
+  VS["Vendor.SheafRegular<br/>(lean-pool PR 1429, copied until merged)"]
   subgraph P["Paviot2026 — the paper"]
     PM[PartMaterial]
     PC[PedagogicalChecks]
@@ -214,11 +212,14 @@ flowchart BT
     DR[SBOM.Data.Requests]
     DN[SBOM.Data.Nginx]
     RD[SBOM.RealDocs]
+    DT[SBOM.Data.NginxTrivy]
+    TP[SBOM.ToolPair]
+    PA[Process.Alkylation]
   end
   PC --> PM
   CL --> PM
   CL --> CT
-  CL --> LP1 & LP2 & LP3 & LP4 & LP5
+  CL --> LP & VS
   CM --> CL
   CE --> CM & DC
   CR --> CE
@@ -235,14 +236,16 @@ flowchart BT
   SR --> SV
   RD --> SB & SR & DR & DN
   VB --> SV
+  TP --> RD & DT
+  PA --> PM
   Challenge[Challenge.lean<br/>Mathlib only]
 ```
 
 What the graph shows:
 
-- `PartMaterial` holds `exists_normalization_iff`. Five modules reuse it: `PedagogicalChecks`, `Classifying`, `Industrial` (the engineering view as a normalised table), `Eurocode.Basic` (twice, for grade and profile) and `SBOM.Basic` (for the package URL).
+- `PartMaterial` holds `exists_normalization_iff`. Six modules reuse it: `PedagogicalChecks`, `Classifying`, `Industrial` (the engineering view as a normalised table), `Eurocode.Basic` (twice, for grade and profile), `SBOM.Basic` (for the package URL) and `Process.Alkylation` (for the formula).
 - `Categorical` (Proposition 5.1 in a category with effective-epi/mono factorisations) and `Industrial` (the solver checks of Section 6) depend on Mathlib alone. `Categorical` does not import `PartMaterial`; its `Type` instance covers the set case independently.
-- `Classifying` and the `Classifying*` modules built on it are the only modules that depend on lean-pool, and through lean-pool on Tau Ceti (aa3cfad). `Classifying` uses `exists_isClassifyingSite`, `IsClassifyingSite.quotient`, `quotientTopology`, `quotientTopology_le_iff`, `CatStructure.isModel_map_iff_isIso`, `isSheaf_rightAdjoint_of_isModel`, `MoritaEquivalent` and `exists_orderIso_quotients_of_moritaEquivalent`. It imports `Categorical` and lean-pool's `SheafRegular` (a sheaf topos is a regular category), so Proposition 5.1 holds for many-sorted models in every sheaf topos. `ClassifyingMorita` builds on it toward the Morita equivalence, which the chain `ClassifyingEncode`, `ClassifyingRoundTrip`, `ClassifyingCongr`, `ClassifyingNatural`, `ClassifyingUnconditional` completes. `DisjointCover` depends on Mathlib alone.
+- `Classifying` and the `Classifying*` modules built on it are the only modules that depend on lean-pool, and through lean-pool on Tau Ceti (aa3cfad). `Classifying` uses `exists_isClassifyingSite`, `IsClassifyingSite.quotient`, `quotientTopology`, `quotientTopology_le_iff`, `CatStructure.isModel_map_iff_isIso`, `isSheaf_rightAdjoint_of_isModel`, `MoritaEquivalent` and `exists_orderIso_quotients_of_moritaEquivalent`. It imports `Categorical` and `Vendor.SheafRegular` (a sheaf topos is a regular category; lean-pool's `regular_sheaf`, copied until its PR merges), so Proposition 5.1 holds for many-sorted models in every sheaf topos. `ClassifyingMorita` builds on it toward the Morita equivalence, which the chain `ClassifyingEncode`, `ClassifyingRoundTrip`, `ClassifyingCongr`, `ClassifyingNatural`, `ClassifyingUnconditional` completes. `DisjointCover` depends on Mathlib alone.
 - `Challenge.lean` imports Mathlib alone, so the comparator covers the statements about sets and categories. It does not cover those of `Classifying` or of `Hua/`.
 
 ## Relation to other libraries
