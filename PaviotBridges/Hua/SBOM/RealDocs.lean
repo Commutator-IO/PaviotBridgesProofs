@@ -241,7 +241,7 @@ theorem requestsDoc_purl_mem (p : ReqPkg) : requestsDoc.purl p ∈ purlSet purls
 theorem mem_edgeSet_iff (p q : ReqPkg) :
     (requestsDoc.purl p, requestsDoc.purl q) ∈ edgeSet purls spdxEdges ↔
       requestsDoc.dependsOn p q := by
-  show _ ↔ p = .requests ∧ q ≠ .requests
+  change _ ↔ p = .requests ∧ q ≠ .requests
   cases p <;> cases q <;> decide +kernel
 
 end Requests
