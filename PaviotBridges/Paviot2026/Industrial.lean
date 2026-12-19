@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Mathlib
+public import PaviotBridges.Paviot2026.PartMaterial
 
 /-!
 # The eBOM, mBOM and sBOM bridges (Paviot–Fortineau–Lamouri 2026, Section 6)
@@ -78,6 +79,18 @@ structure ServView (Str : Type) where
   repairableSurj : ∀ su, suIsRepairable su = true → ∃ mt, mtSuRef mt = su
 
 variable {Str Re : Type} {make buy : Str}
+
+/-- The engineering view is a normalised model in the sense of Section 5: its parts, read through
+their material references, satisfy the material functional dependency. This is the
+Part–Material normalisation lemma `exists_normalization_iff`, with TE-2 and TE-5 as the
+injectivity and surjectivity of the normalised table. -/
+theorem EngView.flat_fd (E : EngView Str Re) (p q : E.DesignPart)
+    (h : E.emDesignation (E.dpMatRef p) = E.emDesignation (E.dpMatRef q)) :
+    E.emDensity (E.dpMatRef p) = E.emDensity (E.dpMatRef q) :=
+  (exists_normalization_iff (fun p ↦ E.emDesignation (E.dpMatRef p))
+    (fun p ↦ E.emDensity (E.dpMatRef p))).1
+    ⟨E.EngMaterial, E.dpMatRef, E.emDesignation, E.emDensity, E.te2, E.te5, fun _ ↦ rfl,
+      fun _ ↦ rfl⟩ p q h
 
 /-- The printed part of the bridge `𝕋_E ↔ 𝕋_M` (Section 6.3, Table 7). -/
 structure BridgeEM (E : EngView Str Re) (M : ManufView Str Re make) where
