@@ -30,7 +30,7 @@ jobs:
           mkdir -p _site
           cp site/index.html site/og.png _site/
           tectonic docs/extending-the-article/article.tex
-          cp docs/extending-the-article/article.pdf _site/toposes-as-bridges-lean.pdf
+          cp docs/extending-the-article/article.pdf _site/functional-dependencies-lean.pdf
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
