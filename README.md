@@ -65,7 +65,7 @@ interpretations the paper prints, as theorems about all structures in `Type` (mo
 | Table 14, pedagogical Tests 1–7 | `test1_consistent` … `test7_density_coherence` | proved |
 | Tables 8, 9, 15, industrial B2, B5, B7, C3, C6, D1, D2, D4, D5, D7 | `Industrial.*` | proved from the printed axioms (C6 on the bridged fragment) |
 | Proposition 5.1 in every Grothendieck topos | `Classifying.nonempty_equivalence_sheaf`, `Classifying.exists_iso_flatten_iff_sheaf` | proved for sheaves on any small site, through lean-pool's `regular_sheaf` |
-| Appendix A's common definitional extension | `PreModelC.extA_iff_extB`, `ModelC.equivB`, `ModelC.toModelB_toModelC`, `ModelC.forgetA_isEquivalence`, `ModelC.equivA`, `ModelA.extend`, `ModelC.forgetAIso` | proved in `Set`: the two extensions have the same models, and each reduct is an equivalence; preservation of classifying toposes (Caramello, Chapter 2) not formalised |
+| Appendix A's common definitional extension | `PreModelC.extA_iff_extB`, `ModelC.equivB`, `ModelC.toModelB_toModelC`, `ModelC.forgetA_isEquivalence`, `ModelC.equivA`, `ModelA.extend`, `ModelC.forgetAIso` | proved in `Set`: the two extensions have the same models, and each reduct is an equivalence; preservation of classifying toposes (Johnstone 2002) not formalised |
 | Section 7, NIST coverage study | | not formalised (data study) |
 
 Details, divergences and the review are in [`docs/paviot-2026/`](docs/paviot-2026/README.md).
