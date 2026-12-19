@@ -15,3 +15,4 @@ public import PaviotBridges.Hua.Eurocode.Steel
 public import PaviotBridges.Hua.Eurocode.PortalFrame
 public import PaviotBridges.Hua.SBOM.Requests
 public import PaviotBridges.Hua.SBOM.Vex
+public import PaviotBridges.Hua.SBOM.VexBridge
