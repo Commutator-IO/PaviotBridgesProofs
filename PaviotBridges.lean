@@ -20,6 +20,7 @@ public import PaviotBridges.Paviot2026.Industrial
 public import PaviotBridges.Hua.SBOM.Basic
 public import PaviotBridges.Hua.Eurocode.Steel
 public import PaviotBridges.Hua.Eurocode.PortalFrame
+public import PaviotBridges.Hua.Eurocode.RealIfc
 public import PaviotBridges.Hua.SBOM.Requests
 public import PaviotBridges.Hua.SBOM.RealDocs
 public import PaviotBridges.Hua.SBOM.Vex
