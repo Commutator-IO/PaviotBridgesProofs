@@ -556,10 +556,12 @@ theorem FD.map [HasPullbacks C] [PreservesLimitsOfShape WalkingCospan F] {N : Pr
   calc x ≫ F.map N.matDensity
       = hP.lift x y hxy ≫ F.map (pullback.fst N.matDesig N.matDesig ≫ N.matDensity) := by
         rw [F.map_comp, ← Category.assoc, h1]
+        rfl
     _ = hP.lift x y hxy ≫ F.map (pullback.snd N.matDesig N.matDesig ≫ N.matDensity) := by
         rw [hfd]
     _ = y ≫ F.map N.matDensity := by
         rw [F.map_comp, ← Category.assoc, h2]
+        rfl
 
 end PreModelA
 
