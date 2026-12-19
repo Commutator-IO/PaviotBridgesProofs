@@ -17,6 +17,10 @@ does, with only `propext`, `Quot.sound` and `Classical.choice`.
 
 @[expose] public section
 
+universe u v
+
+open CategoryTheory
+
 namespace Challenge.Paviot2026
 
 /-- Proposition 5.1 of arXiv:2612.25357v1 in `Set`, its restoring-axiom half: inlined material
@@ -34,6 +38,15 @@ are in bijection with the designations that occur, through `designation`. -/
 theorem exists_equiv_range {P Mt S : Type} (partMat : P → Mt) (desig : Mt → S)
     (hinj : Function.Injective desig) (hsurj : Function.Surjective partMat) :
     ∃ e : Mt ≃ Set.range (fun p ↦ desig (partMat p)), ∀ m, (e m : S) = desig m := by
+  sorry
+
+/-- Appendix A, step 2, in any category: if `f` factors as an effective epimorphism `e` followed
+by a monomorphism, a morphism `g` factors through `e` exactly when `g` is constant on the
+generalised elements that `f` identifies (the FD, with `f` the designation and `g` the density). -/
+theorem factor_iff_of_effectiveEpi_mono {C : Type u} [CategoryTheory.Category.{v} C] {P S R I : C}
+    (f : P ⟶ S) (g : P ⟶ R) (e : P ⟶ I) (m : I ⟶ S) [CategoryTheory.EffectiveEpi e]
+    [CategoryTheory.Mono m] (hfac : e ≫ m = f) :
+    (∀ ⦃Z : C⦄ (x y : Z ⟶ P), x ≫ f = y ≫ f → x ≫ g = y ≫ g) ↔ ∃ d : I ⟶ R, e ≫ d = g := by
   sorry
 
 end Challenge.Paviot2026

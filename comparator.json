@@ -3,7 +3,8 @@
   "solution_module": "Solution",
   "theorem_names": [
     "Challenge.Paviot2026.exists_normalization_iff",
-    "Challenge.Paviot2026.exists_equiv_range"
+    "Challenge.Paviot2026.exists_equiv_range",
+    "Challenge.Paviot2026.factor_iff_of_effectiveEpi_mono"
   ],
   "permitted_axioms": [
     "propext",

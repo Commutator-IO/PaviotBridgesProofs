@@ -185,6 +185,100 @@ theorem composed_conditions (p : E.DesignPart) :
     M.miMakeOrBuy (B.φ p) = make ∧ S.suIsRepairable (C.α (B.φ p)) = true :=
   ⟨B.b9 p, C.c5 _⟩
 
+/-- **C6 (unsat), on the bridged fragment.** Spare kits with the same name come from raw
+materials with the same density, although `𝕋_S` has no density: the engineering FD (TE-3) is
+carried through `ψ` (B5, B6) and `β` (C8). The paper states C6 for all raw materials, through an
+FD of `𝕋_M` that it does not print; here it is derived for the raw materials of engineering
+materials only. -/
+theorem rmRawMatDensity_eq_of_skKitName (m₁ m₂ : E.EngMaterial)
+    (h : S.skKitName (C.β (B.ψ m₁)) = S.skKitName (C.β (B.ψ m₂))) :
+    M.rmRawMatDensity (B.ψ m₁) = M.rmRawMatDensity (B.ψ m₂) :=
+  B.rmRawMatDensity_eq m₁ m₂ (by rw [C.c8, C.c8, h])
+
 end Composition
+
+/-! ## D1 and D7 (sat): a mixed model
+
+One engineering part, a "make" item bridged to it and a "buy" item (an O-ring) outside the
+bridge, a repairable unit for each manufactured item and one non-repairable unit outside the
+bridge. Strings and reals are natural numbers, with `make = 0` and `buy = 1`. -/
+
+/-- The engineering view: one part of one material. -/
+def mixedEngView : EngView ℕ ℕ where
+  DesignPart := Unit
+  EngMaterial := Unit
+  dpId _ := 10
+  dpName _ := 11
+  dpMatRef m := m
+  emDesignation _ := 20
+  emDensity _ := 5
+  te1 _ _ _ := Subsingleton.elim _ _
+  te2 _ _ _ := Subsingleton.elim _ _
+  te3 _ _ _ := rfl
+  te5 m := ⟨m, rfl⟩
+
+/-- The manufacturing view: `true` is the "make" item, `false` the "buy" item. -/
+def mixedManufView : ManufView ℕ ℕ 0 where
+  ManufItem := Bool
+  RawMaterial := Unit
+  RoutingStep := Unit
+  miItemId b := if b then 10 else 12
+  miItemName b := if b then 11 else 13
+  miMakeOrBuy b := if b then 0 else 1
+  rsItemRef _ := true
+  rsConsumedMat r := r
+  rmRawMatName _ := 20
+  rmRawMatDensity _ := 5
+  makeSurj mi h := by
+    cases mi
+    · exact absurd h (by decide)
+    · exact ⟨(), rfl⟩
+
+/-- The service view: `some b` is the unit of item `b`, `none` a non-repairable unit. -/
+def mixedServView : ServView ℕ where
+  ServUnit := Option Bool
+  SpareKit := Unit
+  MaintTask := Bool
+  suId u := (u.map fun b ↦ if b then 10 else 12).getD 14
+  suIsRepairable u := u.isSome
+  mtSuRef := some
+  skKitName _ := 20
+  repairableSurj su h := by
+    cases su
+    · exact absurd h (by decide)
+    · exact ⟨_, rfl⟩
+
+/-- The bridge `𝕋_E ↔ 𝕋_M` of the mixed model. -/
+def mixedBridgeEM : BridgeEM mixedEngView mixedManufView where
+  φ _ := true
+  ψ m := m
+  σ p := p
+  b1 _ := rfl
+  b2 _ := rfl
+  b3 _ := rfl
+  b5 _ := rfl
+  b6 _ := rfl
+  b9 _ := rfl
+
+/-- The bridge `𝕋_M ↔ 𝕋_S` of the mixed model. -/
+def mixedBridgeMS : BridgeMS mixedManufView mixedServView where
+  α := some
+  β r := r
+  γ _ := true
+  c1 _ := rfl
+  c5 _ := rfl
+  c8 _ := rfl
+
+/-- **D1 and D7 (sat).** The printed axioms of the three views and both bridges have a model in
+which a "buy" item lies outside the image of `φ` and a non-repairable unit outside the image of
+`α`: the bridges apply to the "make ∧ repairable" fragment and leave the rest alone. -/
+theorem mixed_model :
+    mixedManufView.miMakeOrBuy false = 1 ∧ false ∉ Set.range mixedBridgeEM.φ ∧
+      mixedServView.suIsRepairable none = false ∧ none ∉ Set.range mixedBridgeMS.α := by
+  refine ⟨rfl, ?_, rfl, ?_⟩
+  · rintro ⟨p, hp⟩
+    exact Bool.noConfusion hp
+  · rintro ⟨mi, h⟩
+    exact Option.noConfusion h
 
 end PaviotBridges.Paviot2026.Industrial
