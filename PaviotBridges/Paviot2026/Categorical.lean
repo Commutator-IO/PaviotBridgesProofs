@@ -295,7 +295,7 @@ def Hom.flatten {M M' : PreModelB C} (f : Hom M M') : PreModelA.Hom M.flatten M'
 
 /-- **Appendix A, step 1, in `C`.** With `designation` mono, the flattening satisfies the FD. -/
 theorem fd_flatten (M : PreModelB C) [Mono M.desig] : M.flatten.FD := by
-  show ∀ ⦃Z : C⦄ (x y : Z ⟶ M.Part), x ≫ M.partMat ≫ M.desig = y ≫ M.partMat ≫ M.desig →
+  change ∀ ⦃Z : C⦄ (x y : Z ⟶ M.Part), x ≫ M.partMat ≫ M.desig = y ≫ M.partMat ≫ M.desig →
     x ≫ M.partMat ≫ M.dens = y ≫ M.partMat ≫ M.dens
   intro Z x y hxy
   have hxy' : (x ≫ M.partMat) ≫ M.desig = (y ≫ M.partMat) ≫ M.desig :=
