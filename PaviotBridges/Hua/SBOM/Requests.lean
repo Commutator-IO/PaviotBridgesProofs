@@ -20,11 +20,14 @@ compared with `scripts/sbom_compare.py`:
   package URLs and the same four dependency edges in both formats, no violation of the
   package-URL dependency. The environment's `ssl` module is linked to OpenSSL 3.6.4, which
   appears in neither file: a language-level SBOM does not see the TLS library;
-* the image `nginx:1.27.3` (arm64): 151 Debian packages, the same 400 dependency edges in both
-  formats, no violation of the package-URL dependency; OpenSSL is listed (`openssl` and
-  `libssl3`, version `3.0.15-1~deb12u1`, supplier `NOASSERTION`) as a native Debian build.
+* the image `nginx:1.27.3` (arm64): 151 packages with a package URL in SPDX (149 Debian packages,
+  `libintl` from Maven, and the image itself), the same 150 without the image in CycloneDX, the
+  same 400 dependency edges in both formats, no violation of the package-URL dependency; OpenSSL
+  is listed (`openssl` and `libssl3`, version `3.0.15-1~deb12u1`, supplier `NOASSERTION`) as a
+  native Debian build.
 
-These counts come from the script, not from Lean. Lean proves:
+These counts come from the script; `RealDocs.lean` checks them in Lean on the documents
+themselves (`Data/Requests.lean`, `Data/Nginx.lean`). This file proves:
 
 * `requestsDoc_purlFD`: the `requests` SBOM (installer left out) satisfies the package-URL
   dependency, so by `SpdxDoc.exists_componentTable_iff` it comes from a component table;
