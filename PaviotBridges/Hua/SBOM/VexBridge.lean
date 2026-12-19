@@ -157,9 +157,9 @@ theorem spdxIndex_injective : Function.Injective spdxIndex := by
 /-- **Justifications are lost.** Nine values do not inject into five. -/
 theorem not_injective_justification (j : CdxJustification → SpdxJustification) :
     ¬ Function.Injective j := fun hj ↦ by
-  have := Fin.le_of_injective
+  have := Fintype.card_le_of_injective _
     (spdxIndex_injective.comp (hj.comp cdxJustifications_injective))
-  omega
+  simp at this
 
 /-- The translation of statuses from SPDX to CycloneDX. -/
 def fromSpdx : Status → CdxState
