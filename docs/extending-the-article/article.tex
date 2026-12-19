@@ -133,10 +133,24 @@ traceability of design parts to maintenance tasks (\lean{exists\_maintTask\_of\_
 nine checks (B4a, B4b, B6, B8, C2, C4, C7, D3, D6) are neither stated nor described in the text,
 and the scripts listed in its Appendix~B are not public.
 
-Z3 and Lean play different parts here. A solver verdict is evidence about one encoding and is
-rerun for each case; a Lean theorem is checked by a small kernel and quantifies over all models.
-Tactics such as \texttt{lean-smt}~\cite{leansmt2025} could combine the two by discharging goals
-with a solver and reconstructing the proofs.
+\paragraph{Z3 and Lean.} Both tools come from the same author: Z3 was built by de~Moura and
+Bj{\o}rner~\cite{z3}, and Lean by de~Moura and collaborators~\cite{lean2015,lean4}. They make
+opposite choices about trust. Z3 decides satisfiability for decidable or semi-decidable fragments
+(arithmetic, arrays, quantifiers through heuristics) and its answer has to be trusted as the
+output of a large optimised program. Lean checks proofs: whatever produced a proof, a small kernel
+rechecks it, and a statement may quantify over all structures, categories or toposes. An
+\texttt{unsat} verdict of Z3 is therefore an answer about one encoding; the corresponding Lean
+theorem is a statement that can be cited and reused.
+
+The two meet in tactics that bring solver techniques inside the proof assistant. The
+\texttt{grind} tactic of Lean~4~\cite{grind2026} combines congruence closure, E-matching, case
+splitting and linear arithmetic, as SMT solvers do, and every success yields a kernel-checked
+proof. The \texttt{lean-smt} tactic~\cite{leansmt2025} calls an external SMT solver (cvc5) and
+reconstructs its proof in Lean. For the article studied here this suggests a division of labour.
+The small industrial checks (B2, B5, C3, D5) are within reach of such tactics and would come with
+certified proofs instead of solver verdicts; we proved them by hand, and have not tried
+\texttt{grind} on them. Proposition~5.1, an equivalence of categories of models, is not a
+statement a solver can take as input: it needs a proof assistant.
 
 \section{What the formalisation says about the text}
 \label{sec:review}
@@ -209,6 +223,13 @@ doi:10.1093/oso/9780198758914.001.0001.
 Compendium}, Oxford University Press, 2002, doi:10.1093/oso/9780198515982.001.0001.
 \bibitem{z3} L.~de~Moura, N.~Bj{\o}rner, \emph{Z3: An Efficient SMT Solver}, TACAS 2008, LNCS
 4963, 337--340, doi:10.1007/978-3-540-78800-3\_24.
+\bibitem{lean2015} L.~de~Moura, S.~Kong, J.~Avigad, F.~van~Doorn, J.~von~Raumer, \emph{The Lean
+Theorem Prover (System Description)}, CADE-25, LNCS, 2015, 378--388,
+doi:10.1007/978-3-319-21401-6\_26.
+\bibitem{lean4} L.~de~Moura, S.~Ullrich, \emph{The Lean~4 Theorem Prover and Programming
+Language}, CADE-28, LNCS, 2021, 625--635, doi:10.1007/978-3-030-79876-5\_37.
+\bibitem{grind2026} K.~Morrison, L.~de~Moura, \emph{grind: An SMT-Inspired Tactic for Lean~4},
+Automated Reasoning, LNCS, 2026, 106--114, doi:10.1007/978-3-032-32589-1\_7.
 \bibitem{leansmt2025} A.~Mohamed, T.~Mascarenhas, H.~Khan, H.~Barbosa, A.~Reynolds, Y.~Qian,
 C.~Tinelli, C.~Barrett, \emph{lean-smt: An SMT Tactic for Discharging Proof Goals in Lean}, CAV
 2025, LNCS, 197--212, doi:10.1007/978-3-031-98682-6\_11.
