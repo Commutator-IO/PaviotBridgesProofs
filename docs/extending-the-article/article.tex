@@ -139,6 +139,13 @@ module it imports. Green: the article's theories (\texttt{Paviot2026}); blue: th
 \section{Models in sets}
 \label{sec:set}
 
+\hua{Concretely, the flat schema is one table of parts, each row carrying its material
+designation and the material's density; the normalised schema splits it into a table of parts
+and a table of materials. A question about one schema, such as ``does every designation have a
+single density?'', has an answer on the other, ``is the material table well defined?''. The
+sections below check that this translation is exact: first for tables of sets, then in any
+category, then for the toposes of the article.}
+
 Models of $\T_A$ and $\T_B$ in \texttt{Type} are many-sorted Lean structures; homomorphisms are
 families of maps commuting with every function symbol. Flattening a normalised model (composing
 the material map with designation and density) is a functor \PM{266}{flatten}, and
@@ -455,6 +462,12 @@ in the other direction the four SPDX statuses come back without loss
 specification fixes one.
 
 \section{Perspectives}
+
+\hua{The two applications are elementary as mathematics. Both use the same lemma, the FD read on
+a new pair of views, together with arithmetic or finite case analysis. What the formalisation
+adds is that each assumption of an encoding is stated explicitly: services dropped by SPDX,
+cladding with no analytical bar, a translation of VEX states that neither standard fixes. Each
+such assumption can then be argued with, and checked again when a standard changes.}
 
 Several directions came up while doing this work; none of them is a result here. The declaration
 of performance of construction products (Regulation (EU) No~305/2011, Annex~III~\cite{cpr2011})
