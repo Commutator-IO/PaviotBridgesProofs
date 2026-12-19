@@ -12,7 +12,7 @@ public import LeanPool.ToposTheoreticBridges.ClassifyingTopoi.TypeSemantics
 public import LeanPool.ToposTheoreticBridges.ClassifyingTopoi.Quotients
 public import LeanPool.ToposTheoreticBridges.ClassifyingTopoi.Bridges
 public import LeanPool.ToposTheoreticBridges.ClassifyingTopoi.Unconditional
-public import LeanPool.ToposTheoreticBridges.SheafRegular
+public import PaviotBridges.Vendor.SheafRegular
 
 /-!
 # The theories of Section 5 as geometric theories, and their classifying topoi
