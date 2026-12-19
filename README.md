@@ -16,14 +16,17 @@ interpretations the paper prints, as theorems about all structures in `Type` (mo
 |---|---|---|
 | Proposition 5.1, `𝕋_B`-Mod ≃ `𝕋_A`-Mod | `flatten_isEquivalence`, `nonempty_equivalence` | proved in `Set` |
 | Proposition 5.1 in a category | `Categorical.flatten_isEquivalence`, `Categorical.nonempty_equivalence` | proved in every category with effective-epi/mono factorisations (every regular category, `Type`) |
-| "Minimal restoring extension" | `Categorical.fd_of_restoring`, `Categorical.of_fd_of_flatten` | proved for classes of models; the subtopos statement is not |
+| "Minimal restoring extension" | `Categorical.fd_of_restoring`, `Categorical.of_fd_of_flatten` | proved for classes of models |
+| Section 5.2.4, `𝓔_{𝕋_A}` the largest subtopos of `𝓔_{𝕋_{A'}}` where the FD holds | `Classifying.fd_largestSubtopos` | proved, with lean-pool's classifying sites |
+| `𝕋_{A'}`, `𝕋_A`, `𝕋_B` as geometric theories | `Classifying.isSetModel_encA_iff`, `Classifying.decModelA`, `Classifying.isSetModel_encB`, `Classifying.decModelB` | one-sorted encodings; set-models correspond both ways |
+| Proposition 5.1 between classifying toposes | `Classifying.moritaEquivalent_TA_TB_iff` | reduced to an equivalence of the two toposes of sheaves; not proved |
 | Appendix A, steps 1–3 | `fd_flatten`, `granularize`, `flattenGranularizeIso`, `granularizeFlattenIso` | proved in `Set` |
 | Section 5.2.4, the FD as restoring axiom | `exists_iso_flatten_iff`, `exists_normalization_iff` | proved |
 | "Depends essentially" on FD, injectivity, surjectivity | `not_exists_iso_flatten_fdCounterexample`, `not_fd_flatten_of_not_injective`, `flatten_eq_of_not_surjective` | proved |
 | Table 14, pedagogical Tests 1–7 | `test1_consistent` … `test7_density_coherence` | proved |
 | Tables 8, 9, 15, industrial B2, B5, B7, C3, C6, D1, D2, D4, D5, D7 | `Industrial.*` | proved from the printed axioms (C6 on the bridged fragment) |
 | Proposition 5.1 in every Grothendieck topos | | follows once Mathlib proves that a topos is regular (listed there as future work) |
-| Classifying toposes, subtopos lattice, Appendix A's definitional extension | | not formalised |
+| Appendix A's definitional extension | | not formalised |
 | Section 7, NIST coverage study | | not formalised (data study) |
 
 Details, divergences and the review are in [`docs/paviot-2026/`](docs/paviot-2026/README.md).
@@ -33,6 +36,8 @@ Details, divergences and the review are in [`docs/paviot-2026/`](docs/paviot-202
 - `PaviotBridges/Paviot2026/`: the library.
   - `PartMaterial.lean`: Section 5 and Appendix A, in `Set`.
   - `Categorical.lean`: Section 5 and Appendix A in a category.
+  - `Classifying.lean`: the theories of Section 5 as geometric theories of lean-pool, their
+    classifying toposes, and the FD as a subtopos.
   - `PedagogicalChecks.lean`: Table 14.
   - `Industrial.lean`: Section 6.
 - `PaviotBridges/SBOM/Basic.lean`: a first SPDX ↔ CycloneDX bridge for the software bills of materials of the Cyber Resilience Act (issue #2).
@@ -46,13 +51,18 @@ Details, divergences and the review are in [`docs/paviot-2026/`](docs/paviot-202
 
 ## Relation to other libraries
 
-lean-pool's `ToposTheoreticBridges` (classifying toposes of geometric theories, Caramello's
-bridges) and the `lean/bridges` examples of
+[lean-pool](https://github.com/LeanPool/lean-pool) is a dependency, pinned in `lakefile.toml`
+with its Tau Ceti. `Classifying.lean` uses its `ToposTheoreticBridges.ClassifyingTopoi`: geometric
+theories over Mathlib's one-sorted `FirstOrder.Language`, their categorical semantics, classifying
+sites (`exists_isClassifyingSite`), Morita equivalence, and the topology classifying a quotient
+(`quotientTopology`, `quotientTopology_le_iff`, `isSheaf_rightAdjoint_of_isModel`). The paper's
+theories are many-sorted; they are encoded with one predicate per sort, and the encodings are
+checked against the many-sorted structures of `PartMaterial.lean`. lean-pool has no public cache:
+its modules are compiled in the CI, which keeps `.lake` between runs.
+
+The `lean/bridges` examples of
 [Commutator-IO/grothendieck-project](https://github.com/Commutator-IO/grothendieck-project/tree/main/lean/bridges)
-work with one-sorted first-order languages (Mathlib's `FirstOrder.Language`). The paper's theories
-are many-sorted, so this first version states their models directly as Lean structures and
-works in `Set`. Moving the Part–Material theories onto lean-pool's syntax, to prove Proposition 5.1
-at the level of classifying toposes, is open work.
+are not used.
 
 ## Build
 

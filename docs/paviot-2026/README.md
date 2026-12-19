@@ -13,9 +13,9 @@ lifecycle data and has nothing to prove.
 
 Models are taken in `Set` (Lean's `Type`): a model of a many-sorted theory is a Lean structure
 with one type per sort and one function per function symbol, and a homomorphism is one map per
-sort commuting with every function symbol. The axioms are fields of the structure. Nothing here
-uses classifying toposes; see the main README for why lean-pool's `ToposTheoreticBridges` is not
-used yet.
+sort commuting with every function symbol. The axioms are fields of the structure. `Classifying.lean`
+encodes the theories one-sorted in lean-pool's geometric logic and works with their classifying
+sites; see the main README.
 
 The Z3 scripts of Appendix B are not public. Each solver verdict is restated from the axioms and
 interpretations the paper prints: a `sat` check becomes an explicit model, an `unsat` check a
@@ -42,10 +42,12 @@ $$\mathsf{mat\\_desig}(p_1) = \mathsf{mat\\_desig}(p_2) \vdash_{p_1,p_2} \mathsf
 | §5.2.4 in a category | FD is the restoring axiom | `Categorical.exists_iso_flatten_iff` | proved |
 | Prop. 5.1 in a Grothendieck topos | | | follows from the above once Mathlib proves that a topos is regular |
 | App. A, topos part | definitional extensions preserve classifying toposes | | not formalised |
+| Prop. 5.1 between classifying toposes | $\mathcal E_{\mathbb T_A} \simeq \mathcal E_{\mathbb T_B}$ | `Classifying.moritaEquivalent_TA_TB_iff` | reduced to an equivalence of the two toposes of sheaves on lean-pool's classifying sites; not proved |
+| §5, encodings | $\mathbb T_{A'}$, $\mathbb T_A$, $\mathbb T_B$ as geometric theories | `Classifying.isSetModel_encA_iff`, `Classifying.decModelA`, `Classifying.isSetModel_encB`, `Classifying.decModelB` | one-sorted; set-models correspond both ways |
 | §5.2.4 | FD is the restoring axiom | `exists_iso_flatten_iff`, `exists_normalization_iff` | proved |
 | Prop. 5.1, "depends essentially" | each of the three axioms is needed | `not_exists_iso_flatten_fdCounterexample`, `not_fd_flatten_of_not_injective`, `flatten_eq_of_not_surjective` | proved |
 | §4.5, §5.2.4 | FD is the minimal restoring condition, for classes of models | `Categorical.fd_of_restoring`, `Categorical.of_fd_of_flatten` | proved |
-| §5.2.4 | $\mathcal E_{\mathbb T_A}$ is the largest subtopos of $\mathcal E_{\mathbb T_{A'}}$ equivalent to $\mathcal E_{\mathbb T_B}$ | | not formalised (see review, M2) |
+| §5.2.4 | $\mathcal E_{\mathbb T_A}$ is the largest subtopos of $\mathcal E_{\mathbb T_{A'}}$ in which the FD holds | `Classifying.fd_largestSubtopos` | proved; "equivalent to $\mathcal E_{\mathbb T_B}$" waits for the row above (see review, M2) |
 
 ## Table 14: the pedagogical checks
 

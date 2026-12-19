@@ -25,7 +25,8 @@ so the solver checks were restated from the printed interpretations, not rerun.
 | Prop. 5.1 in `Set` | §5.2.2, App. A | holds (`flatten_isEquivalence`) |
 | Prop. 5.1 in a regular category | §5.2.2, App. A | holds (`Categorical.flatten_isEquivalence`) |
 | Prop. 5.1 in every Grothendieck topos | §5.2.2, App. A | reduced to "a topos is regular", not in Mathlib |
-| FD minimal restoring condition | §4.5, §5.2.4 | holds for classes of models (M2) |
+| Prop. 5.1 between classifying toposes | §5.2.2 | reduced to an equivalence of the two sheaf toposes, not proved (M1) |
+| FD minimal restoring condition | §4.5, §5.2.4 | holds for classes of models and as the largest subtopos where the FD holds (M2) |
 | FD necessary and sufficient | §5.2.4 | holds (`exists_iso_flatten_iff`) |
 | Each axiom of 5.1 needed | §5.2.2 | holds, in the sense of M3 |
 | Table 14 | §8.2 | holds (`PedagogicalChecks`) |
@@ -44,18 +45,26 @@ injectivity of `designation` as "mono", flattening is an equivalence
 (`Categorical.flatten_isEquivalence`). The hypothesis holds in every regular category (Mathlib's
 `Regular`) and in `Type`. Mathlib does not yet prove that a Grothendieck topos is regular, so the
 topos case is reduced to that missing fact, not checked. Saying in the appendix how the density is
-defined without elements would make it cover the case it states.
+defined without elements would make it cover the case it states. At the level of classifying toposes,
+with the theories encoded one-sorted in lean-pool, both have classifying sites and their Morita
+equivalence is exactly an equivalence of the two toposes of sheaves
+(`Classifying.moritaEquivalent_TA_TB_iff`); building it needs the same image construction inside
+an arbitrary Grothendieck topos, so it is not proved either.
 
-**M2. "Maximal subtopos" and "minimal restoring extension" (§4.5, §5.2.4).** What can be stated
-about models is proved in any category as above: a condition on structures of `𝕋_{A'}` whose
-models all come from `𝕋_B` implies the FD (`Categorical.fd_of_restoring`), and an iso-closed
-condition satisfied by every flattening follows from the FD (`Categorical.of_fd_of_flatten`). So
-the FD-models are exactly the structures that come from `𝕋_B`, in every such category, and the FD
-is the weakest condition with that property. The paper's statement is stronger: it concerns
-subtoposes of $\mathcal E_{\mathbb T_{A'}}$, that is, quotient theories up to provable equivalence.
-Passing from models to quotients needs the completeness of geometric logic for models in all
-toposes and the correspondence between quotients and subtoposes; neither is in Mathlib, and the
-paper gives no argument. *Proved for classes of models; the subtopos statement stays unproved.*
+**M2. "Maximal subtopos" and "minimal restoring extension" (§4.5, §5.2.4).** About models, in
+any category as above: a condition on structures of `𝕋_{A'}` whose models all come from `𝕋_B`
+implies the FD (`Categorical.fd_of_restoring`), and an iso-closed condition satisfied by every
+flattening follows from the FD (`Categorical.of_fd_of_flatten`). So the FD-models are exactly the
+structures that come from `𝕋_B`, and the FD is the weakest condition with that property. About
+subtoposes, with `𝕋_{A'}` and `𝕋_A = 𝕋_{A'} + FD` encoded in lean-pool: on a classifying site
+$(C, J)$ of `𝕋_{A'}`, the topology that classifies `𝕋_A` is the smallest $J_1 \geq J$ for which
+the sheafified generic model satisfies the FD, and every geometric morphism whose inverse image
+sends the generic model to a model of `𝕋_A` factors through it (`Classifying.fd_largestSubtopos`).
+So $\mathcal E_{\mathbb T_A}$ is the largest subtopos of $\mathcal E_{\mathbb T_{A'}}$ in which the
+FD holds. The paper's further claim, that this subtopos is the one equivalent to
+$\mathcal E_{\mathbb T_B}$, is Proposition 5.1 at the level of toposes (M1) and stays open.
+*Proved for classes of models and as a subtopos; the equivalence with $\mathcal E_{\mathbb T_B}$
+waits for M1.*
 
 **M3. "Depends essentially" on the three axioms (Prop. 5.1).** Each axiom is needed, but in
 different ways, which the proposition could say:
@@ -101,6 +110,7 @@ Fifty entries. The five that the formal part relies on were checked against Cros
 - An unbundled form of the restoring-axiom statement (`exists_normalization_iff`), Mathlib-only
   and checked by the comparator.
 - The precise role of each axiom (M3) and the logical status of the industrial obstructions (M4).
+- The theories as geometric theories of lean-pool, with the FD's subtopos characterised (M2).
 
 ## Overall
 
