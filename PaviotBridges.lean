@@ -23,6 +23,7 @@ public import PaviotBridges.Hua.Eurocode.PortalFrame
 public import PaviotBridges.Hua.Eurocode.RealIfc
 public import PaviotBridges.Hua.SBOM.Requests
 public import PaviotBridges.Hua.SBOM.RealDocs
+public import PaviotBridges.Hua.SBOM.ToolPair
 public import PaviotBridges.Hua.SBOM.Vex
 public import PaviotBridges.Hua.SBOM.VexBridge
 public import PaviotBridges.Hua.SBOM.Nginx2Root

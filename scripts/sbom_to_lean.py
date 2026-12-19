@@ -109,8 +109,11 @@ def main():
     ap.add_argument("cdx")
     ap.add_argument("out")
     ap.add_argument("--line", action="append", default=[])
+    ap.add_argument("--skip-unkeyed", action="store_true",
+                    help="leave out, and count, the edges with an end without a package URL")
     a = ap.parse_args()
-    spdx_pkgs, cdx_pkgs, spdx_edges, cdx_edges, meta = read(a.spdx, a.cdx)
+    left_out = [] if a.skip_unkeyed else None
+    spdx_pkgs, cdx_pkgs, spdx_edges, cdx_edges, meta = read(a.spdx, a.cdx, left_out)
     purls = sorted({p for p, _, _ in spdx_pkgs} | {p for p, _, _ in cdx_pkgs})
     ix = {p: i for i, p in enumerate(purls)}
     tool = ", ".join(meta["creators"])
@@ -135,16 +138,21 @@ def main():
     w.append(para("Counts as generated: %d package URLs in all; SPDX %d packages with a package "
                   "URL, %d dependency edges; CycloneDX %d components with a package URL, %d "
                   "dependency edges." % (len(purls), len(spdx_pkgs), len(spdx_edges),
-                                         len(cdx_pkgs), len(cdx_edges))) + "\n-/\n\n")
+                                         len(cdx_pkgs), len(cdx_edges)))
+             + ("" if not left_out else "\n\n" + para(
+                 "Left out: %d SPDX and %d CycloneDX edges with an end without a package URL."
+                 % (sum(1 for d, _ in left_out if d == "SPDX"),
+                    sum(1 for d, _ in left_out if d == "CycloneDX"))))
+             + "\n-/\n\n")
     w.append("set_option linter.style.longLine false\n\n")
     w.append("@[expose] public section\n\nnamespace PaviotBridges.Hua.SBOM.Data.%s\n" % a.name)
 
     def pkg_list(doc, ident, pkgs):
         w.append("\nset_option maxRecDepth 10000 in")
         w.append("\n/-- The %s packages with a package URL, in document order: index of the\n"
-                 "URL in `purls`, name, version. -/\n" % doc)
+                 "URL in `purls`, name, version (empty where the document gives none). -/\n" % doc)
         w.append("def %sPkgs : List (ℕ × String × String) := [\n" % ident)
-        w.append(",\n".join("  (%d, %s, %s)" % (ix[p], lean_str(n), lean_str(v))
+        w.append(",\n".join("  (%d, %s, %s)" % (ix[p], lean_str(n), lean_str(v or ""))
                             for p, n, v in pkgs))
         w.append("]\n")
 
