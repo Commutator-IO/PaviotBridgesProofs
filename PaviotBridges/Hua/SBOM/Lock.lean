@@ -165,9 +165,11 @@ theorem exists_hashTable_iff [Inhabited H] (L : List (LockEntry N V H)) :
     intro e he
     have hk : ∃ e' ∈ L, e'.name = e.name ∧ e'.version = e.version := ⟨e, he, rfl, rfl⟩
     dsimp only
-    rw [dif_pos hk]
-    obtain ⟨hm, hn, hv⟩ := Classical.choose_spec hk
-    exact hfd _ hm e he hn hv
+    split
+    · next hk' =>
+      obtain ⟨hm, hn, hv⟩ := Classical.choose_spec hk'
+      exact hfd _ hm e he hn hv
+    · next hn => exact absurd hk hn
 
 end Lock
 
