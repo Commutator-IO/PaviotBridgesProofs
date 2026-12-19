@@ -6,6 +6,7 @@
 \usepackage[margin=2.6cm,marginparwidth=2cm,marginparsep=3mm]{geometry}
 \usepackage{xcolor}
 \usepackage{hyperref}
+\usepackage{tikz}
 \hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
 
 % Pen colours, one per author of an idea: a claim of Paviot, Fortineau and Lamouri is in their
@@ -20,7 +21,7 @@
 % Long Lean names may break after an underscore or a dot.
 \newcommand{\brkus}{\textunderscore\allowbreak}
 % Lean sources, cited at a fixed commit of PaviotBridgesProofs.
-\newcommand{\leancommit}{fe4aa0623c292f8337bd34e662cdbc918ff1ed05}
+\newcommand{\leancommit}{a2577a81c0a71bf3bf93301c897ea0d2093a6a7c}
 \newcommand{\leanurl}{https://github.com/Commutator-IO/PaviotBridgesProofs/blob/\leancommit/PaviotBridges}
 \newcommand{\LL}[3]{\href{\leanurl/#1.lean\#L#2}{\textcolor{penHua}{\texttt{\let\_\brkus#3}}}}
 \newcommand{\PM}[2]{\LL{Paviot2026/PartMaterial}{#1}{#2}}
@@ -30,6 +31,11 @@
 \newcommand{\PC}[2]{\LL{Paviot2026/PedagogicalChecks}{#1}{#2}}
 \newcommand{\SB}[2]{\LL{Hua/SBOM/Basic}{#1}{#2}}
 \newcommand{\RQ}[2]{\LL{Hua/SBOM/Requests}{#1}{#2}}
+\newcommand{\VX}[2]{\LL{Hua/SBOM/Vex}{#1}{#2}}
+\newcommand{\VB}[2]{\LL{Hua/SBOM/VexBridge}{#1}{#2}}
+\newcommand{\EB}[2]{\LL{Hua/Eurocode/Basic}{#1}{#2}}
+\newcommand{\ES}[2]{\LL{Hua/Eurocode/Steel}{#1}{#2}}
+\newcommand{\EP}[2]{\LL{Hua/Eurocode/PortalFrame}{#1}{#2}}
 \newcommand{\T}{\mathbb{T}}
 \newcommand{\E}{\mathcal{E}}
 
@@ -54,9 +60,10 @@ normalised one, it is the weakest such condition, and, with the theories encoded
 geometric logic of the lean-pool library~\cite{leanpool}, it cuts out the largest subtopos of the
 classifying topos in which it holds. For the industrial case we formalise the axioms the article
 prints and find that its three obstructions are bridge axioms, which the view theories do not
-imply, and that nine of its solver checks cannot be reconstructed from the text. A short
-section shows the restoring condition as an executable check on two public software bills of
-materials. All statements are proved in
+imply, and that nine of its solver checks cannot be reconstructed from the text. Two further
+sections carry the restoring condition to a steel portal frame, between its building information
+model and its structural analysis model with Eurocode cross-section checks, and to software bills
+of materials, between SPDX and CycloneDX and for their vulnerability statements. All statements are proved in
 \url{https://github.com/Commutator-IO/PaviotBridgesProofs}; Lean names are in typewriter font.
 \end{abstract}
 
@@ -79,10 +86,12 @@ We check these claims in three settings: models in Lean's \texttt{Type} (Section
 models in a category (Section~\ref{sec:cat}), and the theories as geometric theories with their
 classifying toposes (Section~\ref{sec:topos}). Section~\ref{sec:solver} turns the solver verdicts
 into theorems where the article gives enough to state them, and Section~\ref{sec:review} collects
-what the formalisation says about the text. Section~\ref{sec:data} is a small application.
+what the formalisation says about the text. Sections~\ref{sec:eurocode} and~\ref{sec:data}
+apply the method to a steel portal frame and to software bills of materials; the Lean code of these
+two sections is in the folders \texttt{Hua/Eurocode} and \texttt{Hua/SBOM}.
 
 The Lean sources are cited at commit
-\href{https://github.com/Commutator-IO/PaviotBridgesProofs/commit/\leancommit}{\texttt{fe4aa06}};
+\href{https://github.com/Commutator-IO/PaviotBridgesProofs/commit/\leancommit}{\texttt{a2577a8}};
 each Lean name links to its declaration and is coloured by the author of the code,
 \textcolor{penHua}{blue} for Michel Hua. Claims are coloured by the author of the idea:
 \textcolor{penPaviot}{green} for those of Paviot, Fortineau and Lamouri, with the place in their
@@ -206,42 +215,216 @@ statement a solver can take as input: it needs a proof assistant.
   verdicts of Table~18 to be checked.
 \end{itemize}
 
-\section{The restoring condition on real data}
+\section{A steel portal frame: BIM and structural analysis}
+\label{sec:eurocode}
+
+\hua{The pair of schemas of Section~\ref{sec:set} reappears in building design. A building
+information model, exchanged as IFC~\cite{ifc}, holds physical members, each carrying a profile
+name, a steel grade name, a flag saying whether it is structural, and the section and material
+properties written on the member. A structural analysis program holds bars pointing to a section
+table and a material table. The grade plays the material designation of the article, with yield
+strength $f_y$ and elastic modulus $E$ as attributes, and the profile is a second designation,
+with the cross-section area $A$ as attribute (Figure~\ref{fig:bim}).}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,
+  box/.style={draw,rounded corners,align=left,inner sep=5pt},
+  tab/.style={draw,align=left,inner sep=4pt,fill=black!3}]
+\node[box] (bim) at (0,0) {\textbf{BIM view} (IFC)\\[2pt]
+  \begin{tabular}{@{}lllll@{}}
+  member & profile & grade & $A$ & struct.\\\hline
+  left column & IPE 300 & S355 & 5381 & yes\\
+  right column & IPE 300 & S355 & 5381 & yes\\
+  beam & IPE 300 & S355 & 5381 & yes\\
+  cladding & panel & -- & -- & \textbf{no}
+  \end{tabular}};
+\node[box] (bars) at (-3,-3.0) {\textbf{analytical view}\\bars: left column,\\right column, beam};
+\node[tab,anchor=west] (sec) at (0.6,-2.4) {\textbf{sections}\quad IPE 300: $A=5381$ mm$^2$};
+\node[tab,anchor=west] (mat) at (0.6,-3.6) {\textbf{materials}\quad S355: $f_y=355$, $E=210000$ N/mm$^2$};
+\draw[->] (bars.east) -- (sec.west);
+\draw[->] (bars.east) -- (mat.west);
+\draw[->,thick,penHua] (bars.north) -- node[right]{flatten} (bars.north |- bim.south);
+\end{tikzpicture}
+\caption{The two views of the portal frame. Flattening writes the table values on each bar; the
+two functional dependencies (grade $\to f_y,E$; profile $\to A$) restore the tables from the
+members. The cladding panel has no bar.}
+\label{fig:bim}
+\end{figure}
+
+\hua{Flattening an analytical model gives a BIM model satisfying both dependencies
+(\EB{111}{AnalyticalModel.gradeFD\_flatten}, \EB{116}{AnalyticalModel.profileFD\_flatten}).
+Conversely the member properties come from a section table and a material table, keyed
+injectively by name with every entry used, exactly when the grade name determines $f_y$ and $E$
+and the profile name determines $A$ (\EB{122}{BimModel.exists\_tables\_iff}): the restoring
+axiom of Section~5.2.4, applied twice. Members flagged non-structural, a partition wall or a
+fa\c{c}ade panel, have no analytical counterpart, so the structural members do not cover the BIM
+model (\EB{136}{BimModel.not\_surjective\_structural}). This is the obstruction, and it is a
+surjectivity failure as in Section~\ref{sec:set}.}
+
+\hua{On the analytical side the verification format of the Eurocodes is a statement about the
+attributes: the design value of an action effect does not exceed the design resistance,
+$E_d\le R_d$ (EN~1990, \S6.4~\cite{en1990}; \ES{44}{UlsHolds}). For a steel member in tension the
+design plastic resistance of the gross section is $N_{t,Rd}=Af_y/\gamma_{M0}$ (EN~1993-1-1,
+\S6.2.3~\cite{en1993}; \ES{55}{TensionCheck}), and for compression of a cross-section of class 1
+to 3 the expression is the same (\S6.2.4; \ES{52}{compressionResistance}). The partial factor
+$\gamma_{M0}$ is a parameter, since national annexes may set it. The check transfers across the
+bridge: the check of a bar and the check of the same member in the flattened model are the same
+statement (\ES{93}{bimTensionCheck\_flatten}), and under the two dependencies the check of a
+member depends only on its profile and grade names (\ES{99}{BimModel.bimTensionCheck\_congr}).}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,>=stealth]
+\def\W{6}\def\H{4}
+\fill[black!6] (\W,0.3) rectangle (\W+0.35,\H-0.3);
+\draw[black!45,dashed] (\W,0.3) rectangle (\W+0.35,\H-0.3);
+\node[black!55,align=left,anchor=west] at (\W+0.45,1.0) {cladding\\(non-structural)};
+\draw[line width=2.2pt] (0,0) -- (0,\H) -- (\W,\H) -- (\W,0);
+\foreach \x in {0,\W} {
+  \draw (\x-0.35,-0.3) -- (\x,0) -- (\x+0.35,-0.3) -- cycle;
+  \draw (\x-0.5,-0.3) -- (\x+0.5,-0.3);
+  \foreach \t in {-0.45,-0.25,...,0.45} \draw (\x+\t,-0.3) -- (\x+\t-0.12,-0.45);
+}
+\draw[->,very thick,red!70!black] (0,\H+1.2) -- (0,\H+0.08)
+  node[pos=0,above]{$N_{Ed}=1200$ kN};
+\draw[<-,thick,blue!60!black] (-0.9,\H) -- (-0.1,\H);
+\draw[<-,thick,blue!60!black] (\W+0.9,\H) -- (\W+0.1,\H)
+  node[pos=0,right]{$1500$ kN};
+\node[left] at (0,\H/2) {left column};
+\node[left] at (\W-0.05,\H/2) {right column};
+\node[below] at (\W/2,\H) {beam};
+\draw[<->] (0,-0.9) -- node[below]{span} (\W,-0.9);
+\begin{scope}[shift={(\W+4.4,\H/2+0.4)},scale=0.55]
+  \fill[black!70] (-1,1.5) rectangle (1,1.25);
+  \fill[black!70] (-1,-1.5) rectangle (1,-1.25);
+  \fill[black!70] (-0.08,-1.25) rectangle (0.08,1.25);
+  \node[align=center,font=\footnotesize] at (0,-2.6) {IPE 300, S355\\$A=5381$ mm$^2$};
+\end{scope}
+\end{tikzpicture}
+\caption{The portal frame of \texttt{PortalFrame.lean}: two columns and a beam in IPE~300, S355,
+and a cladding panel. The loads are illustrative design values for cross-section checks, not the
+result of an analysis of the frame.}
+\label{fig:portal}
+\end{figure}
+
+\hua{The portal frame of Figure~\ref{fig:portal} puts the two views side by side with nominal data
+cited by name: the area of an IPE~300 from public section catalogues, $f_y=355$~N/mm$^2$ for
+S355 up to 40~mm (EN~10025-2~\cite{en10025}) and $E=210000$~N/mm$^2$ (EN~1993-1-1, \S3.2.6). In
+the BIM view the cladding is a member like the others, flagged non-structural
+(\EP{79}{portalBim}); in the analytical view only the three bars exist
+(\EP{92}{portalAnalytical}). The dependencies hold, so the BIM properties come from tables
+(\EP{121}{portalBim\_exists\_tables}); the structural members are the bars, with the same
+properties (\EP{136}{portalAnalytical\_flatten\_eq}); the cladding is the obstruction
+(\EP{157}{portalBim\_not\_surjective\_structural}).}
+
+\hua{With $\gamma_{M0}=1.0$ the cross-section resists
+$N_{c,Rd}=Af_y=5381\times355\ \mathrm{N}\approx1910$~kN. A column therefore passes the
+compression check under 1200~kN (\EP{170}{column\_compression\_passes}) and fails it under
+2000~kN (\EP{178}{column\_compression\_fails}); the beam passes a tension check under 1500~kN
+(\EP{194}{beam\_tension\_passes}). Each check carries over to the BIM member
+(\EP{186}{column\_compression\_passes\_bim}, \EP{200}{beam\_tension\_passes\_bim}).} These are
+cross-section checks only. A real column of this frame would be governed by flexural buckling
+(EN~1993-1-1, \S6.3), and the beam of a portal frame by bending; neither is modelled, and the loads
+are not derived from the frame's geometry. The example shows how a check moves from one view to
+the other, not that the frame is safe.
+
+\section{Software bills of materials}
 \label{sec:data}
 
-The FD of Section~\ref{sec:cat} has a direct counterpart for software bills of materials, which
-the EU Cyber Resilience Act requires in a machine-readable format covering at least top-level
-dependencies (Annex~I, Part~II, point~1~\cite{cra2024}). Two formats are in use, SPDX~\cite{spdx}
-and CycloneDX~\cite{cyclonedx}. Package attributes come from a component table keyed injectively
-by package URL exactly when the package URL determines name, version and supplier
-(\SB{120}{SpdxDoc.exists\_componentTable\_iff}); the proof instantiates the Part--Material lemma
-\PM{573}{exists\_normalization\_iff}, with the package URL in the role of the designation. The
-mathematics is elementary; what it gives is a check one can run on real documents.
+\hua{The EU Cyber Resilience Act requires a software bill of materials in a machine-readable
+format covering at least top-level dependencies (Annex~I, Part~II, point~1~\cite{cra2024}). Two
+formats are in use, SPDX~\cite{spdx} and CycloneDX~\cite{cyclonedx}, and they form another pair of
+views of the same object. Both are modelled in \texttt{Hua/SBOM/Basic.lean}: SPDX packages with
+name, version, supplier, package URL and dependencies (\SB{45}{SpdxDoc}), CycloneDX components with
+the same fields plus services (\SB{60}{CdxDoc}). Translating SPDX to CycloneDX and back is the
+identity (\SB{87}{SpdxDoc.toCdx\_toSpdx}); in the other direction a document that comes from SPDX
+lists no service (\SB{94}{CdxDoc.isEmpty\_svc\_of\_eq\_toCdx}), and dropping the services is not
+injective (\SB{106}{CdxDoc.toSpdx\_not\_injective}). As for the industrial views of the article,
+this obstruction is an assumption of the encoding, not a consequence of either format.}
 
-We generated SPDX and CycloneDX documents with Syft for two public artefacts and compared them
-with a short script (\texttt{scripts/sbom\_compare.py}). For the Python package
+\hua{The package URL plays the material designation. Package attributes come from a component
+table keyed injectively by package URL exactly when the package URL determines name, version and
+supplier (\SB{113}{SpdxDoc.PurlFD}, \SB{120}{SpdxDoc.exists\_componentTable\_iff}); the proof
+instantiates the Part--Material lemma \PM{573}{exists\_normalization\_iff}. When some suppliers
+are unknown (\texttt{NOASSERTION}, read as \texttt{none}) the criterion becomes a merge condition
+(\RQ{107}{exists\_mergedTable\_iff}).} The mathematics is elementary; what it gives is a check one
+can run on real documents.
+
+\hua{We generated SPDX and CycloneDX documents with Syft for two public artefacts and compared
+them with a short script (\texttt{scripts/sbom\_compare.py}). For the Python package
 \texttt{requests}~2.34.2 the environment holds six packages; both formats list the same package
-URLs and the same four dependency edges, and the dependency holds
-(\RQ{79}{requestsDoc\_purlFD}). The nginx~1.27.3 image gives 151 Debian packages and 400 dependency
-edges, again identical in both formats, with no violation. The only discrepancy we found is
-in coverage: \texttt{requests} makes its HTTPS connections through OpenSSL by way of
-Python's \texttt{ssl} module, and no package of that name appears in its bill
-(\RQ{89}{requestsDoc\_not\_covers\_openssl}). The nginx image does list OpenSSL, as a native Debian
-build.
+URLs and the same four dependency edges, and the dependency holds (\RQ{79}{requestsDoc\_purlFD}).
+The nginx~1.27.3 image gives 151 Debian packages and 400 dependency edges, again identical in both
+formats, with no violation. The only discrepancy we found is in coverage: \texttt{requests} makes
+its HTTPS connections through OpenSSL by way of Python's \texttt{ssl} module, and no package of
+that name appears in its bill (\RQ{89}{requestsDoc\_not\_covers\_openssl}).} These counts come
+from the script, not from Lean.
+
+\paragraph{Component proofs and VEX.} \hua{A vulnerability exploitability exchange (VEX) statement
+says whether a known vulnerability affects a component. A machine-checked proof about a component
+can justify a \emph{not affected} statement only if it applies to the artefact listed. The 2026
+Lean proof about the TLS~1.3 client of OpenSSL~\cite{axiom2026} holds for a WebAssembly build in
+one configuration. Name and version then do not decide whether it applies, since a WebAssembly
+and a native build share both (\VX{94}{not\_exists\_decider\_nameVersion}); recording target and
+configuration does (\VX{104}{exists\_decider\_full}). The OpenSSL of the nginx image, a native
+Debian build, is outside the proof (\RQ{99}{nginx\_openssl\_not\_wasm}). A statement citing a sound
+proof that applies and covers the fault is true (\VX{134}{VexStatement.not\_affected\_of\_admissible}),
+and a functional-correctness proof does not justify a statement about a timing side channel
+(\VX{147}{not\_admissible\_timing}).}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,>=stealth,
+  st/.style={draw,rounded corners,minimum width=4.2cm,inner sep=3pt},
+  sp/.style={draw,rounded corners,minimum width=3.2cm,inner sep=3pt,fill=black!3}]
+\node[font=\bfseries] at (0,0.9) {CycloneDX 1.7 state};
+\node[font=\bfseries] at (8,0.9) {SPDX 3.0.1 status};
+\node[st] (r)  at (0,0)    {\texttt{resolved}};
+\node[st] (rp) at (0,-0.8) {\texttt{resolved\_with\_pedigree}};
+\node[st] (ex) at (0,-2.0) {\texttt{exploitable}};
+\node[st] (it) at (0,-3.0) {\texttt{in\_triage}};
+\node[st] (na) at (0,-4.2) {\texttt{not\_affected}};
+\node[st,dashed,text=black!50] (fp) at (0,-5.2) {\texttt{false\_positive}};
+\node[sp] (fx) at (8,-0.4) {fixed};
+\node[sp] (af) at (8,-2.0) {affected};
+\node[sp] (ui) at (8,-3.0) {under investigation};
+\node[sp] (nn) at (8,-4.2) {not affected};
+\draw[->] (r) -- (fx); \draw[->] (rp) -- (fx);
+\draw[->] (ex) -- node[above=1pt,font=\footnotesize]{if a recommendation is given} (af);
+\draw[->] (it) -- (ui);
+\draw[->] (na) -- node[above=1pt,font=\footnotesize]{if a justification or detail is given} (nn);
+\node[black!55,anchor=west,font=\footnotesize] at (2.3,-5.2) {no image};
+\end{tikzpicture}
+\caption{The translation of VEX states used in \texttt{VexBridge.lean}. Two states merge, one has
+no image, and two arrows carry a condition: together these make up the restoring condition.}
+\label{fig:vex}
+\end{figure}
+
+\hua{Both formats carry VEX statements, with different vocabularies: six analysis states and nine
+justifications in CycloneDX~1.7, four statuses and five justification types in the Security
+profile of SPDX~3.0.1, where a \emph{not affected} statement needs a justification or an impact
+statement and an \emph{affected} statement needs an action statement. With the translation of
+states of Figure~\ref{fig:vex}, a CycloneDX analysis translates to a valid SPDX statement exactly
+when its state is not \texttt{false\_positive}, a \texttt{not\_affected} state comes with a
+justification or a detail, and an \texttt{exploitable} state comes with a recommendation, whatever
+the translation of justifications (\VB{127}{translate\_valid\_iff}). The translation forgets the
+pedigree of a resolution (\VB{133}{statusOf\_not\_injective}), every translation of the nine
+justifications into the five identifies two of them (\VB{158}{not\_injective\_justification}), and
+in the other direction the four SPDX statuses come back without loss
+(\VB{172}{statusOf\_fromSpdx}).} The translation of states is a choice of this note; neither
+specification fixes one.
 
 \section{Perspectives}
 
-Several directions came up while doing this work; none of them is a result here. The bill of
-materials of a building information model (ISO~16739-1~\cite{ifc}) raises the same questions
-between the architectural and the structural analysis model, and the declaration of performance
-of construction products (Regulation (EU) No~305/2011, Annex~III~\cite{cpr2011}) plays the role
-for components that a component proof plays for software. The 2026 Lean proof about the TLS~1.3
-client of OpenSSL~\cite{axiom2026} holds for a WebAssembly build in one configuration, so an
-entry in a bill of materials can tell whether it applies only if it records target and
-configuration; the native OpenSSL of the nginx image is outside it. Gibson~\cite{gibson2026}
-models multi-view consistency in systems engineering by a sheaf condition verified in Lean, and
-bond graphs have been formalised in HOL Light~\cite{qasim2022}; both are natural places to ask
-the transfer question of the article. These are tracked as open issues in the repository.
+Several directions came up while doing this work; none of them is a result here. The declaration
+of performance of construction products (Regulation (EU) No~305/2011, Annex~III~\cite{cpr2011})
+plays the role for components that a component proof plays for software, and the portal frame
+calls for the member checks that are missing (buckling, bending, combined actions).
+Gibson~\cite{gibson2026} models multi-view consistency in systems engineering by a sheaf condition
+verified in Lean, and bond graphs have been formalised in HOL Light~\cite{qasim2022}; both are
+natural places to ask the transfer question of the article. These are tracked as open issues in
+the repository.
 
 \paragraph{Acknowledgement.} The Lean code and this note were written with the help of a language
 model (Claude, Anthropic); the author has read and checked them.
@@ -274,12 +457,17 @@ C.~Tinelli, C.~Barrett, \emph{lean-smt: An SMT Tactic for Discharging Proof Goal
 23 October 2024 on horizontal cybersecurity requirements for products with digital elements
 (Cyber Resilience Act), OJ L, 2024/2847, 20.11.2024,
 \url{http://data.europa.eu/eli/reg/2024/2847/oj}.
-\bibitem{spdx} ISO/IEC 5962:2021, \emph{SPDX Specification V2.2.1}; current version SPDX~3.0,
+\bibitem{spdx} ISO/IEC 5962:2021, \emph{SPDX Specification V2.2.1}; current version SPDX~3.0.1, with its Security profile,
 \url{https://spdx.dev/use/specifications/}.
 \bibitem{cyclonedx} ECMA-424, \emph{CycloneDX Bill of Materials Specification}, 2nd edition,
 December 2025 (CycloneDX v1.7).
 \bibitem{ifc} ISO 16739-1:2024, \emph{Industry Foundation Classes (IFC) for data sharing in the
 construction and facility management industries}, buildingSMART International / ISO.
+\bibitem{en1990} EN 1990:2002, \emph{Eurocode -- Basis of structural design}, CEN.
+\bibitem{en1993} EN 1993-1-1:2005, \emph{Eurocode 3: Design of steel structures -- Part 1-1:
+General rules and rules for buildings}, CEN.
+\bibitem{en10025} EN 10025-2, \emph{Hot rolled products of structural steels -- Part 2: Technical
+delivery conditions for non-alloy structural steels}, CEN.
 \bibitem{cpr2011} Regulation (EU) No 305/2011 of the European Parliament and of the Council of
 9 March 2011 laying down harmonised conditions for the marketing of construction products,
 \url{http://data.europa.eu/eli/reg/2011/305/oj}.
