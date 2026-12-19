@@ -412,9 +412,10 @@ noncomputable def preimageMat {M M' : ModelB} (g : flatten.obj M ⟶ flatten.obj
 theorem preimageMat_partMat {M M' : ModelB} (g : flatten.obj M ⟶ flatten.obj M') (p : M.Part) :
     preimageMat g (M.partMat p) = M'.partMat (g.part p) := by
   apply M'.inj
-  have key : ∀ q, M'.desig (M'.partMat (g.part q)) = g.str (M.desig (M.partMat q)) :=
+  have key : ∀ q : M.Part, M'.desig (M'.partMat (g.part q)) = g.str (M.desig (M.partMat q)) :=
     g.matDesig
-  rw [preimageMat, key, key, (M.surj (M.partMat p)).choose_spec]
+  exact (key _).trans ((congrArg (fun m ↦ g.str (M.desig m))
+    (M.surj (M.partMat p)).choose_spec).trans (key p).symm)
 
 instance : flatten.Full where
   map_surjective {M M'} g := by
