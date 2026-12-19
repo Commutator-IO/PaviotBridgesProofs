@@ -154,10 +154,12 @@ noncomputable def encFunCompA (f : AFunc 1) : (s : ASort) → (sortObjA N s ⟶ 
 noncomputable def encFunA (f : AFunc 1) : ∐ sortObjA N ⟶ ∐ sortObjA N :=
   Sigma.desc (encFunCompA N f)
 
+@[reassoc]
 theorem ι_encFunA_part (f : AFunc 1) :
     Sigma.ι (sortObjA N) .part ≫ encFunA N f = attrHomA N f ≫ Sigma.ι (sortObjA N) f.target :=
   Sigma.ι_comp_desc _ _
 
+@[reassoc]
 theorem ι_encFunA_of_ne (f : AFunc 1) {s : ASort} (hs : s ≠ .part) :
     Sigma.ι (sortObjA N) s ≫ encFunA N f = Sigma.ι (sortObjA N) s := by
   cases s
@@ -346,11 +348,13 @@ noncomputable def encFunCompB : (f : BFunc 1) → (s : BSort) → (sortObjB N s 
 noncomputable def encFunB (f : BFunc 1) : ∐ sortObjB N ⟶ ∐ sortObjB N :=
   Sigma.desc (encFunCompB N f)
 
+@[reassoc]
 theorem ι_encFunB_source (f : BFunc 1) :
     Sigma.ι (sortObjB N) f.source ≫ encFunB N f =
       attrHomB N f ≫ Sigma.ι (sortObjB N) f.target := by
   cases f <;> exact Sigma.ι_comp_desc _ _
 
+@[reassoc]
 theorem ι_encFunB_of_ne (f : BFunc 1) {s : BSort} (hs : s ≠ f.source) :
     Sigma.ι (sortObjB N) s ≫ encFunB N f = Sigma.ι (sortObjB N) s := by
   cases f <;> cases s <;> first | exact absurd rfl hs | exact Sigma.ι_comp_desc _ _
@@ -503,6 +507,8 @@ theorem isModel_encB [Mono N.desig] [StrongEpi N.partMat] : (encB N).IsModel TB 
           p ≫ Pi.π _ 1 = Sigma.ι (sortObjB N) .part :=
       ⟨Pi.lift ![N.partMat ≫ Sigma.ι (sortObjB N) .mat, Sigma.ι (sortObjB N) .part],
         Pi.lift_comp_π _ _, Pi.lift_comp_π _ _⟩
+    have : Mono (Sigma.ι (sortObjB N) BSort.mat ≫ toPowOne (∐ sortObjB N)) :=
+      @mono_comp _ _ _ _ _ _ (mono_sigma_ι (sortObjB N) BSort.mat) _ inferInstance
     refine mk_le_imageSubobject_of_strongEpi N.partMat
       (Sigma.ι (sortObjB N) .mat ≫ toPowOne _) _ _ ⟨Subobject.factorThru _ p ?_, ?_⟩
     · refine (Subobject.inf_factors _).2 ⟨(factors_interp_isB_encB N .part _ p).2
