@@ -12,3 +12,4 @@ public import PaviotBridges.Paviot2026.Industrial
 public import PaviotBridges.SBOM.Basic
 public import PaviotBridges.Eurocode.Steel
 public import PaviotBridges.Eurocode.PortalFrame
+public import PaviotBridges.SBOM.Keycloak
