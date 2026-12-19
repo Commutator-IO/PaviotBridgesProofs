@@ -193,6 +193,10 @@ theorem encA_funMap (f : AFunc 1) :
     (encA N).funMap (f : LA.Functions 1) = Pi.π _ 0 ≫ encFunA N f := by
   cases f <;> rfl
 
+/-- The attributes of the encoding, on the power `1`. -/
+theorem funMapA_one (f : AFunc 1) : funMapA N f = Pi.π _ 0 ≫ encFunA N f := by
+  cases f <;> rfl
+
 variable [HasImages E] [FinitaryExtensive E]
 
 /-- The sort predicates of the encoding are the coproduct injections. -/
@@ -384,6 +388,10 @@ noncomputable abbrev encB : CatStructure LB E where
 
 theorem encB_funMap (f : BFunc 1) :
     (encB N).funMap (f : LB.Functions 1) = Pi.π _ 0 ≫ encFunB N f := by
+  cases f <;> rfl
+
+/-- The attributes of the encoding, on the power `1`. -/
+theorem funMapB_one (f : BFunc 1) : funMapB N f = Pi.π _ 0 ≫ encFunB N f := by
   cases f <;> rfl
 
 variable [HasImages E] [FinitaryExtensive E]
