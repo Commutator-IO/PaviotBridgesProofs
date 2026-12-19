@@ -136,7 +136,8 @@ are:
   and~\ref{sec:review});
 \item two applications: BIM to structural analysis for a steel portal frame with Eurocode checks
   (Section~\ref{sec:eurocode}), and SPDX to CycloneDX for software bills of materials
-  (Section~\ref{sec:data}).
+  (Section~\ref{sec:data}), with the derived checks run on 50 public IFC files and the bills of
+  20 container images (Table~\ref{tab:corpus}).
 \end{enumerate}
 Readers interested mainly in the applications can read Sections~\ref{sec:set},
 \ref{sec:eurocode} and~\ref{sec:data}; Sections~\ref{sec:cat} and~\ref{sec:topos} contain the
@@ -284,20 +285,10 @@ smallest finer topology for which the sheafified generic model satisfies the FD,
 geometric morphism whose inverse image sends the generic model to a model of $\T_A$ factors
 through it.\footnote{\CL{599}{fd\_largestSubtopos}.} \paviot{So $\E_{\T_A}$ is the largest subtopos of
 $\E_{\T_{A'}}$ in which the FD holds, as Sections~4.5 and~5.2.4 state.}{\S4.5, \S5.2.4} The further claim that this subtopos is
-equivalent to $\E_{\T_B}$ is Proposition~5.1 at the level of toposes. \hua{Lean proves it.\footnote{\CU{388}{moritaEquivalent\_TA\_TB}.} The proof goes through two translations between the encoded
-theories, defined in every topos of sheaves, commuting with inverse images and inverse to each
-other on models.\footnote{\CM{129}{moritaEquivalent\_of\_translations}, \CU{324}{transAB},
-\CU{345}{transBA}.} Decoding sends a one-sorted model of $\T_A$ or $\T_B$ to a many-sorted model,
-with the FD for $\T_A$ and with an injective designation and a surjective material map for
-$\T_B$.\footnote{\CM{322}{decodeModelA}, \CM{521}{decodeModelB}, \CM{465}{decodeB\_partMat\_epi}.}
-Encoding takes the coproduct of the sorts,\footnote{\CE{288}{isModel\_encA}, \CE{431}{isModel\_encB}.}
-and the two round trips give back the model up to isomorphism.\footnote{\CR{349}{encA\_decodeA\_isomorphic}, \CR{465}{encB\_decodeB\_isomorphic}.}
-Commuting with inverse images uses general facts proved in \texttt{Categorical} for any
-functor: flattening commutes with it,\footnote{\CTp{613}{flattenMapIso}.} and it sends models to models
-when it preserves the relevant limits and epimorphisms.\footnote{\CTp{569}{ModelA.map},
-\CTp{644}{ModelB.map}.} As a consequence the quotients of $\T_A$ and of $\T_B$ correspond.\footnote{\CU{393}{exists\_orderIso\_quotients\_TA\_TB}.}}
-
-Appendix~2 gives the proof in full.
+equivalent to $\E_{\T_B}$ is Proposition~5.1 at the level of toposes. \hua{Lean proves it,\footnote{\CU{388}{moritaEquivalent\_TA\_TB}.}
+and, as a consequence, that the quotients of $\T_A$ and of $\T_B$ correspond.\footnote{\CU{393}{exists\_orderIso\_quotients\_TA\_TB}.}
+The proof builds two translations between the encoded theories in every topos of sheaves, inverse
+to each other on models and commuting with inverse images; Appendix~2 gives it in full.}
 
 \hua{In a talk at Mines Paris in 2024, Caramello listed the subprojects needed to implement
 topos-theoretic bridges on a computer~\cite{caramellomines}. This section touches three of them
@@ -309,13 +300,6 @@ example is also an instance of the bridges she describes as translators between 
 representations of the same content. The other subprojects (geometrisation algorithms,
 site characterisations of invariants, tactics, automatic generation of results) are not
 addressed here.}
-
-\hua{One convention is needed. The one-sorted encoding makes each attribute a total function on
-the whole carrier, and the typing axioms constrain it only on its source sort; off that sort it
-is unconstrained, and two encodings of the same many-sorted model need not be isomorphic. We add
-to the encodings, and only to them, one axiom per attribute saying it is the identity outside its
-source sort.\footnote{\CLp{147}{AAx.idt}.} The many-sorted theories of the article are
-unchanged.}
 
 \section{Solver checks as theorems}
 \label{sec:solver}
@@ -629,7 +613,7 @@ such assumption can then be argued with, and checked again when a standard chang
 
 \hua{\emph{The method in practice.} An engineer does not write proofs; what the article gives
 them is a check, to run before any conversion. The script
-\href{https://github.com/Commutator-IO/PaviotBridgesProofs/blob/94448c9b39a244d9ca5115bbda0180fe02bfcfd1/scripts/fdcheck.py}{\texttt{fdcheck}}
+\href{https://github.com/Commutator-IO/PaviotBridgesProofs/blob/cc94b9ae84f3ad65128fc321c3d441467e79fc09/scripts/fdcheck.py}{\texttt{fdcheck}}
 of the repository runs it on real files, with Python's standard library alone. On an IFC model it
 checks that the profile name determines the section and the material name the material
 properties, that each bar is swept from its material profile, that the profiles in use have every
@@ -640,6 +624,47 @@ columns. Each failure lists the offending rows and names the theorem that justif
 and the exit code can stop a pipeline. On Dlubal's model of Section~\ref{sec:eurocode} it reports
 the \texttt{UU} profile without two of its dimensions, used by bar~39, and the four materials
 without a strength; on the two bills of \texttt{requests} every check passes.}
+
+\hua{\emph{A corpus.} One model and one package say little about the files engineers exchange, so
+we ran the same checks on public files (Table~\ref{tab:corpus}). The script
+\href{https://github.com/Commutator-IO/PaviotBridgesProofs/blob/cc94b9ae84f3ad65128fc321c3d441467e79fc09/scripts/corpus.py}{\texttt{corpus.py}}
+fetches them again from the repositories, commits and image digests listed in
+\texttt{data/corpus}, and reruns every check; the files themselves are not redistributed. For the
+IFC models, a bar without a profile set takes the profile its geometry sweeps, through shared
+representations where the exporter uses them, and its directly associated material.}
+
+\begin{table}[tb]
+\centering\small
+\begin{tabular}{@{}lrrrp{6.2cm}@{}}
+\hline
+Source & files & with bars & bars & failed checks (files)\\
+\hline
+buildingSMART scenes & 35 & 10 & 118 & no profile (10), no strength (9)\\
+IFC4 examples & 8 & 8 & 41 & no strength (8)\\
+Other models & 7 & 7 & 486 & no profile (4), no strength (7), unnamed profile (2), profile FD (1), dimension (1)\\
+SBOM pairs (Syft) & 20 & & & image only in SPDX (20)\\
+\hline
+\end{tabular}
+\caption{The checks of \texttt{fdcheck} on public files: the certification scenes of
+buildingSMART, the examples of the IFC4 specification, seven other models (Dlubal's among them),
+and the SPDX and CycloneDX bills of 20 container images. ``No profile'': bars with no profile set
+and no swept body; ``no strength'': materials in use without a strength property.}
+\label{tab:corpus}
+\end{table}
+
+\hua{Three things stand out. First, bars carry a profile set in the specification examples and
+in four of the other models only; the certification scenes and the exports from Revit describe
+them by tessellated or boundary geometry, and in 14 of the 25 files with bars some bars give no
+profile to key a section table, so a bridge to analysis must reconstruct sections before any check
+applies. Second, no
+material in any file states a strength: 24 of the 25 files fail that check, the other having no
+material at all, so the analysis side always adds the grade. Third, the functional dependency
+itself fails once, in a sample house where the name \texttt{30mm\_Square} denotes a rectangle on
+13 bars and an arbitrary outline on 5; normalising that file into a profile table would have to
+choose between them. The 20 pairs of bills, from \texttt{alpine} to \texttt{traefik} and from 1 to
+349 components, all behave as the \texttt{nginx} pair of Section~\ref{sec:data}: both functional
+dependencies hold, the dependency edges agree, and the image itself is the one package URL listed
+only in SPDX.}
 
 \hua{The division of labour is the point. The engineer runs the check; the proofs guarantee once and
 for all that it is the right one: when it passes, the converted model carries the same
@@ -866,7 +891,11 @@ two theories are isomorphic.
 Section~\ref{sec:topos}: a predicate $\mathrm{isA}_s$ for each sort $s$, axioms saying that
 every element has exactly one sort (exhaustion and disjointness), typing axioms for the
 attributes, and the identity axioms ($\mathrm{idt}$) saying that an attribute is the identity
-outside its source sort. A model of $T$ in a topos $\mathcal{F}$ is an object of $\mathcal{F}$
+outside its source sort.\footnote{\CLp{147}{AAx.idt}.} The one-sorted encoding makes each
+attribute a total function on the whole carrier, and the typing axioms constrain it only on its
+source sort; without $\mathrm{idt}$, two encodings of the same many-sorted model need not be
+isomorphic. The axiom is added to the encodings only; the many-sorted theories of the article are
+unchanged. A model of $T$ in a topos $\mathcal{F}$ is an object of $\mathcal{F}$
 with the interpretations of the symbols, the formulas being read as subobjects. A
 \emph{classifying site} of $T$ is a site $(C,J)$ with a model $U$ of $T$ in $\mathrm{Sh}(C,J)$
 that is universal: every model of $T$ in a topos $\mathcal{F}$ is isomorphic to $F(U)$ for the
