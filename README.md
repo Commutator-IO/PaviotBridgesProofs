@@ -3,8 +3,7 @@
 Lean 4 verification of T. Paviot, V. Fortineau and S. Lamouri, *Toposes as Bridges for Verifying
 Semantic Interoperability Across Lifecycle Bill-of-Materials Views*,
 [arXiv:2612.25357v1](https://arxiv.org/abs/2612.25357v1) (2026), built on
-[Mathlib](https://github.com/leanprover-community/mathlib4). The layout follows
-[mycaule/lean-verifications](https://github.com/mycaule/lean-verifications).
+[Mathlib](https://github.com/leanprover-community/mathlib4).
 
 ## The idea in plain terms
 
