@@ -39,7 +39,7 @@ names follow the common vocabulary of both formats, not their texts.
 
 @[expose] public section
 
-namespace PaviotBridges.SBOM
+namespace PaviotBridges.Hua.SBOM
 
 /-- The SPDX fragment: packages with their attributes and a dependency relation. -/
 structure SpdxDoc where
@@ -125,4 +125,4 @@ theorem SpdxDoc.exists_componentTable_iff (D : SpdxDoc) :
   refine (Paviot2026.exists_normalization_iff D.purl _).trans ?_
   simp only [SpdxDoc.PurlFD, Prod.mk.injEq]
 
-end PaviotBridges.SBOM
+end PaviotBridges.Hua.SBOM

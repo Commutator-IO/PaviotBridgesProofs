@@ -16,7 +16,7 @@ profile ↦ `A`.
 
 ## Status
 
-| Statement | Lean (`PaviotBridges.Eurocode`) | Status |
+| Statement | Lean (`PaviotBridges.Hua.Eurocode`) | Status |
 |---|---|---|
 | Flattening satisfies both functional dependencies | `AnalyticalModel.gradeFD_flatten`, `AnalyticalModel.profileFD_flatten` | proved |
 | Tables exist iff grade determines `f_y`, `E` and profile determines `A` (restoring axiom, §5.2.4 of the paper) | `BimModel.exists_tables_iff` | proved |

@@ -38,7 +38,7 @@ These counts come from the script, not from Lean. Lean proves:
 
 @[expose] public section
 
-namespace PaviotBridges.SBOM
+namespace PaviotBridges.Hua.SBOM
 
 /-- The five packages of the `requests` environment, the installer left out. -/
 inductive ReqPkg
@@ -132,4 +132,4 @@ theorem exists_mergedTable_iff {P : Type} (purl : P → String) (nv : P → Stri
       obtain ⟨t, ht⟩ := Option.isSome_iff_exists.1 hq2
       rw [ht, (h _ _ hq1).2 t s ht hs]
 
-end PaviotBridges.SBOM
+end PaviotBridges.Hua.SBOM

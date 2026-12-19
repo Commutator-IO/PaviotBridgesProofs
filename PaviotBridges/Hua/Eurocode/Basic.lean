@@ -38,7 +38,7 @@ plays a second designation, with the cross-section area as attribute.
 
 @[expose] public section
 
-namespace PaviotBridges.Eurocode
+namespace PaviotBridges.Hua.Eurocode
 
 /-- The BIM view of a set of members, with section and material properties written on each
 member. -/
@@ -173,4 +173,4 @@ theorem not_exists_flatten_twoMemberBim :
   rw [hb] at h
   exact Bool.false_ne_true h
 
-end PaviotBridges.Eurocode
+end PaviotBridges.Hua.Eurocode

@@ -38,7 +38,7 @@ may set its own, so the statements only assume `0 < γ_M0`.
 
 @[expose] public section
 
-namespace PaviotBridges.Eurocode
+namespace PaviotBridges.Hua.Eurocode
 
 /-- EN 1990 §6.4: the design effect `Ed` does not exceed the design resistance `Rd`. -/
 def UlsHolds (Ed Rd : ℝ) : Prop := Ed ≤ Rd
@@ -117,4 +117,4 @@ theorem twoMemberBim_beam_passes : twoMemberBim.bimTensionCheck 1 true 1500000 :
   change (1500000 : ℝ) ≤ 5381 * 355 / 1
   norm_num
 
-end PaviotBridges.Eurocode
+end PaviotBridges.Hua.Eurocode
