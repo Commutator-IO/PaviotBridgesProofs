@@ -41,7 +41,7 @@ open CategoryTheory CategoryTheory.Limits LeanPool.ClassifyingTopoi
 
 attribute [local instance high] Sheaf.instHasColimitsOfShape
 
-universe u₁ u₂ u₃ u₄ u
+universe u₁ u₂ u₃ u₄ u v
 
 /-! ## Level (c): translations natural in the topos give a Morita equivalence -/
 
@@ -111,6 +111,186 @@ theorem moritaEquivalent_of_translations (t : SheafTranslation T T')
   (hU.moritaEquivalent_iff hV).2 (nonempty_equivalence_of_translations t t' ht ht' hU hV)
 
 end Reduction
+
+/-! ## Level (b): the many-sorted model of a one-sorted model of `𝕋_A`, in a category -/
+
+section DecodeA
+
+variable {E : Type u} [Category.{v} E]
+
+/-- A morphism into the first power `X¹` is determined by its component. -/
+theorem pow_one_ext {X Z : E} [HasProduct fun _ : Fin 1 => X] {f g : Z ⟶ ∏ᶜ fun _ : Fin 1 => X}
+    (h : f ≫ Pi.π _ 0 = g ≫ Pi.π _ 0) : f = g := by
+  ext j
+  obtain rfl : j = 0 := Subsingleton.elim _ _
+  exact h
+
+/-- The tuple of the single projection of `X¹` is the identity. -/
+theorem piLift_pi_zero (X : E) [HasProduct fun _ : Fin 1 => X] :
+    (Pi.lift fun _ : Fin 1 => Pi.π (fun _ : Fin 1 => X) 0) = 𝟙 _ :=
+  pow_one_ext (by simp)
+
+/-- Composing with a one-element tuple of projections. -/
+theorem comp_piLift_pi {X Z : E} {n : ℕ} [HasProduct fun _ : Fin n => X]
+    [HasProduct fun _ : Fin 1 => X] (p : Z ⟶ ∏ᶜ fun _ : Fin n => X) (i : Fin n) :
+    p ≫ (Pi.lift fun _ : Fin 1 => Pi.π (fun _ : Fin n => X) i) =
+      Pi.lift fun _ : Fin 1 => p ≫ Pi.π (fun _ : Fin n => X) i :=
+  pow_one_ext (by simp)
+
+variable [HasFiniteLimits E] [HasImages E] (M : CatStructure LA E)
+
+/-- The sort `s` of a one-sorted structure of `LA`: the image of the sort predicate, a subobject
+of `A¹`. -/
+noncomputable abbrev sortSubA (s : ASort) : Subobject (M.pow 1) :=
+  imageSubobject (M.relMap (ARel.is s : LA.Relations 1)).hom
+
+/-- A variable is interpreted by its projection. -/
+theorem termMap_vA {n : ℕ} (i : Fin n) : M.termMap (vA i) = Pi.π _ i :=
+  rfl
+
+/-- An attribute applied to a variable. -/
+theorem termMap_apA (g : AFunc 1) {n : ℕ} (i : Fin n) :
+    M.termMap (apA g (vA i)) =
+      (Pi.lift fun _ : Fin 1 => Pi.π (fun _ : Fin n => M.carrier) i) ≫
+        M.funMap (g : LA.Functions 1) :=
+  rfl
+
+variable [HasCoproducts.{0} E]
+
+/-- "`t` is of sort `s`" is the pullback of the sort along `t`. -/
+theorem interp_isA (s : ASort) {n : ℕ} (t : LA.Term (Fin n)) :
+    M.interp (isA s t) =
+      (Subobject.pullback (Pi.lift fun _ : Fin 1 => M.termMap t)).obj (sortSubA M s) :=
+  rfl
+
+variable {M}
+
+/-- The typing axiom `ty f`: the attribute `f` maps the sort of parts into its target sort. -/
+theorem sortSubA_le (h : M.IsModel TAPre) (f : AFunc 1) :
+    sortSubA M .part ≤ (Subobject.pullback (Pi.lift fun _ : Fin 1 =>
+      M.funMap (f : LA.Functions 1))).obj (sortSubA M f.target) := by
+  have hf := h _ (Set.mem_range_self (AAx.ty f))
+  change M.interp (isA .part (vA (0 : Fin 1))) ≤
+    M.interp (isA f.target (apA f (vA (0 : Fin 1)))) at hf
+  rwa [interp_isA, interp_isA, termMap_vA, piLift_pi_zero, Subobject.pullback_id, termMap_apA,
+    piLift_pi_zero, Category.id_comp] at hf
+
+variable (M)
+
+/-- An attribute restricted to the sort of parts, with values in its target sort. -/
+noncomputable def attrA (h : M.IsModel TAPre) (f : AFunc 1) :
+    (sortSubA M .part : E) ⟶ (sortSubA M f.target : E) :=
+  Subobject.ofLE _ _ (sortSubA_le h f) ≫ Subobject.pullbackπ _ _
+
+/-- The restricted attribute is the attribute on the underlying subobjects. -/
+theorem attrA_arrow (h : M.IsModel TAPre) (f : AFunc 1) :
+    attrA M h f ≫ (sortSubA M f.target).arrow =
+      (sortSubA M .part).arrow ≫ Pi.lift fun _ : Fin 1 => M.funMap (f : LA.Functions 1) := by
+  rw [attrA, Category.assoc, (Subobject.isPullback _ _).w, ← Category.assoc,
+    Subobject.ofLE_arrow]
+
+/-- The attribute on a part, through the restricted attribute. -/
+theorem arrow_funMap (h : M.IsModel TAPre) (f : AFunc 1) :
+    (sortSubA M .part).arrow ≫ M.funMap (f : LA.Functions 1) =
+      attrA M h f ≫ (sortSubA M f.target).arrow ≫ Pi.π _ 0 := by
+  rw [← Category.assoc, attrA_arrow]
+  simp
+
+/-- Two parts with the same restricted attribute have the same attribute. -/
+theorem funMap_eq_of_attrA_eq (h : M.IsModel TAPre) (f : AFunc 1) {Z : E}
+    (c c' : Z ⟶ (sortSubA M .part : E)) (hc : c ≫ attrA M h f = c' ≫ attrA M h f) :
+    c ≫ (sortSubA M .part).arrow ≫ M.funMap (f : LA.Functions 1) =
+      c' ≫ (sortSubA M .part).arrow ≫ M.funMap (f : LA.Functions 1) := by
+  rw [arrow_funMap M h, reassoc_of% hc]
+
+/-- Two parts with the same attribute have the same restricted attribute. -/
+theorem attrA_eq_of_funMap_eq (h : M.IsModel TAPre) (f : AFunc 1) {Z : E}
+    (c c' : Z ⟶ (sortSubA M .part : E))
+    (hc : c ≫ (sortSubA M .part).arrow ≫ M.funMap (f : LA.Functions 1) =
+      c' ≫ (sortSubA M .part).arrow ≫ M.funMap (f : LA.Functions 1)) :
+    c ≫ attrA M h f = c' ≫ attrA M h f := by
+  refine (cancel_mono (sortSubA M f.target).arrow).1 (pow_one_ext ?_)
+  simpa only [Category.assoc, ← arrow_funMap M h] using hc
+
+/-- **Level (b), decoding.** The many-sorted structure of a one-sorted model of `𝕋_{A'}` in a
+category: the sorts are the subobjects cut out by the sort predicates, the attributes their
+restrictions (by the typing axioms). -/
+noncomputable def decodeA (h : M.IsModel TAPre) : Categorical.PreModelA E where
+  Part := sortSubA M .part
+  Str := sortSubA M .str
+  Re := sortSubA M .re
+  pid := attrA M h .pid
+  pname := attrA M h .pname
+  matDesig := attrA M h .matDesig
+  manuf := attrA M h .manuf
+  matDensity := attrA M h .matDensity
+  mass := attrA M h .mass
+
+/-- A model of `𝕋_A` is a model of `𝕋_{A'}`. -/
+theorem isModel_TAPre {M : CatStructure LA E} (h : M.IsModel TA) : M.IsModel TAPre :=
+  fun σ hσ => h σ (TAPre_subset_TA hσ)
+
+/-- **Level (b), decoding.** The many-sorted structure of a one-sorted model of `𝕋_A` satisfies
+the FD: the FD sequent, read through the interpretation of `∧`, of the sort predicates and of
+`=` as meets, pullbacks of images and equalizers. -/
+theorem decodeA_fd (h : M.IsModel TA) : (decodeA M (isModel_TAPre h)).FD := by
+  intro Z x y hxy
+  have h' := isModel_TAPre h
+  have hle := h fdSeq (Set.mem_insert _ _)
+  change M.interp (isA .part (vA (0 : Fin 2))) ⊓ (M.interp (isA .part (vA (1 : Fin 2))) ⊓
+      equalizerSubobject (M.termMap (apA .matDesig (vA (0 : Fin 2))))
+        (M.termMap (apA .matDesig (vA (1 : Fin 2))))) ≤
+    equalizerSubobject (M.termMap (apA .matDensity (vA (0 : Fin 2))))
+      (M.termMap (apA .matDensity (vA (1 : Fin 2)))) at hle
+  let P := sortSubA M .part
+  let p : Z ⟶ M.pow 2 := Pi.lift ![x ≫ P.arrow ≫ Pi.π _ 0, y ≫ P.arrow ≫ Pi.π _ 0]
+  have hpx : (Pi.lift fun _ : Fin 1 => p ≫ Pi.π _ (0 : Fin 2)) = x ≫ P.arrow :=
+    pow_one_ext (by simp [p])
+  have hpy : (Pi.lift fun _ : Fin 1 => p ≫ Pi.π _ (1 : Fin 2)) = y ≫ P.arrow :=
+    pow_one_ext (by simp [p])
+  have hsort (i : Fin 2) (c : Z ⟶ (P : E))
+      (hc : (Pi.lift fun _ : Fin 1 => p ≫ Pi.π _ i) = c ≫ P.arrow) :
+      (M.interp (isA .part (vA i))).Factors p := by
+    rw [interp_isA]
+    have w : c ≫ P.arrow = p ≫ Pi.lift fun _ : Fin 1 => M.termMap (vA i) := by
+      rw [← hc]
+      exact pow_one_ext (by simp [termMap_vA])
+    rw [← (Subobject.isPullback _ P).lift_snd c p w]
+    exact Subobject.factors_comp_arrow _
+  have hg (g : AFunc 1) (i : Fin 2) (c : Z ⟶ (P : E))
+      (hc : (Pi.lift fun _ : Fin 1 => p ≫ Pi.π _ i) = c ≫ P.arrow) :
+      p ≫ M.termMap (apA g (vA i)) = c ≫ P.arrow ≫ M.funMap (g : LA.Functions 1) := by
+    rw [termMap_apA, ← Category.assoc, comp_piLift_pi, hc, Category.assoc]
+  have hdesig : p ≫ M.termMap (apA .matDesig (vA (0 : Fin 2))) =
+      p ≫ M.termMap (apA .matDesig (vA (1 : Fin 2))) := by
+    rw [hg _ 0 x hpx, hg _ 1 y hpy]
+    exact funMap_eq_of_attrA_eq M h' .matDesig x y hxy
+  have hfac := Subobject.factors_of_le p hle ((Subobject.inf_factors _).2
+    ⟨hsort 0 x hpx, (Subobject.inf_factors _).2
+      ⟨hsort 1 y hpy, equalizerSubobject_factors _ _ p hdesig⟩⟩)
+  have hdens : p ≫ M.termMap (apA .matDensity (vA (0 : Fin 2))) =
+      p ≫ M.termMap (apA .matDensity (vA (1 : Fin 2))) := by
+    rw [← Subobject.factorThru_arrow _ p hfac]
+    simp only [Category.assoc, equalizerSubobject_arrow_comp]
+  exact attrA_eq_of_funMap_eq M h' .matDensity x y
+    ((hg _ 0 x hpx).symm.trans (hdens.trans (hg _ 1 y hpy)))
+
+/-- **Level (b), decoding.** A one-sorted model of `𝕋_A` in a category gives a many-sorted model
+of `𝕋_A` in the sense of `Paviot2026.Categorical`. -/
+noncomputable def decodeModelA (h : M.IsModel TA) : Categorical.ModelA E where
+  toPreModelA := decodeA M (isModel_TAPre h)
+  fd := decodeA_fd M h
+
+end DecodeA
+
+/-- **Levels (a) and (b).** A one-sorted model of `𝕋_A` in a topos of sheaves gives a
+many-sorted model of `𝕋_B` there, whose flattening is its many-sorted decoding up to
+isomorphism (`Categorical.exists_iso_flatten_iff`, through lean-pool's `regular_sheaf`). -/
+theorem exists_modelB_of_isModel_TA {C : Type} [SmallCategory C] {J : GrothendieckTopology C}
+    {M : CatStructure LA (Sheaf J Type)} (h : M.IsModel TA) :
+    ∃ N : Categorical.ModelB (Sheaf J Type),
+      Nonempty (N.toPreModelB.flatten ≅ decodeA M (isModel_TAPre h)) :=
+  (Categorical.exists_iso_flatten_iff _).2 (decodeA_fd M h)
 
 /-- `𝕋_A` and `𝕋_B` are Morita equivalent as soon as there are translations between their
 one-sorted structures, natural in the topos and inverse to each other on models. -/
