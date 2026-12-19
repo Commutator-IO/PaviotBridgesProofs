@@ -10,3 +10,4 @@ public import PaviotBridges.Paviot2026.PartMaterial
 public import PaviotBridges.Paviot2026.PedagogicalChecks
 public import PaviotBridges.Paviot2026.Industrial
 public import PaviotBridges.SBOM.Basic
+public import PaviotBridges.Eurocode.Steel
