@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from decimal import Decimal
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
@@ -103,6 +104,7 @@ class Ifc(unittest.TestCase):
         code, rep = run(os.environ["FDCHECK_IFC"])
         self.assertEqual(code, 1)
         f = failed(rep)
+        self.assertEqual((rep["info"]["bars"], rep["info"]["bars_with_profile_set"]), (39, 39))
         self.assertEqual(set(f), {"profiles used by bars have every dimension",
                                   "materials used by bars state a strength"})
         (uu,) = f["profiles used by bars have every dimension"]
@@ -113,3 +115,20 @@ class Ifc(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Corpus(unittest.TestCase):
+    def test_manifests(self):
+        import corpus
+        ifc, sbom = corpus.rows("ifc.tsv"), corpus.rows("sbom.tsv")
+        self.assertEqual((len(ifc), len(sbom)), (50, 20))
+        ids = [r["id"] for r in ifc + sbom]
+        self.assertEqual(len(ids), len(set(ids)))
+        for r in ifc:
+            self.assertRegex(r["commit"], "^[0-9a-f]{40}$")
+        for r in sbom:
+            self.assertRegex(r["digest"], "^sha256:[0-9a-f]{64}$")
+
+    def test_micrometres(self):
+        self.assertEqual(fdcheck.micrometres([Decimal("29999.9999999997"), None, 30000]),
+                         (30000, None, 30000))

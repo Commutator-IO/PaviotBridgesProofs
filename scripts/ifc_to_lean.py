@@ -211,9 +211,24 @@ def lean_opt(x):
     return "none" if x is None else "some %d" % x if x >= 0 else "some (%d)" % x
 
 
-def read_model(path):
+def read_model(path, issues=None):
     """Read an IFC file into (schema, materials, profiles, material_profiles, bars, others), the
-    lists described in the module docstring. Also used by `scripts/fdcheck.py`."""
+    lists described in the module docstring. Also used by `scripts/fdcheck.py`.
+
+    With `issues` a list, the constructs that this script refuses on the bars (a bar without a
+    single material profile, an unread material association, two associations, several swept
+    solids) are appended to it as dicts and the element is left out, instead of failing."""
+
+    def refuse(msg, **kw):
+        if issues is None:
+            raise SystemExit(msg)
+        issues.append(dict(kw, message=msg))
+
+    def scaled(v, scale, what):
+        # Exact for the Lean data; for a check (`issues` given) a value need not be a whole
+        # number of micrometres or square millimetres.
+        return exact(v, scale, what) if issues is None else v * scale
+
     schema, ents = read_step(path)
     um = length_scale(ents)
 
@@ -250,7 +265,7 @@ def read_model(path):
             for r in args[2]:
                 pt, pa = ents[r]
                 if pt == "IFCPROPERTYSINGLEVALUE" and pa[0] == "CrossSectionArea":
-                    area_of[args[3]] = exact(pa[2].args[0], (um / 1000) ** 2, "area")
+                    area_of[args[3]] = scaled(pa[2].args[0], (um / 1000) ** 2, "area")
 
     # Material profiles, and the profiles they or swept solids use.
     mp_ids = sorted(i for i, (t, _) in ents.items() if t == "IFCMATERIALPROFILE")
@@ -265,13 +280,15 @@ def read_model(path):
         if t in ("IFCARBITRARYCLOSEDPROFILEDEF", "IFCARBITRARYPROFILEDEFWITHVOIDS"):
             ct, ca = ents[args[2]]
             if ct != "IFCPOLYLINE":
-                raise SystemExit("unread outer curve %r" % ct)
-            dims = [exact(c, um, "point") for p in ca[0] for c in ents[p][1][0]]
+                refuse("unread outer curve %r" % ct, kind="unread outline", profile=args[1])
+                dims = []
+            else:
+                dims = [scaled(c, um, "point") for p in ca[0] for c in ents[p][1][0]]
         else:
             vals = list(args[3:])
             while vals and vals[-1] is None:
                 vals.pop()
-            dims = [exact(v, um, "dimension") if isinstance(v, Decimal) else None for v in vals]
+            dims = [scaled(v, um, "dimension") if isinstance(v, Decimal) else None for v in vals]
         profiles.append((CAMEL.get(t, t), args[1], dims, area_of.get(i)))
     material_profiles = [(mat_ix[ents[i][1][2]], prof_ix[ents[i][1][3]]) for i in mp_ids]
 
@@ -280,12 +297,19 @@ def read_model(path):
         if rep is None:
             return None
         found = []
-        for r in ents[rep][1][2]:
-            for item in ents[r][1][3]:
+
+        def walk(items):
+            for item in items:
                 if ents[item][0] == "IFCEXTRUDEDAREASOLID":
                     found.append(ents[item][1][0])
+                elif ents[item][0] == "IFCMAPPEDITEM":  # a shared representation, e.g. Revit's
+                    walk(ents[ents[ents[item][1][0]][1][1]][1][3])
+
+        for r in ents[rep][1][2]:
+            walk(ents[r][1][3])
         if len(found) > 1:
-            raise SystemExit("several swept solids on %r" % rep)
+            refuse("several swept solids on %r" % rep, kind="several swept solids")
+            return None
         return prof_ix[found[0]] if found else None
 
     bars, others = [], []
@@ -294,7 +318,8 @@ def read_model(path):
         if t == "IFCRELASSOCIATESMATERIAL":
             for o in args[4]:
                 if o in assoc:
-                    raise SystemExit("two material associations on #%d" % o)
+                    refuse("two material associations on #%d" % o, kind="two associations")
+                    continue
                 assoc[o] = args[5]
     for i in sorted(ents):
         t, args = ents[i]
@@ -310,15 +335,21 @@ def read_model(path):
         if mt == "IFCMATERIALPROFILESET":
             mps = ents[m][1][2]
             if len(mps) != 1:
-                raise SystemExit("profile set of %d profiles on #%d" % (len(mps), i))
+                refuse("profile set of %d profiles on #%d" % (len(mps), i),
+                       kind="several profiles", element=args[0], entity=CAMEL.get(t, t))
+                continue
             bars.append((args[0], CAMEL.get(t, t), args[2] or "", args[3] or "", mp_ix[mps[0]],
                          body_profile(args[6])))
         elif t in BAR_TYPES:
-            raise SystemExit("bar #%d without a material profile" % i)
+            refuse("bar #%d without a material profile" % i, kind="bar without profile",
+                   element=args[0], entity=CAMEL.get(t, t), name=args[2] or "",
+                   material=mat_ix[m] if mt == "IFCMATERIAL" else None, association=mt,
+                   body=body_profile(args[6]))
         elif mt == "IFCMATERIAL":
             others.append((args[0], CAMEL.get(t, t), args[2] or "", mat_ix[m]))
         else:
-            raise SystemExit("unread material association %r on #%d" % (mt, i))
+            refuse("unread material association %r on #%d" % (mt, i), kind="other association",
+                   element=args[0], entity=CAMEL.get(t, t), association=mt)
     return schema, materials, profiles, material_profiles, bars, others
 
 

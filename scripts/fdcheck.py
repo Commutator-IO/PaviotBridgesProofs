@@ -52,6 +52,7 @@ def link(thm):
 class Report:
     def __init__(self):
         self.checks = []
+        self.info = {}
 
     def add(self, name, theorem, findings, note=None):
         """`findings` is a list of dicts, one per offending key or row; empty means pass."""
@@ -63,7 +64,7 @@ class Report:
         return all(c["ok"] for c in self.checks)
 
     def text(self):
-        out = []
+        out = ["%s: %s" % kv for kv in self.info.items()]
         for c in self.checks:
             out.append("%s  %s" % ("PASS" if c["ok"] else "FAIL", c["check"]))
             out.append("      %s  %s" % (c["theorem"], c["link"]))
@@ -105,26 +106,61 @@ def check_csv(path, keys, values, rep):
 
 # --- IFC ------------------------------------------------------------------------------------
 
+def micrometres(dims):
+    """Dimensions rounded to the micrometre, so that 29999.9999999997 and 30000 agree."""
+    return tuple(None if x is None else int(round(x)) for x in dims)
+
+
 def check_ifc(path, rep):
-    schema, materials, profiles, mprofs, bars, _ = ifc_to_lean.read_model(path)
+    issues = []
+    schema, materials, profiles, mprofs, bars, _ = ifc_to_lean.read_model(path, issues)
+    # Bars with a single material profile, then the bars the strict reader leaves out: their
+    # profile is the one their geometry sweeps, their material a directly associated IfcMaterial.
     rows = []
     for gid, _typ, name, _d, mp, body in bars:
         m, p = mprofs[mp]
-        rows.append((gid or name, {"mat": materials[m], "prof": profiles[p], "body": body, "p": p}))
+        rows.append((gid or name, {"m": m, "p": p, "body": body, "set": True}))
+    loose = [i for i in issues if i["kind"] == "bar without profile"]
+    for i in loose:
+        rows.append((i["element"], {"m": i["material"], "p": i["body"], "body": i["body"],
+                                    "set": False, "association": i["association"]}))
+    rep.info.update(schema=schema, bars=len(rows), bars_with_profile_set=len(bars),
+                    bars_without_swept_body=sum(r["body"] is None for _, r in rows),
+                    materials=len(materials), profiles=len(profiles),
+                    other_elements_left_out=sum(i["kind"] != "unread outline" for i in issues)
+                    - len(loose),
+                    unread_outlines=sum(i["kind"] == "unread outline" for i in issues))
+    rep.add("every bar has a profile and a material", "BimModel.exists_tables_iff",
+            [{"bar": rid, "profile": None if r["p"] is None else profiles[r["p"]][1],
+              "material": None if r["m"] is None else materials[r["m"]][0],
+              "association": r.get("association")}
+             for rid, r in rows if r["p"] is None or r["m"] is None],
+            "a bar without either has no key for the section or the material table; the other "
+            "checks run on the bars that have it. A bar without a profile set takes the profile "
+            "its geometry sweeps")
+    rep.add("profiles used by bars are named", "BimModel.exists_tables_iff",
+            [{"bar": rid, "entity": profiles[r["p"]][0]}
+             for rid, r in rows if r["p"] is not None and not profiles[r["p"]][1]],
+            "an unnamed profile gives no key for the section table; it is left out of the "
+            "profile-name check")
+    withp = [(rid, r) for rid, r in rows if r["p"] is not None and profiles[r["p"]][1]]
+    withm = [(rid, r) for rid, r in rows if r["m"] is not None]
     rep.add("profile name -> section (entity, dimensions, area)", "BimModel.exists_tables_iff",
-            fd_violations(rows, lambda r: r["prof"][1],
-                          lambda r: (r["prof"][0], tuple(r["prof"][2]), r["prof"][3])),
-            "rows are bar GlobalIds")
+            fd_violations(withp, lambda r: profiles[r["p"]][1],
+                          lambda r: (profiles[r["p"]][0], micrometres(profiles[r["p"]][2]),
+                                     profiles[r["p"]][3])),
+            "rows are bar GlobalIds; dimensions compared to the micrometre")
     rep.add("material name -> material properties", "BimModel.exists_tables_iff",
-            fd_violations(rows, lambda r: r["mat"][0],
-                          lambda r: (r["mat"][1], tuple(r["mat"][2]))),
+            fd_violations(withm, lambda r: materials[r["m"]][0],
+                          lambda r: (materials[r["m"]][1], tuple(materials[r["m"]][2]))),
             "rows are bar GlobalIds")
     rep.add("every bar's body is swept from its material profile", "RealIfc.body_profile_eq",
             [{"bar": rid, "material_profile": profiles[r["p"]][1],
               "body": None if r["body"] is None else profiles[r["body"]][1]}
-             for rid, r in rows if r["body"] != r["p"]])
+             for rid, r in rows if r["set"] and r["body"] is not None and r["body"] != r["p"]],
+            "a bar whose geometry is not a swept solid is counted in `bars_without_swept_body`")
     used = {}
-    for rid, r in rows:
+    for rid, r in withp:
         used.setdefault(r["p"], []).append(rid)
     rep.add("profiles used by bars have every dimension", "RealIfc.incomplete_profiles",
             [{"profile": profiles[p][1], "entity": profiles[p][0],
@@ -134,7 +170,7 @@ def check_ifc(path, rep):
             "a missing dimension is `$` inside the list or a non-numeric token such as `nan.`")
     rep.add("materials used by bars state a strength", "RealIfc.no_yield_strength",
             [{"material": materials[m][0], "properties": [n for n, _ in materials[m][2]]}
-             for m in sorted({mprofs[b[4]][0] for b in bars})
+             for m in sorted({r["m"] for _, r in withm})
              if not any("strength" in n.lower() for n, _ in materials[m][2])],
             "looked for a material property whose name contains 'strength'")
     return schema
@@ -146,6 +182,8 @@ def check_sbom(spdx_path, cdx_path, rep):
     with open(spdx_path, encoding="utf-8") as f:
         s = json.load(f)
     spdx_pkgs, cdx_pkgs, spdx_edges, cdx_edges, _ = sbom_to_lean.read(spdx_path, cdx_path)
+    rep.info.update(spdx_packages=len(spdx_pkgs), cyclonedx_components=len(cdx_pkgs),
+                    spdx_edges=len(set(spdx_edges)), cyclonedx_edges=len(set(cdx_edges)))
     supplier = {}
     for p in s["packages"]:
         u = sbom_to_lean.spdx_purl(p)
@@ -210,7 +248,8 @@ def main(argv=None):
         raise SystemExit("expected one IFC file, one SPDX and one CycloneDX document, or one CSV "
                          "table; got %s" % ", ".join(kinds))
     if a.json:
-        print(json.dumps({"ok": rep.ok, "pin": PIN, "checks": rep.checks}, indent=2,
+        print(json.dumps({"ok": rep.ok, "pin": PIN, "info": rep.info, "checks": rep.checks},
+                         indent=2,
                          ensure_ascii=False, default=str))
     else:
         print(rep.text())

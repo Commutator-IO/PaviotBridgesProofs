@@ -147,6 +147,19 @@ document of the same artefact it checks the package-URL dependency of each
 CSV table it checks any functional dependency given by `--key` and `--value`. Manifests and
 lockfiles come with #12.
 
+An IFC bar without a profile set takes the profile its geometry sweeps (through shared
+representations, as Revit exports them) and its directly associated material; bars with neither
+are reported, and `bars` / `bars_with_profile_set` in the report say how much the checks covered.
+
+**Corpus.** `scripts/corpus.py fetch DIR` downloads 50 public IFC files and runs
+[Syft](https://github.com/anchore/syft) on 20 container images, each pinned in `data/corpus/`
+(repository and commit, or image digest); `scripts/corpus.py run DIR` runs `fdcheck` on all of
+them and prints one CSV line per file. The files are not redistributed. Results (Table 1 of the
+article): of the 25 IFC files with bars, 14 have bars with no profile to key a section table, 24
+have materials without a strength (the other has no material), and one breaks the profile-name
+dependency (`30mm_Square` names a rectangle and an arbitrary outline); the 20 pairs of bills all
+agree on dependency edges and differ only by the image itself, listed in SPDX alone.
+
 The tool is outside the proofs, as the parsing scripts are: the Lean files prove that the checks
 are the right ones (when they pass the translation loses nothing, when they fail no translation is
 correct), not that this script runs them correctly. Tests: `python3 -I -m unittest discover -s
