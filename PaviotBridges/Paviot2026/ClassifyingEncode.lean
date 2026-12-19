@@ -521,7 +521,9 @@ theorem isModel_encB [Mono N.desig] [StrongEpi N.partMat] : (encB N).IsModel TB 
           Pi.π (fun _ : Fin 1 => ∐ sortObjB N) 0 = Sigma.ι (sortObjB N) BSort.mat := by
         rw [Category.assoc, toPowOne_comp_π, Category.comp_id]
       rw [Subobject.factorThru_arrow_assoc]
-      exact pow_one_ext (by simp [hp0, hT])
+      refine pow_one_ext (Eq.trans ?_
+        ((Category.assoc _ _ _).trans (congrArg (N.partMat ≫ ·) hT)).symm)
+      simp [hp0]
 
 end EncodeB
 
