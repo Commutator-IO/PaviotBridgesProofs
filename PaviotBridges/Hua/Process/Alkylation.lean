@@ -42,7 +42,7 @@ namespace PaviotBridges.Hua.Process
 inductive Element
   | C
   | H
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
 
 /-- The components of the stream. -/
 inductive Species
@@ -50,9 +50,21 @@ inductive Species
   | nButane
   | butene
   | isooctane
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
 
 open Element Species
+
+instance : Fintype Element := ⟨{C, H}, fun x ↦ by cases x <;> simp⟩
+
+instance : Fintype Species :=
+  ⟨{isobutane, nButane, butene, isooctane}, fun x ↦ by cases x <;> simp⟩
+
+/-- The elements, listed. -/
+theorem univ_element : (Finset.univ : Finset Element) = {C, H} := rfl
+
+/-- The components, listed. -/
+theorem univ_species : (Finset.univ : Finset Species) =
+    {isobutane, nButane, butene, isooctane} := rfl
 
 /-- Molecular formulas: isobutane and n-butane are C₄H₁₀, 1-butene C₄H₈, isooctane C₈H₁₈. -/
 def formula : Species → Element → ℕ
@@ -81,7 +93,8 @@ def tertiary : Species → Bool
 
 /-- The reaction balances carbon and hydrogen. -/
 theorem alkylation_balanced (e : Element) : ∑ s, nu s * (formula s e : ℤ) = 0 := by
-  cases e <;> decide
+  rw [univ_species]
+  cases e <;> simp [nu, formula]
 
 /-- An element balance gives a mass balance, whatever the atomic masses. -/
 theorem mass_balanced_of_balanced {S E : Type} [Fintype S] [Fintype E] (n : S → E → ℕ)
@@ -96,15 +109,15 @@ theorem mass_balanced_of_balanced {S E : Type} [Fintype S] [Fintype E] (n : S �
   rw [he, zero_mul]
 
 /-- Conventional atomic masses (IUPAC), in g/mol. -/
-def atomicMass : Element → ℚ
+noncomputable def atomicMass : Element → ℚ
   | C => 12011 / 1000
   | H => 1008 / 1000
 
 /-- The molar mass of a formula. -/
-def massOf (f : Element → ℕ) : ℚ := ∑ e, (f e : ℚ) * atomicMass e
+noncomputable def massOf (f : Element → ℕ) : ℚ := ∑ e, (f e : ℚ) * atomicMass e
 
 /-- The molar mass of a component. -/
-def molarMass (s : Species) : ℚ := massOf (formula s)
+noncomputable def molarMass (s : Species) : ℚ := massOf (formula s)
 
 /-- The alkylation conserves mass. -/
 theorem alkylation_mass_balanced : ∑ s, (nu s : ℚ) * molarMass s = 0 :=
