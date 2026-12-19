@@ -9,6 +9,11 @@ public import PaviotBridges.Paviot2026.Categorical
 public import PaviotBridges.Paviot2026.Classifying
 public import PaviotBridges.Paviot2026.ClassifyingMorita
 public import PaviotBridges.Paviot2026.DisjointCover
+public import PaviotBridges.Paviot2026.ClassifyingEncode
+public import PaviotBridges.Paviot2026.ClassifyingRoundTrip
+public import PaviotBridges.Paviot2026.ClassifyingCongr
+public import PaviotBridges.Paviot2026.ClassifyingNatural
+public import PaviotBridges.Paviot2026.ClassifyingUnconditional
 public import PaviotBridges.Paviot2026.PartMaterial
 public import PaviotBridges.Paviot2026.PedagogicalChecks
 public import PaviotBridges.Paviot2026.Industrial
@@ -16,6 +21,7 @@ public import PaviotBridges.Hua.SBOM.Basic
 public import PaviotBridges.Hua.Eurocode.Steel
 public import PaviotBridges.Hua.Eurocode.PortalFrame
 public import PaviotBridges.Hua.SBOM.Requests
+public import PaviotBridges.Hua.SBOM.RealDocs
 public import PaviotBridges.Hua.SBOM.Vex
 public import PaviotBridges.Hua.SBOM.VexBridge
 public import PaviotBridges.Hua.SBOM.Nginx2Root

@@ -38,6 +38,8 @@
 \newcommand{\SB}[2]{\LL{Hua/SBOM/Basic}{#1}{#2}}
 \newcommand{\RQ}[2]{\LL{Hua/SBOM/Requests}{#1}{#2}}
 \newcommand{\VX}[2]{\LL{Hua/SBOM/Vex}{#1}{#2}}
+\newcommand{\rdcommit}{dddfca889d53f809de1914c378d52d9bd058ce99}
+\newcommand{\RD}[2]{\href{https://github.com/Commutator-IO/PaviotBridgesProofs/blob/\rdcommit/PaviotBridges/Hua/SBOM/RealDocs.lean\#L#1}{\textcolor{penHua}{\texttt{\let\_\brkus#2}}}}
 \newcommand{\nrcommit}{3ee39be97228f38b34ce4b1e235cc13598df1aa5}
 \newcommand{\NR}[2]{\href{https://github.com/Commutator-IO/PaviotBridgesProofs/blob/\nrcommit/PaviotBridges/Hua/SBOM/Nginx2Root.lean\#L#1}{\textcolor{penHua}{\texttt{\let\_\brkus#2}}}}
 \newcommand{\VB}[2]{\LL{Hua/SBOM/VexBridge}{#1}{#2}}
@@ -494,15 +496,22 @@ are unknown (\texttt{NOASSERTION}, read as \texttt{none}) the criterion becomes 
 (\RQ{107}{exists\_mergedTable\_iff}).} The mathematics is elementary; what it gives is a check one
 can run on real documents.
 
-\hua{We generated SPDX and CycloneDX documents with Syft for two public artefacts and compared
-them with a short script (\texttt{scripts/sbom\_compare.py}). For the Python package
-\texttt{requests}~2.34.2 the environment holds six packages; both formats list the same package
-URLs and the same four dependency edges, and the dependency holds (\RQ{79}{requestsDoc\_purlFD}).
-The nginx~1.27.3 image gives 151 Debian packages and 400 dependency edges, again identical in both
-formats, with no violation. The only discrepancy we found is in coverage: \texttt{requests} makes
-its HTTPS connections through OpenSSL by way of Python's \texttt{ssl} module, and no package of
-that name appears in its bill (\RQ{89}{requestsDoc\_not\_covers\_openssl}).} These counts come
-from the script, not from Lean.
+\hua{We generated SPDX and CycloneDX documents with Syft for two public artefacts, then turned
+them into Lean data with a short script (\texttt{scripts/sbom\_to\_lean.py}); the comparisons
+below are proved on that data by the Lean kernel. For the Python package \texttt{requests}~2.34.2
+the environment holds six packages; both formats list the same package URLs
+(\RD{202}{Requests.purlSet\_eq}) and the same four dependency edges
+(\RD{207}{Requests.edgeSet\_eq}), and the dependency holds (\RQ{79}{requestsDoc\_purlFD}). The
+nginx~1.27.3 image (arm64, pinned by digest) gives 400 dependency edges, identical in both formats
+(\RD{306}{Nginx.edgeSet\_eq}, \RD{348}{Nginx.card\_edgeSet}). SPDX lists 151 package URLs and
+CycloneDX 150 (\RD{340}{Nginx.card\_spdx\_purlSet}, \RD{344}{Nginx.card\_cdx\_purlSet}): the
+extra one is the image itself, which CycloneDX keeps in its metadata without a package URL
+(\RD{294}{Nginx.purlSet\_spdx\_eq}, \RD{299}{Nginx.imagePurl\_not\_mem}). Of the other 150, 149
+are Debian packages and one comes from Maven. The only discrepancy we found is in coverage:
+\texttt{requests} makes its HTTPS connections through OpenSSL by way of Python's \texttt{ssl}
+module, and no package of that name appears in its bill (\RQ{89}{requestsDoc\_not\_covers\_openssl}).}
+What Lean checks is the documents as transcribed: the script that reads the JSON files, and the
+Syft run that produced them, are outside the proof.
 
 \paragraph{Component proofs and VEX.} \hua{A vulnerability exploitability exchange (VEX) statement
 says whether a known vulnerability affects a component. A machine-checked proof about a component

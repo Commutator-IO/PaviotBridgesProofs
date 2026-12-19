@@ -58,13 +58,13 @@ interpretations the paper prints, as theorems about all structures in `Type` (mo
 | "Minimal restoring extension" | `Categorical.fd_of_restoring`, `Categorical.of_fd_of_flatten` | proved for classes of models |
 | Section 5.2.4, `𝓔_{𝕋_A}` the largest subtopos of `𝓔_{𝕋_{A'}}` where the FD holds | `Classifying.fd_largestSubtopos` | proved, with lean-pool's classifying sites |
 | `𝕋_{A'}`, `𝕋_A`, `𝕋_B` as geometric theories | `Classifying.isSetModel_encA_iff`, `Classifying.decModelA`, `Classifying.isSetModel_encB`, `Classifying.decModelB` | one-sorted encodings; set-models correspond both ways |
-| Proposition 5.1 between classifying toposes | `Classifying.moritaEquivalent_TA_TB_iff`, `ClassifyingMorita.moritaEquivalent_TA_TB_of_translations`, `ClassifyingMorita.decodeModelA`, `ClassifyingMorita.decodeModelB` | reduced to translations between one-sorted models that are natural in the topos; decoding into many-sorted models proved in every sheaf topos; not proved |
+| Proposition 5.1 between classifying toposes | `ClassifyingUnconditional.moritaEquivalent_TA_TB`, `ClassifyingUnconditional.exists_orderIso_quotients_TA_TB`, `ClassifyingMorita.moritaEquivalent_TA_TB_of_translations` | proved: `MoritaEquivalent TA TB`, through translations between one-sorted models natural in the topos (encode, decode, flatten) |
 | Appendix A, steps 1–3 | `fd_flatten`, `flatten`, `granularize`, `flattenGranularizeIso`, `granularizeFlattenIso`, `flattenEquivalence`, `flattenGranularizeAdjunction` | proved in `Set`: `F` and `G` are functors forming an adjoint equivalence |
 | Section 5.2.4, the FD as restoring axiom | `exists_iso_flatten_iff`, `exists_normalization_iff` | proved |
 | "Depends essentially" on FD, injectivity, surjectivity | `not_exists_iso_flatten_fdCounterexample`, `not_fd_flatten_of_not_injective`, `flatten_eq_of_not_surjective` | proved |
 | Table 14, pedagogical Tests 1–7 | `test1_consistent` … `test7_density_coherence` | proved |
 | Tables 8, 9, 15, industrial B2, B5, B7, C3, C6, D1, D2, D4, D5, D7 | `Industrial.*` | proved from the printed axioms (C6 on the bridged fragment) |
-| Proposition 5.1 in every Grothendieck topos | | follows once Mathlib proves that a topos is regular (listed there as future work) |
+| Proposition 5.1 in every Grothendieck topos | `Classifying.nonempty_equivalence_sheaf`, `Classifying.exists_iso_flatten_iff_sheaf` | proved for sheaves on any small site, through lean-pool's `regular_sheaf` |
 | Appendix A's common definitional extension | `PreModelC.extA_iff_extB`, `ModelC.equivB`, `ModelC.toModelB_toModelC`, `ModelC.forgetA_isEquivalence`, `ModelC.equivA`, `ModelA.extend`, `ModelC.forgetAIso` | proved in `Set`: the two extensions have the same models, and each reduct is an equivalence; preservation of classifying toposes (Caramello, Chapter 2) not formalised |
 | Section 7, NIST coverage study | | not formalised (data study) |
 
@@ -79,6 +79,17 @@ Details, divergences and the review are in [`docs/paviot-2026/`](docs/paviot-202
     classifying toposes, and the FD as a subtopos.
   - `ClassifyingMorita.lean`: toward the Morita equivalence of `𝕋_A` and `𝕋_B`: the reduction
     to translations natural in the topos, and the decoding of one-sorted models in a sheaf topos.
+  - `DisjointCover.lean`: a finite family of pairwise disjoint subobjects covering an object
+    presents it as their coproduct, in an extensive balanced category with images.
+  - `ClassifyingEncode.lean`: the encoding of a many-sorted structure as a one-sorted one, the
+    coproduct of its sorts, and the proof that it is a model of `𝕋_A` (of `𝕋_B`).
+  - `ClassifyingRoundTrip.lean`: decoding an encoding, and encoding a decoding, give the model
+    back.
+  - `ClassifyingCongr.lean`: encoding and decoding respect isomorphisms.
+  - `ClassifyingNatural.lean`: the image of a many-sorted structure under a functor, and decoding
+    commutes with inverse images.
+  - `ClassifyingUnconditional.lean`: encoding commutes with inverse images, the translations
+    between `𝕋_A` and `𝕋_B` in every sheaf topos, and the Morita equivalence of `𝕋_A` and `𝕋_B`.
   - `PedagogicalChecks.lean`: Table 14.
   - `Industrial.lean`: Section 6.
 - `PaviotBridges/Hua/`: extensions that are not in the paper (they reuse its Part–Material
@@ -87,6 +98,12 @@ Details, divergences and the review are in [`docs/paviot-2026/`](docs/paviot-202
     Cyber Resilience Act (issue #2).
   - `SBOM/Requests.lean`: the SBOMs of `requests` 2.34.2 and of the nginx 1.27.3 image from Syft;
     counts from `scripts/sbom_compare.py`.
+  - `SBOM/Data/Requests.lean`, `SBOM/Data/Nginx.lean`: the package lists and dependency edges of
+    both SBOMs, SPDX and CycloneDX, written by `scripts/sbom_to_lean.py` from Syft's JSON files
+    (those of `requests` are in `data/sbom/`).
+  - `SBOM/RealDocs.lean`: on these data, checked by the kernel: both formats list the same
+    package URLs (the SPDX file of the image adds the image's own) and the same dependency edges,
+    the package-URL dependency holds in each, and the counts (6 and 4; 151, 150 and 400).
   - `SBOM/Vex.lean`: when a component proof applies to an SBOM entry, and when a VEX statement
     may cite it (issue #3).
   - `SBOM/Nginx2Root.lean`: what a bill of materials decides about CVE-2026-123007 (NGINX2Root):
@@ -118,6 +135,12 @@ flowchart BT
     CT[Categorical]
     CL[Classifying]
     CM[ClassifyingMorita]
+    DC[DisjointCover]
+    CE[ClassifyingEncode]
+    CR[ClassifyingRoundTrip]
+    CC[ClassifyingCongr]
+    CN[ClassifyingNatural]
+    CU[ClassifyingUnconditional]
     IN[Industrial]
   end
   subgraph H["Hua — extensions"]
@@ -129,12 +152,20 @@ flowchart BT
     SR[SBOM.Requests]
     VB[SBOM.VexBridge]
     NR[SBOM.Nginx2Root]
+    DR[SBOM.Data.Requests]
+    DN[SBOM.Data.Nginx]
+    RD[SBOM.RealDocs]
   end
   PC --> PM
   CL --> PM
   CL --> CT
   CL --> LP1 & LP2 & LP3 & LP4 & LP5
   CM --> CL
+  CE --> CM & DC
+  CR --> CE
+  CC --> CR
+  CN --> CC
+  CU --> CN
   EB --> PM
   ES --> EB
   EP --> ES
@@ -142,6 +173,7 @@ flowchart BT
   SB --> PM
   SR --> SB
   SR --> SV
+  RD --> SB & SR & DR & DN
   VB --> SV
   Challenge[Challenge.lean<br/>Mathlib only]
 ```
@@ -150,7 +182,7 @@ What the graph shows:
 
 - `PartMaterial` holds `exists_normalization_iff`. Five modules reuse it: `PedagogicalChecks`, `Classifying`, `Industrial` (the engineering view as a normalised table), `Eurocode.Basic` (twice, for grade and profile) and `SBOM.Basic` (for the package URL).
 - `Categorical` (Proposition 5.1 in a category with effective-epi/mono factorisations) and `Industrial` (the solver checks of Section 6) depend on Mathlib alone. `Categorical` does not import `PartMaterial`; its `Type` instance covers the set case independently.
-- `Classifying` and `ClassifyingMorita` are the only modules that depend on lean-pool, and through lean-pool on Tau Ceti (aa3cfad). `Classifying` uses `exists_isClassifyingSite`, `IsClassifyingSite.quotient`, `quotientTopology`, `quotientTopology_le_iff`, `CatStructure.isModel_map_iff_isIso`, `isSheaf_rightAdjoint_of_isModel`, `MoritaEquivalent` and `exists_orderIso_quotients_of_moritaEquivalent`. It imports `Categorical` and lean-pool's `SheafRegular` (a sheaf topos is a regular category), so Proposition 5.1 holds for many-sorted models in every sheaf topos. `ClassifyingMorita` builds on it toward the Morita equivalence.
+- `Classifying` and the `Classifying*` modules built on it are the only modules that depend on lean-pool, and through lean-pool on Tau Ceti (aa3cfad). `Classifying` uses `exists_isClassifyingSite`, `IsClassifyingSite.quotient`, `quotientTopology`, `quotientTopology_le_iff`, `CatStructure.isModel_map_iff_isIso`, `isSheaf_rightAdjoint_of_isModel`, `MoritaEquivalent` and `exists_orderIso_quotients_of_moritaEquivalent`. It imports `Categorical` and lean-pool's `SheafRegular` (a sheaf topos is a regular category), so Proposition 5.1 holds for many-sorted models in every sheaf topos. `ClassifyingMorita` builds on it toward the Morita equivalence, which the chain `ClassifyingEncode`, `ClassifyingRoundTrip`, `ClassifyingCongr`, `ClassifyingNatural`, `ClassifyingUnconditional` completes. `DisjointCover` depends on Mathlib alone.
 - `Challenge.lean` imports Mathlib alone, so the comparator covers the statements about sets and categories. It does not cover those of `Classifying` or of `Hua/`.
 
 ## Relation to other libraries

@@ -45,29 +45,14 @@ pullbacks of images, equalizers, images along projections):
   as an image): the decoding of a one-sorted model of `TB` is a `ModelB` in a topos of sheaves
   (`decodeModelB`), where every epimorphism is effective.
 
-## What is not proved
+## Where the translations are built
 
-The translations `SheafTranslation TA TB` and `SheafTranslation TB TA` are not built, so
-`MoritaEquivalent TA TB` is still conditional. What remains:
-
-* the encoding of a many-sorted model as a one-sorted structure, with carrier the coproduct of the
-  sorts, the attributes extended by the identity outside their source sort and the coprojections
-  as sort predicates, and the proof that it is a model of `TA` (of `TB`). The axioms `exh` and
-  `disj` need the coproducts of a topos of sheaves to be disjoint, which Mathlib provides
-  (`FinitaryExtensive (Sheaf J (Type w))`);
-* the round trips. Decoding an encoding gives back the many-sorted model, since the image of a
-  coprojection, a monomorphism, is itself. Encoding a decoding gives back the one-sorted model
-  only if a family of pairwise disjoint subobjects whose union is everything presents its
-  ambient object as their coproduct. In Lean, the missing lemma is:
-  `IsIso (Sigma.desc fun i => (S i).arrow)` for a finite family `S : ι → Subobject X` in an
-  extensive, balanced category with images, given `Pairwise fun i j => S i ⊓ S j = ⊥` and
-  `imageSubobject (Sigma.desc fun i => (S i).arrow) = ⊤`. It was not found in Mathlib;
-* naturality (`SheafTranslation.map`): decoding commutes with inverse images, by lean-pool's
-  `imageSubobject_map_comp`. This needs the image of a many-sorted model under a functor, which
-  `Paviot2026.Categorical` does not define. The inverse of flattening commutes with inverse
-  images, since an exact functor preserves effective epi-mono factorisations. Encoding commutes
-  with them, since a left adjoint preserves coproducts;
-* `SheafTranslation.congr`: isomorphic one-sorted models have isomorphic decodings.
+The translations `SheafTranslation TA TB` and `SheafTranslation TB TA` are built downstream:
+the encoding of a many-sorted model as a one-sorted structure (`Paviot2026.ClassifyingEncode`),
+the round trips (`Paviot2026.ClassifyingRoundTrip`, through `Paviot2026.DisjointCover`), the
+invariance under isomorphism (`Paviot2026.ClassifyingCongr`), the naturality of decoding
+(`Paviot2026.ClassifyingNatural`) and the assembly into `moritaEquivalent_TA_TB`
+(`Paviot2026.ClassifyingUnconditional`).
 -/
 
 @[expose] public section
