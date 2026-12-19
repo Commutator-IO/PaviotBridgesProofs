@@ -60,7 +60,7 @@
 \newcommand{\EB}[2]{\LL{Hua/Eurocode/Basic}{#1}{#2}}
 \newcommand{\ES}[2]{\LL{Hua/Eurocode/Steel}{#1}{#2}}
 \newcommand{\EP}[2]{\LL{Hua/Eurocode/PortalFrame}{#1}{#2}}
-\newcommand{\akcommit}{64bfcee19f8bcea47693b5cc2a0933b3d281f60f}
+\newcommand{\akcommit}{66a1efa408c594f7600845adf86118fbe0f763a3}
 \newcommand{\AK}[2]{\href{https://github.com/Commutator-IO/PaviotBridgesProofs/blob/\akcommit/PaviotBridges/Hua/Process/Alkylation.lean\#L#1}{\textcolor{penHua}{\texttt{\let\_\brkus#2}}}}
 \newcommand{\ifccommit}{e23095931d33137b9ef3f355f088216e8e8716f4}
 \newcommand{\RI}[2]{\href{https://github.com/Commutator-IO/PaviotBridgesProofs/blob/\ifccommit/PaviotBridges/Hua/Eurocode/RealIfc.lean\#L#1}{\textcolor{penHua}{\texttt{\let\_\brkus#2}}}}
@@ -68,8 +68,7 @@
 \newcommand{\T}{\mathbb{T}}
 \newcommand{\E}{\mathcal{E}}
 
-\title{Machine-checked interoperability between lifecycle views:\\Lean proofs for
-bill-of-materials bridges, with applications to BIM and software supply chains}
+\title{Functional dependencies in data translation:\\a Lean verification and three applications}
 \author{Michel Hua}
 \date{December 2026}
 
@@ -172,8 +171,7 @@ method: Sections~\ref{sec:eurocode}, \ref{sec:process} and~\ref{sec:data} to a s
 to a refinery stream and to software bills of materials, with their Lean code in the folders
 \texttt{Hua/Eurocode}, \texttt{Hua/Process} and \texttt{Hua/SBOM}, and
 Section~\ref{sec:tool} turns the theorems into a check run on public files. The applications use
-only models in sets and import Mathlib alone. The categorical and topos levels check the bridge as the article states it,
-in Caramello's terms, and are the only part that needs lean-pool.
+only models in sets and import Mathlib alone. The categorical and topos levels check the bridge as the article states it, and are the only part that needs lean-pool.
 
 The Lean sources are cited at commit
 \href{https://github.com/Commutator-IO/PaviotBridgesProofs/commit/\leancommit}{\texttt{a2577a8}};
@@ -199,7 +197,7 @@ comparator checks (\texttt{Challenge.lean}) import Mathlib alone.
   hu/.style={m,draw=penHua,text=penHua},
   ext/.style={m,fill=black!5}]
 \node[ext,minimum width=13.6cm] (ml) at (-0.3,0) {Mathlib v4.36.0 (imported by every module)};
-\node[ext,align=center] (lp) at (-5.6,1.5) {lean-pool \texttt{99dbe30}\\\texttt{ClassifyingTopoi},\\\texttt{SheafRegular}};
+\node[ext,align=center] (lp) at (-5.6,1.5) {lean-pool \texttt{14aa6ad}\\\texttt{ClassifyingTopoi}};
 \node[pv] (pm) at (-2.0,1.5) {\texttt{PartMaterial}};
 \node[pv] (ct) at (2.0,1.5) {\texttt{Categorical}};
 \node[pv] (in) at (4.8,1.5) {\texttt{Industrial}};
@@ -253,8 +251,8 @@ Appendix~A are explicit isomorphisms,\footnote{\PM{308}{flattenGranularizeIso},
 extension, with both sets of symbols. Lean proves that its two presentations, one adding the
 material sort as the image of the designation and one defining the flat attributes as
 composites, have the same models,\footnote{\PMp{582}{PreModelC.extA\_iff\_extB}.} and that forgetting
-either set of symbols is an equivalence of the categories of set-models.\footnote{\PMp{709}{ModelC.equivB}, \PMp{753}{ModelC.equivA}.}}{App.~A} \hua{Caramello's result that a
-definitional extension does not change the classifying topos~\cite{caramello2018} is not
+either set of symbols is an equivalence of the categories of set-models.\footnote{\PMp{709}{ModelC.equivB}, \PMp{753}{ModelC.equivA}.}}{App.~A} \hua{The result that a
+definitional extension does not change the classifying topos~\cite{johnstone2002} is not
 formalised; Section~\ref{sec:topos} proves the equivalence of the classifying toposes directly.}
 
 The proposition says the equivalence ``depends essentially'' on the three axioms, and
@@ -275,7 +273,7 @@ image of the designation. If every morphism factors as an effective epimorphism 
 monomorphism, flattening is an equivalence.\footnote{\CT{449}{Categorical.flatten\_isEquivalence}.}} Mathlib's
 regular categories have such factorisations, and so does \texttt{Type}. Every Grothendieck topos is
 regular~\cite{johnstone2002}. Mathlib does not prove it; lean-pool proves it for sheaves on a
-small site (\texttt{regular\_sheaf}, submitted to lean-pool). \hua{With it, flattening is an
+small site (\texttt{regular\_sheaf}, submitted to lean-pool and copied in the repository until it is merged). \hua{With it, flattening is an
 equivalence in every topos of sheaves $\mathrm{Sh}(C,J)$,\footnote{\CLp{612}{nonempty\_equivalence\_sheaf}.}
 and the restoring condition and the minimality of the FD hold there too.\footnote{\CLp{618}{exists\_iso\_flatten\_iff\_sheaf}, \CLp{626}{fd\_of\_restoring\_sheaf}.}}
 
@@ -295,8 +293,7 @@ equivalent, the normalisation is valid for all such families at once, compatibly
 restrictions, and not only for one table.}
 
 The lean-pool library~\cite{leanpool} develops geometric logic over Mathlib's first-order
-languages and the classifying sites of geometric theories, in the sense of
-Caramello~\cite{caramello2018}. Its languages have one sort, so each theory is encoded in the
+languages and the classifying sites of geometric theories~\cite{makkaireyes1977,johnstone2002}. Its languages have one sort, so each theory is encoded in the
 usual way: one unary relation per sort, axioms saying that every element has exactly one sort,
 and typing axioms for each attribute. \hua{The encoding is faithful on set-models: the encoding
 of a flat structure is a model of $\T_A$ exactly when the structure satisfies the FD,\footnote{\CL{248}{isSetModel\_encA\_iff}.} and every set-model of the encoded $\T_A$ or $\T_B$ decodes to
@@ -307,21 +304,12 @@ smallest finer topology for which the sheafified generic model satisfies the FD,
 geometric morphism whose inverse image sends the generic model to a model of $\T_A$ factors
 through it.\footnote{\CL{599}{fd\_largestSubtopos}.} \paviot{So $\E_{\T_A}$ is the largest subtopos of
 $\E_{\T_{A'}}$ in which the FD holds, as Sections~4.5 and~5.2.4 state.}{\S4.5, \S5.2.4} The further claim that this subtopos is
-equivalent to $\E_{\T_B}$ is Proposition~5.1 at the level of toposes. \hua{Lean proves it,\footnote{\CU{388}{moritaEquivalent\_TA\_TB}.}
-and, as a consequence, that the quotients of $\T_A$ and of $\T_B$ correspond.\footnote{\CU{393}{exists\_orderIso\_quotients\_TA\_TB}.}
+equivalent to $\E_{\T_B}$ is Proposition~5.1 at the level of toposes. \hua{Lean proves it.\footnote{\CU{388}{moritaEquivalent\_TA\_TB}.}
 The proof builds two translations between the encoded theories in every topos of sheaves, inverse
-to each other on models and commuting with inverse images; Appendix~2 gives it in full.}
-
-\hua{In a talk at Mines Paris in 2024, Caramello listed the subprojects needed to implement
-topos-theoretic bridges on a computer~\cite{caramellomines}. This section touches three of them
-at a small scale: it formalises in Lean, through lean-pool, the part of the background it
-uses (geometric theories, sites, classifying toposes); it adds one machine-checked entry to what
-she calls a database of topos equivalences, $\E_{\T_A}\simeq\E_{\T_B}$; and it uses the duality
-between quotients and subtoposes, both for the FD and for the correspondence of quotients. The
-example is also an instance of the bridges she describes as translators between different
-representations of the same content. The other subprojects (geometrisation algorithms,
-site characterisations of invariants, tactics, automatic generation of results) are not
-addressed here.}
+to each other on models and commuting with inverse images; Appendix~2 gives it in full. The
+proof uses Morita equivalence in the sense of classifying toposes and the construction of the
+classifying topos from a site~\cite{makkaireyes1977,johnstone2002}, and no result specific to
+Caramello's bridges. Despite the name, no result of Morita on rings and modules enters either.}
 
 \section{Solver checks as theorems}
 \label{sec:solver}
@@ -634,15 +622,21 @@ $\mathrm{C_4H_{10}}$ (\texttt{exists\_formulaTable\_molarMass},
 \end{figure}
 
 \hua{\emph{Kinetics.} In the reactor the concentrations follow $c' = \nu\, r(c)$, with
-$r = k\,[\mathrm{i\text{-}C_4H_{10}}][\mathrm{C_4H_8}]$ by mass action. A balanced reaction keeps
-the amount of each element constant along every trajectory, whatever the rate
-law.\footnote{\AK{165}{elements\_conserved}, \AK{189}{alkylation\_elements\_conserved}.} Lumping
+$r = k\,[\mathrm{i\text{-}C_4H_{10}}][\mathrm{C_4H_8}]$ by mass action. Lumping
 species into groups gives an exact model of the groups, the exactly lumpable systems of Wei and
 Kuo~\cite{weikuo1969}, exactly when two states with the same groups have the same group velocity:
 the functional dependency on a vector field.\footnote{\AK{196}{exists\_lumped\_iff}; for a linear
 lumping, solutions map to solutions, \AK{206}{hasDerivAt\_lumped}.} Lumping by formula fails it:
 a feed of isobutane and butene reacts, the same feed with n-butane instead does not, and both
 have the same groups.\footnote{\AK{223}{not\_exists\_lumped\_byFormula}.}}
+
+\hua{For a linear system $c' = Ac$ and a linear lumping $L$ onto the groups, this is the theorem of
+Wei and Kuo: an exact lumped system $\hat c' = B\hat c$ with $BL = LA$ exists if and only if the
+kernel of $L$ is stable by $A$, and $B$ is then unique.\footnote{\AK{297}{exists\_linear\_lumped\_iff}, \AK{316}{linear\_lumped\_unique}.}
+The proof takes a linear right inverse $g$ of $L$ and sets $B = LAg$; stability of the kernel is
+what makes $BL = LA$ hold on every state, and the surjectivity of $L$ makes $B$ unique. Stability of the kernel is the functional
+dependency of the groups' velocity on the groups, read linearly: it compares the velocities of
+two states whose difference has no group component.}
 
 \section{Software bills of materials}
 \label{sec:data}
@@ -815,7 +809,11 @@ portal frame are illustrative.}
 \section{Discussion and limitations}
 
 \hua{The applications are elementary as mathematics. All use the same lemma, the FD read on
-a new pair of views, together with arithmetic, finite case analysis or a derivative. They need
+a new pair of views, together with arithmetic, finite case analysis, a derivative or linear
+algebra. The lemma itself is the universal property of a quotient: a map factors through another
+exactly when it is constant on its fibres. Nothing in it is deep; what the article adds is to find
+it in four settings, sets, regular categories, toposes and linear systems (Wei and Kuo), and in
+three engineering domains, and to check it in each. They need
 nothing from Sections~\ref{sec:cat} and~\ref{sec:topos}: a file is a model in sets. Those
 sections check the article's claim at the level where it is made, that the two presentations
 have the same classifying topos, so that the bridge holds in every regular category and every
@@ -1032,13 +1030,12 @@ has a right adjoint, and $\mathbf{Set}[\T]$ is a classifying topos of $\T$. The 
 Proposition~5.1 of the original article~\cite{paviot2026}, and it also follows from known
 theory: $\T_A+\mathrm{FD}$ and $\T_B$ have a common definitional extension (Appendix~A of the
 original article), and a definitional extension does not change the classifying
-topos~\cite{caramello2018}. The proof below is a direct one, chosen because it could be
+topos~\cite{johnstone2002}. The proof below is a direct one, chosen because it could be
 formalised with the tools lean-pool provides; it is not a new result. Morphisms are composed
 from left to right, as in Appendix~1; functors are written on the left.
 
 \begin{atheorem}
-$\mathbf{Set}[\T_A+\mathrm{FD}]\simeq\mathbf{Set}[\T_B]$, and the lattices of quotients of the
-two theories are isomorphic.
+$\mathbf{Set}[\T_A+\mathrm{FD}]\simeq\mathbf{Set}[\T_B]$.
 \end{atheorem}
 
 \paragraph{The setting.} The theories are encoded with one sort, as in
@@ -1056,7 +1053,7 @@ that is universal: every model of $T$ in a topos $\mathcal{F}$ is isomorphic to 
 inverse image $F$ of some geometric morphism $\mathcal{F}\to\mathrm{Sh}(C,J)$, and two
 geometric morphisms whose inverse images send $U$ to isomorphic models are isomorphic.
 lean-pool constructs a classifying site for every geometric theory, and calls two theories
-Morita equivalent when their classifying toposes are equivalent~\cite{leanpool,caramello2018}.
+Morita equivalent when their classifying toposes are equivalent~\cite{leanpool,makkaireyes1977,johnstone2002}.
 
 \paragraph{Step 1: translations suffice.} Suppose that in every topos we have a translation
 $t$ of one-sorted structures of the language of $T$ into those of $T'$, and a translation $t'$
@@ -1162,9 +1159,7 @@ similar.\footnote{\CU{324}{transAB}, \CU{345}{transBA}.}
 
 \paragraph{Conclusion.} Step~1 applies to the classifying sites that lean-pool constructs for
 $\T_A$ and $\T_B$, so $\mathbf{Set}[\T_A+\mathrm{FD}]\simeq\mathbf{Set}[\T_B]$.\footnote{\CU{388}{moritaEquivalent\_TA\_TB}.}
-Quotients of a theory correspond to subtoposes of its classifying topos~\cite{caramello2018},
-so every quotient of $\T_A$ corresponds to a Morita equivalent quotient of
-$\T_B$.\footnote{\CU{393}{exists\_orderIso\_quotients\_TA\_TB}.} The proof uses about the
+The proof uses about the
 toposes only that finite coproducts are disjoint and stable, that epimorphisms are effective,
 that a morphism which is both a monomorphism and an epimorphism is an isomorphism, and that
 every morphism factors as an effective epimorphism followed by a monomorphism; these are the
@@ -1240,12 +1235,8 @@ Series~143, National Bureau of Standards, 1982, \doi{10.6028/NBS.BSS.143}.
 doi:10.1145/3372885.3373824.
 \bibitem{leanpool} LeanPool, \emph{Topos-theoretic bridges for presheaf topoi} and
 \emph{Classifying topoi}, \url{https://leanpool.github.io/lean-pool/LeanPool/ToposTheoreticBridges.html}.
-\bibitem{caramello2018} O.~Caramello, \emph{Theories, Sites, Toposes: Relating and Studying
-Mathematical Theories through Topos-Theoretic `Bridges'}, Oxford University Press, 2018,
-doi:10.1093/oso/9780198758914.001.0001.
-\bibitem{caramellomines} O.~Caramello, \emph{Topos-empowered automatic theorem generation},
-talk at the CRI, Mines Paris, 17 September 2024, slides 12 and 19,
-\url{https://www.oliviacaramello.com/Talks/MinesTalk.pdf}.
+\bibitem{makkaireyes1977} M.~Makkai, G.~E.~Reyes, \emph{First Order Categorical Logic}, Lecture Notes
+in Mathematics 611, Springer, 1977, doi:10.1007/BFb0066201.
 \bibitem{johnstone2002} P.~T.~Johnstone, \emph{Sketches of an Elephant: A Topos Theory
 Compendium}, Oxford University Press, 2002, doi:10.1093/oso/9780198515982.001.0001.
 \bibitem{demoura2026} L.~de~Moura, \emph{Software Verification in Lean}, lecture~4, Marktoberdorf
