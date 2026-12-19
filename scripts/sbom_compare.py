@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Compare an SPDX 2.3 JSON and a CycloneDX JSON SBOM of the same artefact (Syft output).
 
-Usage: syft registry:quay.io/keycloak/keycloak:26.0.7 -o spdx-json=kc.spdx.json \
-         -o cyclonedx-json=kc.cdx.json
-       python3 -I scripts/sbom_compare.py kc.spdx.json kc.cdx.json
+Usage: python3 -m venv venv && venv/bin/pip install requests==2.34.2
+       syft dir:venv -o spdx-json=rq.spdx.json -o cyclonedx-json=rq.cdx.json
+       python3 -I scripts/sbom_compare.py rq.spdx.json rq.cdx.json
+or, for an image: syft registry:docker.io/library/nginx:1.27.3 -o spdx-json=... -o cyclonedx-json=...
 """
 import collections
 import json

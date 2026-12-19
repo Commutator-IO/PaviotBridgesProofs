@@ -36,7 +36,7 @@ Details, divergences and the review are in [`docs/paviot-2026/`](docs/paviot-202
   - `PedagogicalChecks.lean`: Table 14.
   - `Industrial.lean`: Section 6.
 - `PaviotBridges/SBOM/Basic.lean`: a first SPDX ↔ CycloneDX bridge for the software bills of materials of the Cyber Resilience Act (issue #2).
-- `PaviotBridges/SBOM/Keycloak.lean`: the Keycloak 26.0.7 SBOMs from Syft (SPDX and CycloneDX), the `NOASSERTION` obstruction and the merged-table criterion; counts from `scripts/sbom_compare.py`
+- `PaviotBridges/SBOM/Requests.lean`: the SBOMs of `requests` 2.34.2 and of the nginx 1.27.3 image from Syft; the TLS library missing from the first, the native OpenSSL of the second; counts from `scripts/sbom_compare.py`
 - `PaviotBridges/SBOM/Vex.lean`: when a component proof applies to an SBOM entry, and when a VEX statement may cite it (issue #3)
 - `Challenge.lean`: the trusted statements, written with Mathlib alone and left unproved.
 - `Solution.lean`: the same statements, proved through the library. `lake comparator`
