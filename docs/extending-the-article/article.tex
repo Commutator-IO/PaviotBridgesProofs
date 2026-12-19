@@ -158,7 +158,7 @@ functional dependency (FD)
 \]
 In the normalised schema $\T_B$ parts point to a table of materials, designations are injective
 and every material is used. Proposition~5.1 states that the two categories of models are
-equivalent, in every Grothendieck topos; Section~5.2.4 calls the FD the minimal extension of the
+equivalent, in every topos of sheaves on a site; Section~5.2.4 calls the FD the minimal extension of the
 bare flat signature $\T_{A'}$ that restores the equivalence; Sections~6 and~8 check
 correspondences between engineering, manufacturing and service views with Z3~\cite{z3}.
 
@@ -171,7 +171,7 @@ method: Sections~\ref{sec:eurocode}, \ref{sec:process} and~\ref{sec:data} to a s
 to a refinery stream and to software bills of materials, with their Lean code in the folders
 \texttt{Hua/Eurocode}, \texttt{Hua/Process} and \texttt{Hua/SBOM}, and
 Section~\ref{sec:tool} turns the theorems into a check run on public files. The applications use
-only models in sets and import Mathlib alone. The categorical and topos levels check the bridge as the article states it, and are the only part that needs lean-pool.
+only models in sets and import Mathlib alone. The categorical and topos levels check the equivalence as the article states it, and are the only part that needs lean-pool.
 
 The Lean sources are cited at commit
 \href{https://github.com/Commutator-IO/PaviotBridgesProofs/commit/\leancommit}{\texttt{a2577a8}};
@@ -271,7 +271,7 @@ monomorphism, surjectivity an effective epimorphism. The main step is
 \hua{\CT{163}{fd\_iff\_exists\_factor}: the FD holds exactly when the density factors through the
 image of the designation. If every morphism factors as an effective epimorphism followed by a
 monomorphism, flattening is an equivalence.\footnote{\CT{449}{Categorical.flatten\_isEquivalence}.}} Mathlib's
-regular categories have such factorisations, and so does \texttt{Type}. Every Grothendieck topos is
+regular categories have such factorisations, and so does \texttt{Type}. Every topos of sheaves on a site is
 regular~\cite{johnstone2002}. Mathlib does not prove it; lean-pool proves it for sheaves on a
 small site (\texttt{regular\_sheaf}, submitted to lean-pool and copied in the repository until it is merged). \hua{With it, flattening is an
 equivalence in every topos of sheaves $\mathrm{Sh}(C,J)$,\footnote{\CLp{612}{nonempty\_equivalence\_sheaf}.}
@@ -314,8 +314,7 @@ equivalent to $\E_{\T_B}$ is Proposition~5.1 at the level of toposes. \hua{Lean 
 The proof builds two translations between the encoded theories in every topos of sheaves, inverse
 to each other on models and commuting with inverse images; Appendix~2 gives it in full. The
 proof uses Morita equivalence in the sense of classifying toposes and the construction of the
-classifying topos from a site~\cite{makkaireyes1977,johnstone2002}, and no result specific to
-Caramello's bridges. Despite the name, no result of Morita on rings and modules enters either.}
+classifying topos from a site~\cite{makkaireyes1977,johnstone2002}.}
 
 \section{Solver checks as theorems}
 \label{sec:solver}
@@ -438,8 +437,7 @@ $E_d\le R_d$.\footnote{EN~1990, \S6.4~\cite{en1990}; \ES{44}{UlsHolds}.} For a s
 design plastic resistance of the gross section is $N_{t,Rd}=Af_y/\gamma_{M0}$,\footnote{EN~1993-1-1,
 \S6.2.3~\cite{en1993}; \ES{55}{TensionCheck}.} and for compression of a cross-section of class 1
 to 3 the expression is the same.\footnote{\S6.2.4; \ES{52}{compressionResistance}.} The partial factor
-$\gamma_{M0}$ is a parameter, since national annexes may set it. The check transfers across the
-bridge: the check of a bar and the check of the same member in the flattened model are the same
+$\gamma_{M0}$ is a parameter, since national annexes may set it. The check survives flattening: the check of a bar and the check of the same member in the flattened model are the same
 statement,\footnote{\ES{93}{bimTensionCheck\_flatten}.} and under the two dependencies the check of a
 member depends only on its profile and grade names.\footnote{\ES{99}{BimModel.bimTensionCheck\_congr}.}}
 
@@ -580,7 +578,7 @@ $\sum_s \nu_s \sum_e n_{s,e}\, m_e$.\footnote{\AK{100}{mass\_balanced\_of\_balan
 Only the reactor changes the composition, so the balance of the unit is the sum of those of its
 stages and the recycle cancels.\footnote{\AK{242}{flowsheet\_balanced}, \AK{268}{alkylation\_unit\_balanced}.}}
 
-\hua{\emph{Keys.} The bridge is again the functional dependency, with the formula as the
+\hua{\emph{Keys.} The criterion is again the functional dependency, with the formula as the
 designation. The molar mass depends on the formula alone, so it has a table keyed by
 formula;\footnote{\AK{136}{exists\_formulaTable\_molarMass}.} but isobutane and n-butane are both
 $\mathrm{C_4H_{10}}$,\footnote{\AK{132}{formula\_not\_injective}.} so no attribute that tells them
@@ -810,7 +808,7 @@ and no swept body; ``no strength'': materials in use without a strength property
 \hua{Three things stand out. First, bars carry a profile set in the specification examples and
 in four of the other models only; the certification scenes and the exports from Revit describe
 them by tessellated or boundary geometry, and in 14 of the 25 files with bars some bars give no
-profile to key a section table, so a bridge to analysis must reconstruct sections before any check
+profile to key a section table, so a translation to analysis must reconstruct sections before any check
 applies. Second, no
 material in any file states a strength: 24 of the 25 files fail that check, the other having no
 material at all, so the analysis side always adds the grade. Third, the functional dependency
@@ -840,7 +838,7 @@ it in four settings, sets, regular categories, toposes and linear systems (Wei a
 three engineering domains, and to check it in each. They need
 nothing from Sections~\ref{sec:cat} and~\ref{sec:topos}: a file is a model in sets. Those
 sections check the article's claim at the level where it is made, that the two presentations
-have the same classifying topos, so that the bridge holds in every regular category and every
+have the same classifying topos, so that the normalisation holds in every regular category and every
 topos, and not only for tables. What the formalisation
 adds is that each assumption of an encoding is stated explicitly: services dropped by SPDX,
 cladding with no analytical bar, a translation of VEX states that neither standard fixes, isomers
