@@ -323,7 +323,10 @@ opposite choices about trust. Z3 decides satisfiability for decidable or semi-de
 output of a large optimised program. Lean checks proofs: whatever produced a proof, a small kernel
 rechecks it, and a statement may quantify over all structures, categories or toposes. An
 \texttt{unsat} verdict of Z3 is therefore an answer about one encoding; the corresponding Lean
-theorem is a statement that can be cited and reused.
+theorem is a statement that can be cited and reused. Industry uses the two side by side: at
+AWS, the Strata platform turns programs into verification conditions for SMT solvers, while
+Lean carries the proofs of components such as SampCert, a library of differential-privacy
+primitives deployed in AWS Clean Rooms~\cite{demoura2026,sampcert}.
 
 The two meet in tactics that bring solver techniques inside the proof assistant. The
 \texttt{grind} tactic of Lean~4~\cite{grind2026} combines congruence closure, E-matching, case
@@ -902,6 +905,11 @@ Mathematical Theories through Topos-Theoretic `Bridges'}, Oxford University Pres
 doi:10.1093/oso/9780198758914.001.0001.
 \bibitem{johnstone2002} P.~T.~Johnstone, \emph{Sketches of an Elephant: A Topos Theory
 Compendium}, Oxford University Press, 2002, doi:10.1093/oso/9780198515982.001.0001.
+\bibitem{demoura2026} L.~de~Moura, \emph{Software Verification in Lean}, lecture~4, Marktoberdorf
+Summer School, August 2026,
+\url{https://leodemoura.github.io/static/marktoberdorf2026/lecture4/index.html}.
+\bibitem{sampcert} \emph{SampCert: Verified Differential Privacy}, Apache-2.0,
+\url{https://github.com/leanprover/SampCert}.
 \bibitem{z3} L.~de~Moura, N.~Bj{\o}rner, \emph{Z3: An Efficient SMT Solver}, TACAS 2008, LNCS
 4963, 337--340, doi:10.1007/978-3-540-78800-3\_24.
 \bibitem{lean2015} L.~de~Moura, S.~Kong, J.~Avigad, F.~van~Doorn, J.~von~Raumer, \emph{The Lean
