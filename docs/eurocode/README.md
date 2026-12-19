@@ -31,6 +31,25 @@ profile ↦ `A`.
 The clauses are cited by number and restated in our own words. The Eurocode texts are
 copyrighted (CEN; AFNOR in France) and nothing of them is reproduced.
 
+## A concrete example: a steel portal frame
+
+`PaviotBridges/Eurocode/PortalFrame.lean`: two columns and a beam, IPE 300 in S355, and a
+cladding panel. Nominal data, cited by name: the IPE 300 area `A = 5381` mm² from public section
+catalogues, `f_y = 355` N/mm² for thicknesses up to 40 mm (EN 10025-2), `E = 210000` N/mm²
+(EN 1993-1-1 §3.2.6).
+
+| Statement | Lean (`PaviotBridges.Eurocode.PortalFrame`) |
+|---|---|
+| Both functional dependencies hold | `portalBim_gradeFD`, `portalBim_profileFD` |
+| Section and material tables exist | `portalBim_exists_tables` |
+| Each bar is a structural BIM member with the same properties | `portalAnalytical_flatten_eq` |
+| The cladding panel is the obstruction | `portalBim_not_surjective_structural` |
+| Column, §6.2.4, `γ_M0 = 1.0`: 1200 kN passes (`A f_y` ≈ 1910 kN), 2000 kN fails | `column_compression_passes`, `column_compression_fails`, `column_compression_passes_bim` |
+| Beam, §6.2.3, `γ_M0 = 1.0`: 1500 kN in tension passes, in both views | `beam_tension_passes`, `beam_tension_passes_bim` |
+
+Buckling (§6.3) is not checked: the column checks are cross-section checks only, and buckling
+would govern a real column of this frame.
+
 ## Not covered
 
 - Net-section resistance at bolt holes (§6.2.3, the second resistance) and bending, shear and

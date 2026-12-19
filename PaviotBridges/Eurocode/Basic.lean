@@ -168,7 +168,8 @@ theorem not_exists_flatten_twoMemberBim :
     ¬ ∃ (A : AnalyticalModel) (e : A.Bar ≃ twoMemberBim.Member),
       ∀ b, twoMemberBim.structural (e b) := by
   rintro ⟨A, e, he⟩
-  have := he (e.symm false)
-  simp [twoMemberBim] at this
+  have h := he (e.symm false)
+  rw [Equiv.apply_symm_apply] at h
+  exact Bool.false_ne_true h
 
 end PaviotBridges.Eurocode
