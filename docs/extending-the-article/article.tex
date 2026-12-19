@@ -257,7 +257,7 @@ and the restoring condition and the minimality of the FD hold there too.\footnot
 The same setting gives the model-theoretic content of Section~5.2.4. \paviot{A structure of the flat
 signature is isomorphic to a flattened model if and only if it satisfies the FD.\footnote{\CT{437}{exists\_iso\_flatten\_iff}.}}{\S5.2.4} \hua{Among isomorphism-closed conditions, the FD is
 the largest whose models all come from $\T_B$\footnote{\CT{460}{fd\_of\_restoring}.} and the smallest
-satisfied by every flattening.\footnote{\CT{469}{of\_fd\_of\_flatten}.}}
+satisfied by every flattening.\footnote{\CT{469}{of\_fd\_of\_flatten}.}} Appendix~1 gives these proofs in words.
 
 \section{Classifying toposes}
 \label{sec:topos}
@@ -288,7 +288,7 @@ functor: flattening commutes with it,\footnote{\CTp{613}{flattenMapIso}.} and it
 when it preserves the relevant limits and epimorphisms.\footnote{\CTp{569}{ModelA.map},
 \CTp{644}{ModelB.map}.} As a consequence the quotients of $\T_A$ and of $\T_B$ correspond.\footnote{\CU{393}{exists\_orderIso\_quotients\_TA\_TB}.}}
 
-The appendix at the end of this note gives the proof in words.
+Appendix~2 gives the proof in words.
 
 \hua{One convention is needed. The one-sorted encoding makes each attribute a total function on
 the whole carrier, and the typing axioms constrain it only on its source sort; off that sort it
@@ -647,7 +647,80 @@ Claude (Anthropic) to write Lean code and to draft parts of the text. After usin
 author reviewed and edited the content as needed, checked every proof with the Lean kernel, and
 takes full responsibility for the content of the publication.
 
-\section*{Appendix. Proof of the Morita equivalence}
+\section*{Appendix 1. Proof of the characterisation by the functional dependency}
+\label{app:fd}
+
+\hua{This appendix writes out, in words, the proofs of Section~\ref{sec:cat}: the FD is exactly
+the condition under which a flat table comes from a normalised one, in any category where every
+morphism factors as an effective epimorphism followed by a monomorphism. In sets these are a
+surjection followed by an injection, and the reader may keep that case in mind throughout.}
+
+\paragraph{The objects.} \hua{A flat structure $N$ in a category $\mathcal{C}$ has objects
+$\mathrm{Part}$, $\mathrm{Str}$, $\mathrm{Re}$ and maps from $\mathrm{Part}$, among them the
+designation $\delta\colon\mathrm{Part}\to\mathrm{Str}$ and the density
+$\rho\colon\mathrm{Part}\to\mathrm{Re}$. It satisfies the FD when, for every object $Z$ and every
+pair $x,y\colon Z\to\mathrm{Part}$, $x\delta=y\delta$ implies $x\rho=y\rho$ (we compose from left
+to right). With $Z$ a point this is the FD of databases: two parts with the same designation have
+the same density; general $Z$ is needed in a topos, which may have too few points. A normalised
+structure $M$ has in addition an object $\mathrm{Mat}$, a map $\pi\colon\mathrm{Part}\to\mathrm{Mat}$
+giving each part its material, and maps $\delta_B,\rho_B$ from $\mathrm{Mat}$. It is a model of
+$\T_B$ when $\delta_B$ is a monomorphism (two materials never share a designation) and $\pi$ is
+an effective epimorphism (every material is used by some part). Its flattening is the flat
+structure with the same parts and $\delta=\pi\delta_B$, $\rho=\pi\rho_B$.}
+
+\paragraph{Lemma 1 (a flattening satisfies the FD).} \hua{If $x\pi\delta_B=y\pi\delta_B$, then
+$x\pi=y\pi$ because $\delta_B$ is a monomorphism, hence $x\pi\rho_B=y\pi\rho_B$. The FD is
+also invariant under isomorphism of flat structures, since an isomorphism commutes with $\delta$
+and $\rho$ and can be cancelled.\footnote{\CTp{313}{fd\_flatten}, \CTp{156}{FD.of\_iso}.}}
+
+\paragraph{Lemma 2 (the FD says the density is well defined).} \hua{Suppose $\delta=em$ with $e$
+an effective epimorphism onto an object $I$ (the image, the set of designations actually used)
+and $m$ a monomorphism. Then $N$ satisfies the FD if and only if $\rho=ed$ for some
+$d\colon I\to\mathrm{Re}$. If the FD holds, take $x,y$ with $xe=ye$; then $x\delta=y\delta$, so
+$x\rho=y\rho$: $\rho$ agrees on every pair that $e$ identifies, and since $e$ is an effective
+epimorphism, a quotient map, $\rho$ factors through it. Conversely, if $\rho=ed$ and
+$x\delta=y\delta$, then $xem=yem$, so $xe=ye$ because $m$ is a monomorphism, and
+$x\rho=xed=yed=y\rho$.\footnote{\CTp{168}{fd\_iff\_exists\_factor}.} The map $d$ is the density
+of a material, defined as ``the density of any part with that designation'' without choosing a
+part, which is the form Appendix~A of the original article needs in a topos.}
+
+\paragraph{Theorem (the restoring condition).} \hua{A flat structure $N$ is isomorphic to the
+flattening of a model of $\T_B$ if and only if it satisfies the FD. One direction is Lemma~1.
+For the other, factor $\delta=em$ as above and take $d$ from Lemma~2. Let $M$ have the parts of
+$N$, the materials $\mathrm{Mat}=I$, $\pi=e$, $\delta_B=m$ and $\rho_B=d$, and the other
+attributes of $N$. It is a model of $\T_B$, since $m$ is a monomorphism and $e$ an effective
+epimorphism, and its flattening has $\pi\delta_B=em=\delta$ and $\pi\rho_B=ed=\rho$: it is $N$
+itself, and the identity maps form the isomorphism.\footnote{\CTp{404}{exists\_iso\_flatten\_of\_fd},
+\CTp{453}{exists\_iso\_flatten\_iff}.} In sets the construction is the familiar normalisation:
+the materials are the designations that occur, and each gets the density its parts share.}
+
+\paragraph{Corollary (equivalence of the categories of models).} \hua{Flattening is a functor
+from models of $\T_B$ to models of $\T_A$; the theorem says that every model of $\T_A$ is
+isomorphic to a flattening. It is also faithful and full. Faithful: a homomorphism of normalised
+models is determined by its maps on parts, strings and reals, because its map $f_{\mathrm{Mat}}$
+on materials satisfies $\pi f_{\mathrm{Mat}}=f_{\mathrm{Part}}\pi'$ and $\pi$ is an epimorphism.
+Full: given a homomorphism $g$ of the flattenings, define the map on materials by factoring
+$g_{\mathrm{Part}}\pi'$ through $\pi$. This is possible because, if $x\pi=y\pi$, then
+$xg_{\mathrm{Part}}\pi'\delta'_B = x\pi\delta_B g_{\mathrm{Str}} = y\pi\delta_B g_{\mathrm{Str}}
+= yg_{\mathrm{Part}}\pi'\delta'_B$, and $\delta'_B$ is a monomorphism; the compatibilities with
+designation and density then follow by cancelling the epimorphism $\pi$. A functor that is full,
+faithful and essentially surjective is an equivalence.\footnote{\CTp{465}{flatten\_isEquivalence}.}}
+
+\paragraph{Minimality.} \hua{Let $P$ be any condition on flat structures. If every structure
+satisfying $P$ is isomorphic to a flattening, then by Lemma~1 every such structure satisfies the
+FD: the FD is the weakest condition that restores the normalised view.\footnote{\CTp{476}{fd\_of\_restoring}.}
+If $P$ is invariant under isomorphism and holds for every flattening, then by the theorem it
+holds for every structure satisfying the FD: no further condition can be imposed without losing
+some flattened model.\footnote{\CTp{485}{of\_fd\_of\_flatten}.} So among conditions invariant under
+isomorphism, the FD is the only one whose models are exactly the structures that come from
+$\T_B$.}
+
+\paragraph{Where the hypothesis on $\mathcal{C}$ is used.} \hua{Only in the converse direction of
+the theorem, to obtain the image factorisation of $\delta$. Lemmas~1 and~2 and the minimality
+argument hold in any category. Sets, every regular category and every topos of sheaves have such
+factorisations, the last through lean-pool's \texttt{regular\_sheaf}.}
+
+\section*{Appendix 2. Proof of the Morita equivalence}
 \label{app:morita}
 
 \hua{This appendix writes out the proof of the theorem of Section~\ref{sec:topos}, that $\T_A$
