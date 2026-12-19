@@ -40,9 +40,16 @@ Details, divergences and the review are in [`docs/paviot-2026/`](docs/paviot-202
     classifying toposes, and the FD as a subtopos.
   - `PedagogicalChecks.lean`: Table 14.
   - `Industrial.lean`: Section 6.
-- `PaviotBridges/SBOM/Basic.lean`: a first SPDX ↔ CycloneDX bridge for the software bills of materials of the Cyber Resilience Act (issue #2).
-- `PaviotBridges/SBOM/Requests.lean`: the SBOMs of `requests` 2.34.2 and of the nginx 1.27.3 image from Syft; the TLS library missing from the first, the native OpenSSL of the second; counts from `scripts/sbom_compare.py`
-- `PaviotBridges/SBOM/Vex.lean`: when a component proof applies to an SBOM entry, and when a VEX statement may cite it (issue #3)
+- `PaviotBridges/Hua/`: extensions that are not in the paper (they reuse its Part–Material
+  lemma but are not claims of Paviot et al.).
+  - `SBOM/Basic.lean`: an SPDX ↔ CycloneDX bridge for the software bills of materials of the
+    Cyber Resilience Act (issue #2).
+  - `SBOM/Requests.lean`: the SBOMs of `requests` 2.34.2 and of the nginx 1.27.3 image from Syft;
+    counts from `scripts/sbom_compare.py`.
+  - `SBOM/Vex.lean`: when a component proof applies to an SBOM entry, and when a VEX statement
+    may cite it (issue #3).
+  - `Eurocode/`: a BIM ↔ structural-analysis bridge, EN 1993-1-1 cross-section checks and a
+    steel portal frame (issue #1; see `docs/eurocode/README.md`).
 - `Challenge.lean`: the trusted statements, written with Mathlib alone and left unproved.
 - `Solution.lean`: the same statements, proved through the library. `lake comparator`
   (`comparator.json`) checks that they match and use only `propext`, `Quot.sound` and

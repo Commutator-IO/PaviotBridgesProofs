@@ -33,7 +33,7 @@ The model is schematic: nothing here is a statement about OpenSSL itself.
 
 @[expose] public section
 
-namespace PaviotBridges.SBOM.Vex
+namespace PaviotBridges.Hua.SBOM.Vex
 
 /-- Compilation targets, as far as a proof distinguishes them. -/
 inductive Target
@@ -150,4 +150,4 @@ theorem not_admissible_timing (a : Artefact) (st : Status) :
   intro h
   exact FaultClass.noConfusion ((h _ rfl).2 : FaultClass.timing = FaultClass.functional)
 
-end PaviotBridges.SBOM.Vex
+end PaviotBridges.Hua.SBOM.Vex

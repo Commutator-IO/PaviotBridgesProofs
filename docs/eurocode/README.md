@@ -33,12 +33,12 @@ copyrighted (CEN; AFNOR in France) and nothing of them is reproduced.
 
 ## A concrete example: a steel portal frame
 
-`PaviotBridges/Eurocode/PortalFrame.lean`: two columns and a beam, IPE 300 in S355, and a
+`PaviotBridges/Hua/Eurocode/PortalFrame.lean`: two columns and a beam, IPE 300 in S355, and a
 cladding panel. Nominal data, cited by name: the IPE 300 area `A = 5381` mm² from public section
 catalogues, `f_y = 355` N/mm² for thicknesses up to 40 mm (EN 10025-2), `E = 210000` N/mm²
 (EN 1993-1-1 §3.2.6).
 
-| Statement | Lean (`PaviotBridges.Eurocode.PortalFrame`) |
+| Statement | Lean (`PaviotBridges.Hua.Eurocode.PortalFrame`) |
 |---|---|
 | Both functional dependencies hold | `portalBim_gradeFD`, `portalBim_profileFD` |
 | Section and material tables exist | `portalBim_exists_tables` |

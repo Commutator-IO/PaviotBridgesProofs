@@ -5,7 +5,7 @@ Authors: Michel Hua
 -/
 module
 
-public import PaviotBridges.Eurocode.Basic
+public import PaviotBridges.Hua.Eurocode.Basic
 
 /-!
 # The Eurocode verification format for steel members in tension and compression

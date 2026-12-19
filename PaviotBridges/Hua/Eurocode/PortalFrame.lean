@@ -5,7 +5,7 @@ Authors: Michel Hua
 -/
 module
 
-public import PaviotBridges.Eurocode.Steel
+public import PaviotBridges.Hua.Eurocode.Steel
 
 /-!
 # A steel portal frame in both views
@@ -34,7 +34,7 @@ cross-section check only, and a real column of this frame would be governed by b
 
 @[expose] public section
 
-namespace PaviotBridges.Eurocode.PortalFrame
+namespace PaviotBridges.Hua.Eurocode.PortalFrame
 
 /-- The elements of the portal frame. -/
 inductive PortalElement
@@ -200,4 +200,4 @@ theorem beam_tension_passes : portalAnalytical.barTensionCheck 1 beamBar 1500000
 theorem beam_tension_passes_bim : portalBim.bimTensionCheck 1 beam 1500000 :=
   (bimTensionCheck_flatten portalAnalytical 1 beamBar 1500000).2 beam_tension_passes
 
-end PaviotBridges.Eurocode.PortalFrame
+end PaviotBridges.Hua.Eurocode.PortalFrame

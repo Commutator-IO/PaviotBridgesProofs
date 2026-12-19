@@ -10,8 +10,8 @@ public import PaviotBridges.Paviot2026.Classifying
 public import PaviotBridges.Paviot2026.PartMaterial
 public import PaviotBridges.Paviot2026.PedagogicalChecks
 public import PaviotBridges.Paviot2026.Industrial
-public import PaviotBridges.SBOM.Basic
-public import PaviotBridges.Eurocode.Steel
-public import PaviotBridges.Eurocode.PortalFrame
-public import PaviotBridges.SBOM.Requests
-public import PaviotBridges.SBOM.Vex
+public import PaviotBridges.Hua.SBOM.Basic
+public import PaviotBridges.Hua.Eurocode.Steel
+public import PaviotBridges.Hua.Eurocode.PortalFrame
+public import PaviotBridges.Hua.SBOM.Requests
+public import PaviotBridges.Hua.SBOM.Vex

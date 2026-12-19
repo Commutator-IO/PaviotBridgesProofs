@@ -6,8 +6,8 @@ Authors: Michel Hua
 module
 
 public import Mathlib
-public import PaviotBridges.SBOM.Basic
-public import PaviotBridges.SBOM.Vex
+public import PaviotBridges.Hua.SBOM.Basic
+public import PaviotBridges.Hua.SBOM.Vex
 
 /-!
 # Two real SBOMs: `requests` and the nginx image
