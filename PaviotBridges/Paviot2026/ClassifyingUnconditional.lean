@@ -23,7 +23,8 @@ they satisfy the hypotheses of `moritaEquivalent_TA_TB_of_translations`.
   a left adjoint preserves coproducts;
 * `transAB`, `transBA`: the translations, inverse to each other on models
   (`transAB_isInverse`, `transBA_isInverse`);
-* `moritaEquivalent_TA_TB`: **`𝕋_A` and `𝕋_B` are Morita equivalent.**
+* `moritaEquivalent_TA_TB`: **`𝕋_A` and `𝕋_B` are Morita equivalent**;
+  `exists_orderIso_quotients_TA_TB`: their quotients correspond.
 -/
 
 @[expose] public section
@@ -386,5 +387,13 @@ theorem transBA_isInverse : transBA.IsInverse transAB := by
 /-- **`𝕋_A` and `𝕋_B` are Morita equivalent**: their classifying topoi are equivalent. -/
 theorem moritaEquivalent_TA_TB : MoritaEquivalent TA TB :=
   moritaEquivalent_TA_TB_of_translations transAB transBA transAB_isInverse transBA_isInverse
+
+/-- **The quotients of `𝕋_A` and `𝕋_B` correspond**, through the Morita equivalence, Morita
+equivalent quotient to Morita equivalent quotient. -/
+theorem exists_orderIso_quotients_TA_TB :
+    ∃ Ψ : TA.Quotients ≃o TB.Quotients, ∀ (T₁ : TA.QuotientTheory) (T₂ : TB.QuotientTheory),
+      Ψ (toAntisymmetrization _ T₁) = toAntisymmetrization _ T₂ →
+        MoritaEquivalent T₁.val T₂.val :=
+  exists_orderIso_quotients_of_moritaEquivalent moritaEquivalent_TA_TB
 
 end PaviotBridges.Paviot2026.ClassifyingMorita

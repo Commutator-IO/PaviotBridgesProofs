@@ -50,8 +50,8 @@ Set-models (goal 1):
 Classifying topoi (goals 2 and 3):
 * `moritaEquivalent_TA_TB_iff`: `𝕋_A` and `𝕋_B` have classifying sites, and their Morita
   equivalence (Proposition 5.1 at the level of topoi) is the equivalence of the two topoi of
-  sheaves; `exists_orderIso_quotients_of_moritaEquivalent`: what it would give, the bridge
-  between their quotients;
+  sheaves; `exists_orderIso_quotients_of_moritaEquivalent`: what it gives, the bridge between
+  their quotients (unconditional in `Paviot2026.ClassifyingUnconditional`);
 * `nonempty_equivalence_sheaf` (Proposition 5.1 in every sheaf topos): for every small site
   `(C, J)`, flattening is an equivalence between the categories of many-sorted models of `𝕋_B`
   and of `𝕋_A` in `Sh(C, J)` (`Paviot2026.Categorical`, through lean-pool's `regular_sheaf`);
@@ -63,16 +63,14 @@ Classifying topoi (goals 2 and 3):
   of the classifying topos of `𝕋_{A'}` in which the FD holds; every inverse image that sends the
   generic model to a model of `𝕋_A` factors through it.
 
-## What is not proved
+## The Morita equivalence
 
 Proposition 5.1 holds in every sheaf topos for the many-sorted models of `Paviot2026.Categorical`
-(`nonempty_equivalence_sheaf`). The Morita equivalence `MoritaEquivalent TA TB` is still not
-proved. By `moritaEquivalent_TA_TB_iff` it amounts to an equivalence between the two topoi of
-sheaves. `Paviot2026.ClassifyingMorita` reduces it to translations between the one-sorted
-structures of `LA` and `LB` that are natural in the topos and inverse to each other on models
-(`moritaEquivalent_TA_TB_of_translations`). It also decodes one-sorted models of `TA` and `TB` in
-a topos of sheaves into many-sorted models (`decodeModelA`, `decodeModelB`). The encoding, the
-round trips and the naturality are still missing; that module lists them.
+(`nonempty_equivalence_sheaf`). By `moritaEquivalent_TA_TB_iff` the Morita equivalence
+`MoritaEquivalent TA TB` amounts to an equivalence between the two topoi of sheaves. It is proved
+downstream, in `Paviot2026.ClassifyingUnconditional` (`moritaEquivalent_TA_TB`), through the
+reduction of `Paviot2026.ClassifyingMorita` to translations between one-sorted structures that are
+natural in the topos and inverse to each other on models.
 -/
 
 @[expose] public section

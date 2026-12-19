@@ -58,7 +58,7 @@ interpretations the paper prints, as theorems about all structures in `Type` (mo
 | "Minimal restoring extension" | `Categorical.fd_of_restoring`, `Categorical.of_fd_of_flatten` | proved for classes of models |
 | Section 5.2.4, `𝓔_{𝕋_A}` the largest subtopos of `𝓔_{𝕋_{A'}}` where the FD holds | `Classifying.fd_largestSubtopos` | proved, with lean-pool's classifying sites |
 | `𝕋_{A'}`, `𝕋_A`, `𝕋_B` as geometric theories | `Classifying.isSetModel_encA_iff`, `Classifying.decModelA`, `Classifying.isSetModel_encB`, `Classifying.decModelB` | one-sorted encodings; set-models correspond both ways |
-| Proposition 5.1 between classifying toposes | `Classifying.moritaEquivalent_TA_TB_iff`, `ClassifyingMorita.moritaEquivalent_TA_TB_of_translations`, `ClassifyingMorita.decodeModelA`, `ClassifyingMorita.decodeModelB` | reduced to translations between one-sorted models that are natural in the topos; decoding into many-sorted models proved in every sheaf topos; not proved |
+| Proposition 5.1 between classifying toposes | `ClassifyingUnconditional.moritaEquivalent_TA_TB`, `ClassifyingUnconditional.exists_orderIso_quotients_TA_TB`, `ClassifyingMorita.moritaEquivalent_TA_TB_of_translations` | proved: `MoritaEquivalent TA TB`, through translations between one-sorted models natural in the topos (encode, decode, flatten) |
 | Appendix A, steps 1–3 | `fd_flatten`, `granularize`, `flattenGranularizeIso`, `granularizeFlattenIso` | proved in `Set` |
 | Section 5.2.4, the FD as restoring axiom | `exists_iso_flatten_iff`, `exists_normalization_iff` | proved |
 | "Depends essentially" on FD, injectivity, surjectivity | `not_exists_iso_flatten_fdCounterexample`, `not_fd_flatten_of_not_injective`, `flatten_eq_of_not_surjective` | proved |
