@@ -54,6 +54,8 @@
 \newcommand{\VX}[2]{\LL{Hua/SBOM/Vex}{#1}{#2}}
 \newcommand{\rdcommit}{dddfca889d53f809de1914c378d52d9bd058ce99}
 \newcommand{\RD}[2]{\href{https://github.com/Commutator-IO/PaviotBridgesProofs/blob/\rdcommit/PaviotBridges/Hua/SBOM/RealDocs.lean\#L#1}{\textcolor{penHua}{\texttt{\let\_\brkus#2}}}}
+\newcommand{\tpcommit}{91e83c0d386a00728d4380ba292b0caaa0356b05}
+\newcommand{\TP}[2]{\href{https://github.com/Commutator-IO/PaviotBridgesProofs/blob/\tpcommit/PaviotBridges/Hua/SBOM/ToolPair.lean\#L#1}{\textcolor{penHua}{\texttt{\let\_\brkus#2}}}}
 \newcommand{\nrcommit}{3ee39be97228f38b34ce4b1e235cc13598df1aa5}
 \newcommand{\NR}[2]{\href{https://github.com/Commutator-IO/PaviotBridgesProofs/blob/\nrcommit/PaviotBridges/Hua/SBOM/Nginx2Root.lean\#L#1}{\textcolor{penHua}{\texttt{\let\_\brkus#2}}}}
 \newcommand{\VB}[2]{\LL{Hua/SBOM/VexBridge}{#1}{#2}}
@@ -660,23 +662,29 @@ module, and no package of that name appears in its bill.\footnote{\RQ{89}{reques
 What Lean checks is the documents as transcribed: the script that reads the JSON files, and the
 Syft run that produced them, are outside the proof.
 
-\paragraph{A second tool.} \hua{We ran Trivy~0.77.0 on the same image, pinned by the same digest.
-Each tool agrees with itself: Trivy's SPDX and CycloneDX documents list the same package URLs,
-apart from the image itself as with Syft, and the same 320 dependency edges, and the dependency
-package URL $\to$ (name, version) holds in both. Between the two tools the key itself differs.
-For the 17 Debian packages whose version carries an epoch, Syft writes the epoch in the version
-(\texttt{bsdutils@1:2.38.1-5+deb12u3}, percent-encoded) and Trivy in a qualifier
-(\texttt{bsdutils@2.38.1-5+deb12u3?epoch=1}), so the same package has two package URLs and a
-check keyed on the package URL counts it twice. Once the epoch is moved into the version and the
-other qualifiers are dropped, Trivy's 149 packages are among Syft's 150 (Syft adds the Maven
-\texttt{libintl}), and Trivy's 320 edges are among Syft's 400. The other 80 edges are all of one
-kind: 74 are Debian \texttt{Pre-Depends}, and 6 go through a virtual package (the four nginx
-modules on \texttt{nginx} through \texttt{nginx-r1.27.3}, \texttt{nginx} on
-\texttt{sysvinit-utils} through \texttt{lsb-base}, \texttt{base-files} on \texttt{mawk} through
-\texttt{awk}). Trivy also hangs its 41 top-level packages on an operating-system component that
-has no package URL; \texttt{fdcheck} leaves these edges out and counts them. Neither format is at
-fault here. A bill is a translation of the image's package database, and the two translations
-make different choices about the key and about which relations count as dependencies.}
+\paragraph{A second tool.} \hua{We ran Trivy~0.77.0 on the same image, pinned by the same digest,
+and turned its documents into Lean data in the same way. Trivy agrees with itself: its SPDX file
+lists the package URLs of its CycloneDX file and the image's own, both have the same 320
+dependency edges,\footnote{\TP{71}{NginxTrivy.purlSet\_spdx\_eq}, \TP{80}{NginxTrivy.edgeSet\_eq}.}
+and the dependency package URL $\to$ (name, version) holds in each.\footnote{\TP{90}{NginxTrivy.cdxDoc\_purlFD}.}
+Between the two tools the package URL is not a shared key. Only 32 of Trivy's 149 package URLs
+are, as strings, package URLs of Syft's document:\footnote{\TP{154}{ToolPair.card\_samePurl}.}
+Syft adds the source package as a qualifier, and for the 17 Debian packages whose version
+carries an epoch, Syft writes the epoch in the version and Trivy in a qualifier
+(\texttt{bsdutils@1:2.38.1-5+deb12u3} against \texttt{bsdutils@2.38.1-5+deb12u3?epoch=1},
+percent-encoded).\footnote{\TP{161}{ToolPair.syft\_bsdutils}, \TP{168}{ToolPair.trivy\_bsdutils}.}
+The name and version are a shared key: Trivy's 149 pairs are among Syft's 150, Syft adding the
+Maven \texttt{libintl},\footnote{\TP{142}{ToolPair.trivyNv\_mem\_syftNv}, \TP{145}{ToolPair.syftNv\_mem\_trivyNv\_or}.}
+and read on that key each of Trivy's 320 edges is one of Syft's, while 80 of Syft's 400 are
+not Trivy's.\footnote{\TP{178}{ToolPair.trivyNvEdges\_mem}, \TP{184}{ToolPair.card\_syftOnly}.}
+Syft's package metadata, which the Lean data do not hold, shows that these 80 are 74 Debian
+\texttt{Pre-Depends} and 6 dependencies through a virtual package (the four nginx modules on
+\texttt{nginx} through \texttt{nginx-r1.27.3}, \texttt{nginx} on \texttt{sysvinit-utils}
+through \texttt{lsb-base}, \texttt{base-files} on \texttt{mawk} through \texttt{awk}). Trivy
+also hangs its 41 top-level packages on an operating-system component without a package URL;
+these edges are left out and counted. A bill is a translation of the image's package database,
+and the two tools make different choices about the key and about which relations count as
+dependencies.}
 
 \paragraph{Component proofs and VEX.} \hua{A vulnerability exploitability exchange (VEX) statement
 says whether a known vulnerability affects a component. A machine-checked proof about a component
