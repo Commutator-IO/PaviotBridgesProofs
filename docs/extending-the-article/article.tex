@@ -3,9 +3,33 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage[margin=2.6cm]{geometry}
-\usepackage[hidelinks]{hyperref}
-\newcommand{\lean}[1]{\texttt{#1}}
+\usepackage[margin=2.6cm,marginparwidth=2cm,marginparsep=3mm]{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+
+% Pen colours, one per author of an idea: a claim of Paviot, Fortineau and Lamouri is in their
+% pen with the place in their article in the margin; the extensions of this note are in Hua's.
+% Lean links are coloured by the author of the code.
+\definecolor{penHua}{RGB}{31,84,160}
+\definecolor{penPaviot}{RGB}{20,110,70}
+\newcommand{\paviotmark}[1]{\marginpar{\raggedright\footnotesize
+  \href{https://arxiv.org/abs/2612.25357v1}{\textcolor{penPaviot}{Idea: Paviot et~al., #1}}}}
+\newcommand{\paviot}[2]{\textcolor{penPaviot}{#1}\paviotmark{#2}}
+\newcommand{\hua}[1]{\textcolor{penHua}{#1}}
+% Long Lean names may break after an underscore or a dot.
+\newcommand{\brkus}{\textunderscore\allowbreak}
+% Lean sources, cited at a fixed commit of PaviotBridgesProofs.
+\newcommand{\leancommit}{fe4aa0623c292f8337bd34e662cdbc918ff1ed05}
+\newcommand{\leanurl}{https://github.com/Commutator-IO/PaviotBridgesProofs/blob/\leancommit/PaviotBridges}
+\newcommand{\LL}[3]{\href{\leanurl/#1.lean\#L#2}{\textcolor{penHua}{\texttt{\let\_\brkus#3}}}}
+\newcommand{\PM}[2]{\LL{Paviot2026/PartMaterial}{#1}{#2}}
+\newcommand{\CT}[2]{\LL{Paviot2026/Categorical}{#1}{#2}}
+\newcommand{\CL}[2]{\LL{Paviot2026/Classifying}{#1}{#2}}
+\newcommand{\IN}[2]{\LL{Paviot2026/Industrial}{#1}{#2}}
+\newcommand{\PC}[2]{\LL{Paviot2026/PedagogicalChecks}{#1}{#2}}
+\newcommand{\SB}[2]{\LL{Hua/SBOM/Basic}{#1}{#2}}
+\newcommand{\RQ}[2]{\LL{Hua/SBOM/Requests}{#1}{#2}}
 \newcommand{\T}{\mathbb{T}}
 \newcommand{\E}{\mathcal{E}}
 
@@ -51,28 +75,37 @@ equivalent, in every Grothendieck topos; Section~5.2.4 calls the FD the minimal 
 bare flat signature $\T_{A'}$ that restores the equivalence; Sections~6 and~8 check
 correspondences between engineering, manufacturing and service views with Z3~\cite{z3}.
 
-We check these claims in three settings: models in Lean's \lean{Type} (Section~\ref{sec:set}),
+We check these claims in three settings: models in Lean's \texttt{Type} (Section~\ref{sec:set}),
 models in a category (Section~\ref{sec:cat}), and the theories as geometric theories with their
 classifying toposes (Section~\ref{sec:topos}). Section~\ref{sec:solver} turns the solver verdicts
 into theorems where the article gives enough to state them, and Section~\ref{sec:review} collects
 what the formalisation says about the text. Section~\ref{sec:data} is a small application.
 
+The Lean sources are cited at commit
+\href{https://github.com/Commutator-IO/PaviotBridgesProofs/commit/\leancommit}{\texttt{fe4aa06}};
+each Lean name links to its declaration and is coloured by the author of the code,
+\textcolor{penHua}{blue} for Michel Hua. Claims are coloured by the author of the idea:
+\textcolor{penPaviot}{green} for those of Paviot, Fortineau and Lamouri, with the place in their
+article in the margin, \textcolor{penHua}{blue} for the extensions of this note.
+
 \section{Models in sets}
 \label{sec:set}
 
-Models of $\T_A$ and $\T_B$ in \lean{Type} are many-sorted Lean structures; homomorphisms are
+Models of $\T_A$ and $\T_B$ in \texttt{Type} are many-sorted Lean structures; homomorphisms are
 families of maps commuting with every function symbol. Flattening a normalised model (composing
-the material map with designation and density) is a functor \lean{flatten}, and Lean proves it
-full, faithful and essentially surjective (\lean{flatten\_isEquivalence}). The two round trips of
-the article's Appendix~A are explicit isomorphisms (\lean{flattenGranularizeIso},
-\lean{granularizeFlattenIso}).
+the material map with designation and density) is a functor \PM{266}{flatten}, and
+\paviot{Lean proves it full, faithful and essentially surjective
+(\PM{446}{flatten\_isEquivalence})}{Prop.~5.1}. \paviot{The two round trips of the article's
+Appendix~A are explicit isomorphisms (\PM{308}{flattenGranularizeIso},
+\PM{363}{granularizeFlattenIso})}{App.~A}.
 
 The proposition says the equivalence ``depends essentially'' on the three axioms, and
-removing each one breaks it differently. Without the FD a flat model need not come from $\T_B$
-(\lean{test4b\_no\_bridge}). Without injectivity of designations, flattening can break the FD
-(\lean{not\_fd\_flatten\_of\_not\_injective}). Without surjectivity, flattening still satisfies
-the FD and is still faithful, but two structures with different numbers of materials have the
-same flattening (\lean{flatten\_eq\_of\_not\_surjective}).
+removing each one breaks it differently. \paviot{Without the FD a flat model need not come from $\T_B$
+(\PC{82}{test4b\_no\_bridge})}{Table~14, test~4b}. \hua{Without injectivity of designations,
+flattening can break the FD (\PM{519}{not\_fd\_flatten\_of\_not\_injective}). Without
+surjectivity, flattening still satisfies the FD and is still faithful, but two structures with
+different numbers of materials have the same flattening
+(\PM{556}{flatten\_eq\_of\_not\_surjective}).}
 
 \section{Models in a category}
 \label{sec:cat}
@@ -81,18 +114,18 @@ Appendix~A defines the density of a material as ``the density of any part with d
 $d$''. This chooses an element, which is valid in sets but not as written in a topos. In an
 arbitrary category we read the axioms with generalised elements: injectivity becomes a
 monomorphism, surjectivity an effective epimorphism. The main step is
-\lean{fd\_iff\_exists\_factor}: the FD holds exactly when the density factors through the image
-of the designation. If every morphism factors as an effective epimorphism followed by a
-monomorphism, flattening is an equivalence (\lean{Categorical.flatten\_isEquivalence}). Mathlib's
-regular categories have such factorisations, and so does \lean{Type}. Every Grothendieck topos is
+\hua{\CT{163}{fd\_iff\_exists\_factor}: the FD holds exactly when the density factors through the
+image of the designation. If every morphism factors as an effective epimorphism followed by a
+monomorphism, flattening is an equivalence (\CT{449}{Categorical.flatten\_isEquivalence}).} Mathlib's
+regular categories have such factorisations, and so does \texttt{Type}. Every Grothendieck topos is
 regular~\cite{johnstone2002}, but Mathlib does not prove it yet, so the topos case of
 Proposition~5.1 is reduced to that standard fact and not checked.
 
-The same setting gives the model-theoretic content of Section~5.2.4. A structure of the flat
+The same setting gives the model-theoretic content of Section~5.2.4. \paviot{A structure of the flat
 signature is isomorphic to a flattened model if and only if it satisfies the FD
-(\lean{exists\_iso\_flatten\_iff}). Among isomorphism-closed conditions, the FD is the largest
-whose models all come from $\T_B$ (\lean{fd\_of\_restoring}) and the smallest satisfied by every
-flattening (\lean{of\_fd\_of\_flatten}).
+(\CT{437}{exists\_iso\_flatten\_iff}).}{\S5.2.4} \hua{Among isomorphism-closed conditions, the FD is
+the largest whose models all come from $\T_B$ (\CT{460}{fd\_of\_restoring}) and the smallest
+satisfied by every flattening (\CT{469}{of\_fd\_of\_flatten}).}
 
 \section{Classifying toposes}
 \label{sec:topos}
@@ -101,18 +134,18 @@ The lean-pool library~\cite{leanpool} develops geometric logic over Mathlib's fi
 languages and the classifying sites of geometric theories, in the sense of
 Caramello~\cite{caramello2018}. Its languages have one sort, so each theory is encoded in the
 usual way: one unary relation per sort, axioms saying that every element has exactly one sort,
-and typing axioms for each attribute. The encoding is faithful on set-models: the encoding of a
-flat structure is a model of $\T_A$ exactly when the structure satisfies the FD
-(\lean{isSetModel\_encA\_iff}), and every set-model of the encoded $\T_A$ or $\T_B$ decodes to a
-many-sorted model (\lean{decModelA}, \lean{decModelB}).
+and typing axioms for each attribute. \hua{The encoding is faithful on set-models: the encoding
+of a flat structure is a model of $\T_A$ exactly when the structure satisfies the FD
+(\CL{248}{isSetModel\_encA\_iff}), and every set-model of the encoded $\T_A$ or $\T_B$ decodes to
+a many-sorted model (\CL{302}{decModelA}, \CL{554}{decModelB}).}
 
 On a classifying site of $\T_{A'}$, the topology that classifies $\T_A=\T_{A'}+\mathrm{FD}$ is the
 smallest finer topology for which the sheafified generic model satisfies the FD, and every
 geometric morphism whose inverse image sends the generic model to a model of $\T_A$ factors
-through it (\lean{fd\_largestSubtopos}). So $\E_{\T_A}$ is the largest subtopos of $\E_{\T_{A'}}$
-in which the FD holds, as Sections~4.5 and~5.2.4 state. The further claim that this subtopos is
+through it (\CL{599}{fd\_largestSubtopos}). \paviot{So $\E_{\T_A}$ is the largest subtopos of
+$\E_{\T_{A'}}$ in which the FD holds, as Sections~4.5 and~5.2.4 state.}{\S4.5, \S5.2.4} The further claim that this subtopos is
 equivalent to $\E_{\T_B}$ is Proposition~5.1 at the level of toposes. Lean reduces it to an
-equivalence of the two toposes of sheaves (\lean{moritaEquivalent\_TA\_TB\_iff}) but does not
+equivalence of the two toposes of sheaves (\CL{569}{moritaEquivalent\_TA\_TB\_iff}) but does not
 prove it: the construction needed is the image factorisation of Section~\ref{sec:cat}, inside
 an arbitrary Grothendieck topos.
 
@@ -120,16 +153,17 @@ an arbitrary Grothendieck topos.
 \label{sec:solver}
 
 A \texttt{sat} verdict becomes an explicit model, an \texttt{unsat} verdict a theorem about all
-structures. The seven pedagogical tests of Table~14 are all proved
-(\lean{test1\_consistent} to \lean{test7\_density\_coherence}).
+structures. \paviot{The seven pedagogical tests of Table~14 are all proved
+(\PC{57}{test1\_consistent} to \PC{118}{test7\_density\_coherence}).}{Table~14}
 
 For the industrial views only the printed symbols and axioms are formalised: six of the
 thirty-three theory axioms, six of the eleven bridge axioms between engineering and manufacturing,
-three of the twelve between manufacturing and service. On that fragment Lean proves B2 (the FD
-transfers across the bridge), B3 (round trip on the bridged attributes, \lean{roundTrip}), B5,
+three of the twelve between manufacturing and service. On that fragment Lean proves the checks of
+Table~18\paviotmark{Table~18}: B2 (the FD
+transfers across the bridge), B3 (round trip on the bridged attributes, \IN{113}{roundTrip}), B5,
 B7, C3, C6, D2, D4, D5, the consistency checks B1 and C1 restricted to the printed axioms
-(\lean{printed\_consistent}), a mixed model for D1 and D7 (\lean{mixed\_model}) and the
-traceability of design parts to maintenance tasks (\lean{exists\_maintTask\_of\_part}). The other
+(\IN{311}{printed\_consistent}), a mixed model for D1 and D7 (\IN{298}{mixed\_model}) and the
+traceability of design parts to maintenance tasks (\IN{219}{exists\_maintTask\_of\_part}). The other
 nine checks (B4a, B4b, B6, B8, C2, C4, C7, D3, D6) are neither stated nor described in the text,
 and the scripts listed in its Appendix~B are not public.
 
@@ -160,14 +194,14 @@ statement a solver can take as input: it needs a proof assistant.
   should be replaced by the factorisation of Section~\ref{sec:cat}; with it the statement covers
   regular categories, and toposes once their regularity is available.
 \item \emph{The obstructions are bridge axioms.} The make/buy obstruction follows in one step
-  from axiom B9 and $\mathsf{make}\neq\mathsf{buy}$ (\lean{miMakeOrBuy\_ne\_buy}), the repairable
-  obstruction is axiom C5 (\lean{suIsRepairable\_ne\_false}), the composed one is both
-  (\lean{composed\_conditions}). The \texttt{unsat} verdicts confirm that the encoding contains
+  from axiom B9 and $\mathsf{make}\neq\mathsf{buy}$ (\IN{123}{miMakeOrBuy\_ne\_buy}), the repairable
+  obstruction is axiom C5 (\IN{165}{suIsRepairable\_ne\_false}), the composed one is both
+  (\IN{200}{composed\_conditions}). The \texttt{unsat} verdicts confirm that the encoding contains
   these applicability conditions; they are not consequences of the view theories.
 \item \emph{Test~7 needs surjectivity.} Density coherence holds for materials used by some part
-  (\lean{test7\_density\_coherence} assumes it); an unused material is unconstrained.
+  (\PC{118}{test7\_density\_coherence} assumes it); an unused material is unconstrained.
 \item \emph{Test~6 holds for every structure}, with or without the FD
-  (\lean{test6\_restricted\_bridge}).
+  (\PC{93}{test6\_restricted\_bridge}).
 \item \emph{Reproducibility.} Publishing the scripts of Appendix~B would allow the remaining
   verdicts of Table~18 to be checked.
 \end{itemize}
@@ -180,19 +214,19 @@ the EU Cyber Resilience Act requires in a machine-readable format covering at le
 dependencies (Annex~I, Part~II, point~1~\cite{cra2024}). Two formats are in use, SPDX~\cite{spdx}
 and CycloneDX~\cite{cyclonedx}. Package attributes come from a component table keyed injectively
 by package URL exactly when the package URL determines name, version and supplier
-(\lean{SpdxDoc.exists\_componentTable\_iff}); the proof instantiates the Part--Material lemma
-\lean{exists\_normalization\_iff}, with the package URL in the role of the designation. The
+(\SB{120}{SpdxDoc.exists\_componentTable\_iff}); the proof instantiates the Part--Material lemma
+\PM{573}{exists\_normalization\_iff}, with the package URL in the role of the designation. The
 mathematics is elementary; what it gives is a check one can run on real documents.
 
 We generated SPDX and CycloneDX documents with Syft for two public artefacts and compared them
 with a short script (\texttt{scripts/sbom\_compare.py}). For the Python package
 \texttt{requests}~2.34.2 the environment holds six packages; both formats list the same package
 URLs and the same four dependency edges, and the dependency holds
-(\lean{requestsDoc\_purlFD}). The nginx~1.27.3 image gives 151 Debian packages and 400 dependency
+(\RQ{79}{requestsDoc\_purlFD}). The nginx~1.27.3 image gives 151 Debian packages and 400 dependency
 edges, again identical in both formats, with no violation. The only discrepancy we found is
 in coverage: \texttt{requests} makes its HTTPS connections through OpenSSL by way of
 Python's \texttt{ssl} module, and no package of that name appears in its bill
-(\lean{requestsDoc\_not\_covers\_openssl}). The nginx image does list OpenSSL, as a native Debian
+(\RQ{89}{requestsDoc\_not\_covers\_openssl}). The nginx image does list OpenSSL, as a native Debian
 build.
 
 \section{Perspectives}
@@ -208,6 +242,9 @@ configuration; the native OpenSSL of the nginx image is outside it. Gibson~\cite
 models multi-view consistency in systems engineering by a sheaf condition verified in Lean, and
 bond graphs have been formalised in HOL Light~\cite{qasim2022}; both are natural places to ask
 the transfer question of the article. These are tracked as open issues in the repository.
+
+\paragraph{Acknowledgement.} The Lean code and this note were written with the help of a language
+model (Claude, Anthropic); the author has read and checked them.
 
 \begin{thebibliography}{99}
 \bibitem{paviot2026} T.~Paviot, V.~Fortineau, S.~Lamouri, \emph{Toposes as Bridges for Verifying
