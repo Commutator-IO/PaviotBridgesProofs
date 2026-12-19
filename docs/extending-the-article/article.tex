@@ -90,7 +90,8 @@ assistant, Lean~4, and applies the same method to two other engineering settings
 \hua{The set-level core of the question is classical. In the relational model~\cite{codd1970}, a
 relation satisfying a functional dependency $X\to Y$ is the join of its projections on $XY$ and
 on $X$ with the remaining attributes~\cite{heath1971}, and lossless decompositions were
-characterised soon after~\cite{rissanen1977,aho1979}. A flat parts table normalises into parts
+characterised soon after~\cite{rissanen1977,aho1979}. These results, with Armstrong's axioms
+and normal forms, are formalised in Lean in the ATLAS library~\cite{atlas}. A flat parts table normalises into parts
 and materials exactly in this way. Treating schemas as categories and translations between them
 as functors, with data migration that is correct by construction, is the programme of
 Spivak~\cite{spivak2012} and of the CQL tool~\cite{schultz2017}. What this article adds is a
@@ -193,7 +194,10 @@ sections below check that this translation is exact: first for tables of sets, t
 category, then for the toposes of the article.}
 
 \hua{In database terms the result of this section is Heath's decomposition
-theorem~\cite{heath1971} for the schemas of the article.} Models of $\T_A$ and $\T_B$ in \texttt{Type} are many-sorted Lean structures; homomorphisms are
+theorem~\cite{heath1971} for the schemas of the article. For relations in general it is
+\texttt{join\_project\_eq\_of\_holdsIn} in ATLAS, with the converse for two components as
+\texttt{losslessJoin\_iff}~\cite{atlas}; the proofs here are independent of it and work on
+many-sorted structures and, in Section~\ref{sec:cat}, in any regular category.} Models of $\T_A$ and $\T_B$ in \texttt{Type} are many-sorted Lean structures; homomorphisms are
 families of maps commuting with every function symbol. Flattening a normalised model (composing
 the material map with designation and density) is a functor \PM{266}{flatten}, and
 \paviot{Lean proves it full, faithful and essentially surjective
@@ -593,6 +597,10 @@ checking of building designs}, Automation in Construction 18(8) (2009) 1011--103
 \bibitem{solihin2015} W.~Solihin, C.~Eastman, \emph{Classification of rules for automated BIM rule
 checking development}, Automation in Construction 53 (2015) 69--82,
 \doi{10.1016/j.autcon.2015.03.003}.
+\bibitem{atlas} Meta Platforms, \emph{ATLAS: mapping and formalizing mathematics to accelerate
+scientific discovery}, Lean library, module \texttt{CSLibExt.Databases},
+\url{https://github.com/facebookresearch/atlas-lean}, commit \texttt{8d28707}, accessed 19~December
+2026.
 \bibitem{mathlib} The mathlib Community, \emph{The Lean mathematical library}, CPP 2020,
 doi:10.1145/3372885.3373824.
 \bibitem{leanpool} LeanPool, \emph{Topos-theoretic bridges for presheaf topoi} and
