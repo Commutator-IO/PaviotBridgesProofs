@@ -60,7 +60,7 @@
 \newcommand{\EB}[2]{\LL{Hua/Eurocode/Basic}{#1}{#2}}
 \newcommand{\ES}[2]{\LL{Hua/Eurocode/Steel}{#1}{#2}}
 \newcommand{\EP}[2]{\LL{Hua/Eurocode/PortalFrame}{#1}{#2}}
-\newcommand{\akcommit}{26198e2609c831f62514b6673f90ceb5ce268675}
+\newcommand{\akcommit}{64bfcee19f8bcea47693b5cc2a0933b3d281f60f}
 \newcommand{\AK}[2]{\href{https://github.com/Commutator-IO/PaviotBridgesProofs/blob/\akcommit/PaviotBridges/Hua/Process/Alkylation.lean\#L#1}{\textcolor{penHua}{\texttt{\let\_\brkus#2}}}}
 \newcommand{\ifccommit}{e23095931d33137b9ef3f355f088216e8e8716f4}
 \newcommand{\RI}[2]{\href{https://github.com/Commutator-IO/PaviotBridgesProofs/blob/\ifccommit/PaviotBridges/Hua/Eurocode/RealIfc.lean\#L#1}{\textcolor{penHua}{\texttt{\let\_\brkus#2}}}}
@@ -93,10 +93,11 @@ find that the three obstructions reported by the solver are assumptions of the e
 than consequences of the views, and that nine of the solver checks cannot be reconstructed from
 the text. We then apply the same condition to three other settings: the building information
 model and the structural analysis model of a steel portal frame, where Eurocode cross-section
-checks give the same verdict on both sides, with a public IFC export checked as data, and the SPDX and CycloneDX formats of software bills
-of materials, including their vulnerability (VEX) statements, and the bill of materials of a
-refinery stream, where the molecular formula carries the material balance but not the
-difference between isomers. The derived checks are run on 50 public IFC files and the bills of
+checks give the same verdict on both sides, with a public IFC export checked as data; the bill
+of materials of a refinery stream, where the molecular formula carries the material balance but
+neither the difference between isomers nor an exact lumping of the kinetics; and the SPDX and
+CycloneDX formats of software bills of materials, including their vulnerability (VEX)
+statements. The derived checks are run on 50 public IFC files and the bills of
 20 container images. All statements are proved in a
 public repository, \url{https://github.com/Commutator-IO/PaviotBridgesProofs}.
 \end{abstract}
@@ -140,14 +141,14 @@ are:
   views and which ones are assumptions of the encoding (Sections~\ref{sec:solver}
   and~\ref{sec:review});
 \item three applications: BIM to structural analysis for a steel portal frame with Eurocode checks
-  (Section~\ref{sec:eurocode}), and SPDX to CycloneDX for software bills of materials
+  (Section~\ref{sec:eurocode}), the bill of materials and the kinetics of a refinery stream
+  (Section~\ref{sec:process}), and SPDX to CycloneDX for software bills of materials
   (Section~\ref{sec:data}), with the derived checks run on 50 public IFC files and the bills of
-  20 container images (Table~\ref{tab:corpus}), and the bill of materials of a refinery stream
-  (Section~\ref{sec:process}).
+  20 container images (Table~\ref{tab:corpus}).
 \end{enumerate}
-Readers interested mainly in the applications can read Sections~\ref{sec:set},
-\ref{sec:eurocode}, \ref{sec:data} and~\ref{sec:process}; Sections~\ref{sec:cat} and~\ref{sec:topos} contain the
-category-theoretic extension and can be skipped.
+Readers interested mainly in the applications can read Section~\ref{sec:set} and Part~II;
+Sections~\ref{sec:cat} and~\ref{sec:topos} contain the category-theoretic extension and can be
+skipped.
 
 The central example of the article compares two schemas for the same parts. In the flat schema
 $\T_A$ every part carries a material designation and a density, subject to one axiom, the
@@ -166,9 +167,13 @@ We check these claims in three settings: models in Lean's \texttt{Type} (Section
 models in a category (Section~\ref{sec:cat}), and the theories as geometric theories with their
 classifying toposes (Section~\ref{sec:topos}). Section~\ref{sec:solver} turns the solver verdicts
 into theorems where the article gives enough to state them, and Section~\ref{sec:review} collects
-what the formalisation says about the text. Sections~\ref{sec:eurocode}, \ref{sec:data} and~\ref{sec:process} apply the method to a steel
-portal frame, to software bills of materials and to a refinery stream; their Lean code is in the
-folders \texttt{Hua/Eurocode}, \texttt{Hua/SBOM} and \texttt{Hua/Process}.
+what the formalisation says about the text; these five sections form Part~I. Part~II applies the
+method: Sections~\ref{sec:eurocode}, \ref{sec:process} and~\ref{sec:data} to a steel portal frame,
+to a refinery stream and to software bills of materials, with their Lean code in the folders
+\texttt{Hua/Eurocode}, \texttt{Hua/Process} and \texttt{Hua/SBOM}, and
+Section~\ref{sec:tool} turns the theorems into a check run on public files. The applications use
+only models in sets and import Mathlib alone. The categorical and topos levels check the bridge as the article states it,
+in Caramello's terms, and are the only part that needs lean-pool.
 
 The Lean sources are cited at commit
 \href{https://github.com/Commutator-IO/PaviotBridgesProofs/commit/\leancommit}{\texttt{a2577a8}};
@@ -221,6 +226,8 @@ module it imports. Green: the article's theories (\texttt{Paviot2026}); blue: th
 (\texttt{Hua}). Every module also imports Mathlib.}
 \label{fig:deps}
 \end{figure}
+
+\part{The article checked}
 
 \section{Models in sets}
 \label{sec:set}
@@ -279,6 +286,13 @@ satisfied by every flattening.\footnote{\CT{469}{of\_fd\_of\_flatten}.}} Appendi
 
 \section{Classifying toposes}
 \label{sec:topos}
+
+\hua{What this level adds for data is a family of tables rather than one. A model in the topos
+of presheaves on a poset of revisions is a bill of materials per revision, with a restriction
+from each revision to the earlier ones; a model in a topos of sheaves on the sites of a company is
+a table per site that agrees where the sites overlap. Since the two classifying toposes are
+equivalent, the normalisation is valid for all such families at once, compatibly with the
+restrictions, and not only for one table.}
 
 The lean-pool library~\cite{leanpool} develops geometric logic over Mathlib's first-order
 languages and the classifying sites of geometric theories, in the sense of
@@ -363,6 +377,8 @@ statement a solver can take as input: it needs a proof assistant.
 \item \emph{Reproducibility.} Publishing the scripts of Appendix~B would allow the remaining
   verdicts of Table~18 to be checked.
 \end{itemize}
+
+\part{Applications}
 
 \section{A steel portal frame: BIM and structural analysis}
 \label{sec:eurocode}
@@ -514,103 +530,6 @@ two digital models, and a proof such as ours would not have caught the design er
 it guarantees is narrower: once a value is attached to a member in one view, the check reads the
 same value in the other.}
 
-\section{Software bills of materials}
-\label{sec:data}
-
-\hua{The EU Cyber Resilience Act requires a software bill of materials in a machine-readable
-format covering at least top-level dependencies (Annex~I, Part~II, point~1~\cite{cra2024}). Two
-formats are in use, SPDX~\cite{spdx} and CycloneDX~\cite{cyclonedx}, and they form another pair of
-views of the same object. Both are modelled in \texttt{Hua/SBOM/Basic.lean}: SPDX packages with
-name, version, supplier, package URL and dependencies,\footnote{\SB{45}{SpdxDoc}.} CycloneDX components with
-the same fields plus services.\footnote{\SB{60}{CdxDoc}.} Translating SPDX to CycloneDX and back is the
-identity;\footnote{\SB{87}{SpdxDoc.toCdx\_toSpdx}.} in the other direction a document that comes from SPDX
-lists no service,\footnote{\SB{94}{CdxDoc.isEmpty\_svc\_of\_eq\_toCdx}.} and dropping the services is not
-injective.\footnote{\SB{106}{CdxDoc.toSpdx\_not\_injective}.} As for the industrial views of the article,
-this obstruction is an assumption of the encoding, not a consequence of either format.}
-
-\hua{The package URL plays the material designation. Package attributes come from a component
-table keyed injectively by package URL exactly when the package URL determines name, version and
-supplier;\footnote{\SB{113}{SpdxDoc.PurlFD}, \SB{120}{SpdxDoc.exists\_componentTable\_iff}.} the proof
-instantiates the Part--Material lemma \PM{573}{exists\_normalization\_iff}. When some suppliers
-are unknown (\texttt{NOASSERTION}, read as \texttt{none}) the criterion becomes a merge condition.\footnote{\RQ{107}{exists\_mergedTable\_iff}.}} The mathematics is elementary; what it gives is a check one
-can run on real documents.
-
-\hua{We generated SPDX and CycloneDX documents with Syft for two public artefacts, then turned
-them into Lean data with a short script (\texttt{scripts/sbom\_to\_lean.py}); the comparisons
-below are proved on that data by the Lean kernel. For the Python package \texttt{requests}~2.34.2
-the environment holds six packages; both formats list the same package URLs\footnote{\RD{202}{Requests.purlSet\_eq}.} and the same four dependency edges,\footnote{\RD{207}{Requests.edgeSet\_eq}.} and the dependency holds.\footnote{\RQ{79}{requestsDoc\_purlFD}.} The
-nginx~1.27.3 image (arm64, pinned by digest) gives 400 dependency edges, identical in both formats.\footnote{\RD{306}{Nginx.edgeSet\_eq}, \RD{348}{Nginx.card\_edgeSet}.} SPDX lists 151 package URLs and
-CycloneDX 150:\footnote{\RD{340}{Nginx.card\_spdx\_purlSet}, \RD{344}{Nginx.card\_cdx\_purlSet}.} the
-extra one is the image itself, which CycloneDX keeps in its metadata without a package URL.\footnote{\RD{294}{Nginx.purlSet\_spdx\_eq}, \RD{299}{Nginx.imagePurl\_not\_mem}.} Of the other 150, 149
-are Debian packages and one comes from Maven. The only discrepancy we found is in coverage:
-\texttt{requests} makes its HTTPS connections through OpenSSL by way of Python's \texttt{ssl}
-module, and no package of that name appears in its bill.\footnote{\RQ{89}{requestsDoc\_not\_covers\_openssl}.}}
-What Lean checks is the documents as transcribed: the script that reads the JSON files, and the
-Syft run that produced them, are outside the proof.
-
-\paragraph{Component proofs and VEX.} \hua{A vulnerability exploitability exchange (VEX) statement
-says whether a known vulnerability affects a component. A machine-checked proof about a component
-can justify a \emph{not affected} statement only if it applies to the artefact listed. The 2026
-Lean proof about the TLS~1.3 client of OpenSSL~\cite{axiom2026} holds for a WebAssembly build in
-one configuration. Name and version then do not decide whether it applies, since a WebAssembly
-and a native build share both;\footnote{\VX{94}{not\_exists\_decider\_nameVersion}.} recording target and
-configuration does.\footnote{\VX{104}{exists\_decider\_full}.} The OpenSSL of the nginx image, a native
-Debian build, is outside the proof.\footnote{\RQ{99}{nginx\_openssl\_not\_wasm}.} A statement citing a sound
-proof that applies and covers the fault is true,\footnote{\VX{134}{VexStatement.not\_affected\_of\_admissible}.}
-and a functional-correctness proof does not justify a statement about a timing side channel.\footnote{\VX{147}{not\_admissible\_timing}.}}
-
-\paragraph{A real advisory.} \hua{In November 2026 a group of nginx flaws was disclosed as
-NGINX2Root~\cite{xint2026}. For the main one, CVE-2026-123007 (memory corruption in HTTP/2 flow
-control), the nginx advisories list releases 1.9.5 to 1.31.8 as vulnerable and 1.30.7 and 1.31.9
-onwards as fixed~\cite{nginxadv}; the disclosure adds that HTTP/2 must be enabled and that
-distribution packages may carry a backported fix. The release of our nginx image, 1.27.3, is in
-the range.\footnote{\NR{76}{vulnerable\_1\_27\_3}.} What the bill records still does not decide whether a
-deployment is exposed: not the version alone, since HTTP/2 may be off,\footnote{\NR{85}{not\_exists\_decider\_version}.} nor version and HTTP/2 together, since the fix may be
-backported;\footnote{\NR{93}{not\_exists\_decider\_version\_http2}.} the three together do.\footnote{\NR{102}{exists\_decider\_full}.} A \emph{not affected} statement can rest on the bill alone only
-for a release outside the range.\footnote{\NR{110}{not\_exposed\_of\_not\_vulnerable}.} The model encodes the
-advisory's precondition, not the code of nginx.}
-
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}[font=\small,>=stealth,
-  st/.style={draw,rounded corners,minimum width=4.2cm,inner sep=3pt},
-  sp/.style={draw,rounded corners,minimum width=3.2cm,inner sep=3pt,fill=black!3}]
-\node[font=\bfseries] at (0,0.9) {CycloneDX 1.7 state};
-\node[font=\bfseries] at (8,0.9) {SPDX 3.0.1 status};
-\node[st] (r)  at (0,0)    {\texttt{resolved}};
-\node[st] (rp) at (0,-0.8) {\texttt{resolved\_with\_pedigree}};
-\node[st] (ex) at (0,-2.0) {\texttt{exploitable}};
-\node[st] (it) at (0,-3.0) {\texttt{in\_triage}};
-\node[st] (na) at (0,-4.2) {\texttt{not\_affected}};
-\node[st,dashed,text=black!50] (fp) at (0,-5.2) {\texttt{false\_positive}};
-\node[sp] (fx) at (8,-0.4) {fixed};
-\node[sp] (af) at (8,-2.0) {affected};
-\node[sp] (ui) at (8,-3.0) {under investigation};
-\node[sp] (nn) at (8,-4.2) {not affected};
-\draw[->] (r) -- (fx); \draw[->] (rp) -- (fx);
-\draw[->] (ex) -- node[above=1pt,font=\footnotesize]{if a recommendation is given} (af);
-\draw[->] (it) -- (ui);
-\draw[->] (na) -- node[above=1pt,font=\footnotesize]{if a justification or detail is given} (nn);
-\node[black!55,anchor=west,font=\footnotesize] at (2.3,-5.2) {no image};
-\end{tikzpicture}
-\caption{The translation of VEX states used in \texttt{VexBridge.lean}. Two states merge, one has
-no image, and two arrows carry a condition: together these make up the restoring condition.}
-\label{fig:vex}
-\end{figure}
-
-\hua{Both formats carry VEX statements, with different vocabularies: six analysis states and nine
-justifications in CycloneDX~1.7, four statuses and five justification types in the Security
-profile of SPDX~3.0.1, where a \emph{not affected} statement needs a justification or an impact
-statement and an \emph{affected} statement needs an action statement. With the translation of
-states of Figure~\ref{fig:vex}, a CycloneDX analysis translates to a valid SPDX statement exactly
-when its state is not \texttt{false\_positive}, a \texttt{not\_affected} state comes with a
-justification or a detail, and an \texttt{exploitable} state comes with a recommendation, whatever
-the translation of justifications.\footnote{\VB{127}{translate\_valid\_iff}.} The translation forgets the
-pedigree of a resolution,\footnote{\VB{133}{statusOf\_not\_injective}.} every translation of the nine
-justifications into the five identifies two of them,\footnote{\VB{158}{not\_injective\_justification}.} and
-in the other direction the four SPDX statuses come back without loss.\footnote{\VB{172}{statusOf\_fromSpdx}.}} The translation of states is a choice of this note; neither
-specification fixes one.
-
 \section{A refinery stream}
 \label{sec:process}
 
@@ -690,16 +609,158 @@ $\mathrm{C_4H_{10}}$ (\texttt{exists\_formulaTable\_molarMass},
 functional dependency \texttt{formula}~$\to$~\texttt{component} reports the two butanes. On the
 feed of the repository the balance passes and the dependency fails, as the theorems say.}
 
-\section{Discussion and limitations}
+\hua{\emph{The unit.} An alkylation unit has several stages, each doing part of the work. In the
+process of Prescott and Lewis~\cite{texaco1980}, the hydrocarbon from the acid reactor goes to a
+deisobutanizer whose overhead isobutane returns to the reactor; its bottoms go to a debutanizer,
+whose overhead n-butane leaves the process and whose bottoms are the alkylate
+(Figure~\ref{fig:unit}). Only the reactor changes the composition, the columns split streams, so
+the element balance of the unit is the sum of those of its stages and the recycle
+cancels.\footnote{\AK{242}{flowsheet\_balanced}, \AK{268}{alkylation\_unit\_balanced}.} The
+columns, on the other hand, need what the formula forgets: the deisobutanizer sends isobutane up
+and n-butane down. Any attribute that tells the two butanes apart, the tertiary carbon or the
+stream a column sends them to, has no table keyed by formula.\footnote{\AK{277}{not\_exists\_formulaTable\_of\_ne}.}
+A model of the stream entering the unit that lumps its butanes by formula cannot feed this
+flowsheet.}
 
-\hua{The applications are elementary as mathematics. All use the same lemma, the FD read on
-a new pair of views, together with arithmetic or finite case analysis. What the formalisation
-adds is that each assumption of an encoding is stated explicitly: services dropped by SPDX,
-cladding with no analytical bar, a translation of VEX states that neither standard fixes, isomers
-merged under one formula. Each
-such assumption can then be argued with, and checked again when a standard changes.}
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=stealth,
+  u/.style={draw=penHua,rounded corners,inner sep=4pt,fill=white,align=center,minimum height=1cm},
+  s/.style={->,penHua,thick}]
+\node[align=center] (feed) at (0,0) {feed\\i-C$_4$H$_{10}$, n-C$_4$H$_{10}$, C$_4$H$_8$};
+\node[u] (r) at (3.6,0) {reactor\\(acid)};
+\node[u] (dib) at (6.9,0) {deiso-\\butanizer};
+\node[u] (db) at (10.2,0) {debutanizer};
+\node (nb) at (10.2,1.6) {n-C$_4$H$_{10}$ out};
+\node (alk) at (12.9,0) {alkylate};
+\draw[s] (feed) -- (r);
+\draw[s] (r) -- (dib);
+\draw[s] (dib) -- node[above] {bottoms} (db);
+\draw[s] (db) -- (nb);
+\draw[s] (db) -- (alk);
+\draw[s] (dib.north) -- ++(0,0.8) -| node[pos=0.25,above] {i-C$_4$H$_{10}$ recycle} (r.north);
+\end{tikzpicture}
+\caption{The stages of an alkylation unit, after~\cite{texaco1980}. Only the reactor changes the
+composition; the deisobutanizer separates the two butanes, which share the formula
+$\mathrm{C_4H_{10}}$.}
+\label{fig:unit}
+\end{figure}
 
-\hua{\emph{The method in practice.} An engineer does not write proofs; what the article gives
+\hua{\emph{Kinetics.} In a reactor the concentrations follow a first-order system
+$c' = \nu\, r(c)$, the rate $r$ depending on the state; for the alkylation, by mass action,
+$r = k\,[\mathrm{i\text{-}C_4H_{10}}][\mathrm{C_4H_8}]$. Balancing every element makes the amount of
+each element constant along every trajectory, whatever the rate law.\footnote{\AK{165}{elements\_conserved}, \AK{189}{alkylation\_elements\_conserved}.}
+Lumping species into groups, as process models do, gives an exact model of the groups when the
+velocity of the groups depends on the groups alone, the exactly lumpable systems of Wei and
+Kuo~\cite{weikuo1969} in the first-order case. That condition is the functional dependency once
+more, now on a vector field: a model on the groups exists exactly when two states with the same
+groups have the same group velocity,\footnote{\AK{196}{exists\_lumped\_iff}; for a linear lumping,
+every solution then gives a solution of the lumped model, \AK{206}{hasDerivAt\_lumped}.} and
+lumping the alkylation by formula fails it: a feed of isobutane and butene reacts, the same feed
+with n-butane in place of isobutane does not, and both have the same
+groups.\footnote{\AK{223}{not\_exists\_lumped\_byFormula}.}}
+
+\section{Software bills of materials}
+\label{sec:data}
+
+\hua{The EU Cyber Resilience Act requires a software bill of materials in a machine-readable
+format covering at least top-level dependencies (Annex~I, Part~II, point~1~\cite{cra2024}). Two
+formats are in use, SPDX~\cite{spdx} and CycloneDX~\cite{cyclonedx}, and they form another pair of
+views of the same object. Both are modelled in \texttt{Hua/SBOM/Basic.lean}: SPDX packages with
+name, version, supplier, package URL and dependencies,\footnote{\SB{45}{SpdxDoc}.} CycloneDX components with
+the same fields plus services.\footnote{\SB{60}{CdxDoc}.} Translating SPDX to CycloneDX and back is the
+identity;\footnote{\SB{87}{SpdxDoc.toCdx\_toSpdx}.} in the other direction a document that comes from SPDX
+lists no service,\footnote{\SB{94}{CdxDoc.isEmpty\_svc\_of\_eq\_toCdx}.} and dropping the services is not
+injective.\footnote{\SB{106}{CdxDoc.toSpdx\_not\_injective}.} As for the industrial views of the article,
+this obstruction is an assumption of the encoding, not a consequence of either format.}
+
+\hua{The package URL plays the material designation. Package attributes come from a component
+table keyed injectively by package URL exactly when the package URL determines name, version and
+supplier;\footnote{\SB{113}{SpdxDoc.PurlFD}, \SB{120}{SpdxDoc.exists\_componentTable\_iff}.} the proof
+instantiates the Part--Material lemma \PM{573}{exists\_normalization\_iff}. When some suppliers
+are unknown (\texttt{NOASSERTION}, read as \texttt{none}) the criterion becomes a merge condition.\footnote{\RQ{107}{exists\_mergedTable\_iff}.}} The mathematics is elementary; what it gives is a check one
+can run on real documents.
+
+\hua{We generated SPDX and CycloneDX documents with Syft for two public artefacts, then turned
+them into Lean data with a short script (\texttt{scripts/sbom\_to\_lean.py}); the comparisons
+below are proved on that data by the Lean kernel. For the Python package \texttt{requests}~2.34.2
+the environment holds six packages; both formats list the same package URLs\footnote{\RD{202}{Requests.purlSet\_eq}.} and the same four dependency edges,\footnote{\RD{207}{Requests.edgeSet\_eq}.} and the dependency holds.\footnote{\RQ{79}{requestsDoc\_purlFD}.} The
+nginx~1.27.3 image (arm64, pinned by digest) gives 400 dependency edges, identical in both formats.\footnote{\RD{306}{Nginx.edgeSet\_eq}, \RD{348}{Nginx.card\_edgeSet}.} SPDX lists 151 package URLs and
+CycloneDX 150:\footnote{\RD{340}{Nginx.card\_spdx\_purlSet}, \RD{344}{Nginx.card\_cdx\_purlSet}.} the
+extra one is the image itself, which CycloneDX keeps in its metadata without a package URL.\footnote{\RD{294}{Nginx.purlSet\_spdx\_eq}, \RD{299}{Nginx.imagePurl\_not\_mem}.} Of the other 150, 149
+are Debian packages and one comes from Maven. The only discrepancy we found is in coverage:
+\texttt{requests} makes its HTTPS connections through OpenSSL by way of Python's \texttt{ssl}
+module, and no package of that name appears in its bill.\footnote{\RQ{89}{requestsDoc\_not\_covers\_openssl}.}}
+What Lean checks is the documents as transcribed: the script that reads the JSON files, and the
+Syft run that produced them, are outside the proof.
+
+\paragraph{Component proofs and VEX.} \hua{A vulnerability exploitability exchange (VEX) statement
+says whether a known vulnerability affects a component. A machine-checked proof about a component
+can justify a \emph{not affected} statement only if it applies to the artefact listed. The 2026
+Lean proof about the TLS~1.3 client of OpenSSL~\cite{axiom2026} holds for a WebAssembly build in
+one configuration. Name and version then do not decide whether it applies, since a WebAssembly
+and a native build share both;\footnote{\VX{94}{not\_exists\_decider\_nameVersion}.} recording target and
+configuration does.\footnote{\VX{104}{exists\_decider\_full}.} The OpenSSL of the nginx image, a native
+Debian build, is outside the proof.\footnote{\RQ{99}{nginx\_openssl\_not\_wasm}.} A statement citing a sound
+proof that applies and covers the fault is true,\footnote{\VX{134}{VexStatement.not\_affected\_of\_admissible}.}
+and a functional-correctness proof does not justify a statement about a timing side channel.\footnote{\VX{147}{not\_admissible\_timing}.}}
+
+\paragraph{A real advisory.} \hua{In November 2026 a group of nginx flaws was disclosed as
+NGINX2Root~\cite{xint2026}. For the main one, CVE-2026-123007 (memory corruption in HTTP/2 flow
+control), the nginx advisories list releases 1.9.5 to 1.31.8 as vulnerable and 1.30.7 and 1.31.9
+onwards as fixed~\cite{nginxadv}; the disclosure adds that HTTP/2 must be enabled and that
+distribution packages may carry a backported fix. The release of our nginx image, 1.27.3, is in
+the range.\footnote{\NR{76}{vulnerable\_1\_27\_3}.} What the bill records still does not decide whether a
+deployment is exposed: not the version alone, since HTTP/2 may be off,\footnote{\NR{85}{not\_exists\_decider\_version}.} nor version and HTTP/2 together, since the fix may be
+backported;\footnote{\NR{93}{not\_exists\_decider\_version\_http2}.} the three together do.\footnote{\NR{102}{exists\_decider\_full}.} A \emph{not affected} statement can rest on the bill alone only
+for a release outside the range.\footnote{\NR{110}{not\_exposed\_of\_not\_vulnerable}.} The model encodes the
+advisory's precondition, not the code of nginx.}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[font=\small,>=stealth,
+  st/.style={draw,rounded corners,minimum width=4.2cm,inner sep=3pt},
+  sp/.style={draw,rounded corners,minimum width=3.2cm,inner sep=3pt,fill=black!3}]
+\node[font=\bfseries] at (0,0.9) {CycloneDX 1.7 state};
+\node[font=\bfseries] at (8,0.9) {SPDX 3.0.1 status};
+\node[st] (r)  at (0,0)    {\texttt{resolved}};
+\node[st] (rp) at (0,-0.8) {\texttt{resolved\_with\_pedigree}};
+\node[st] (ex) at (0,-2.0) {\texttt{exploitable}};
+\node[st] (it) at (0,-3.0) {\texttt{in\_triage}};
+\node[st] (na) at (0,-4.2) {\texttt{not\_affected}};
+\node[st,dashed,text=black!50] (fp) at (0,-5.2) {\texttt{false\_positive}};
+\node[sp] (fx) at (8,-0.4) {fixed};
+\node[sp] (af) at (8,-2.0) {affected};
+\node[sp] (ui) at (8,-3.0) {under investigation};
+\node[sp] (nn) at (8,-4.2) {not affected};
+\draw[->] (r) -- (fx); \draw[->] (rp) -- (fx);
+\draw[->] (ex) -- node[above=1pt,font=\footnotesize]{if a recommendation is given} (af);
+\draw[->] (it) -- (ui);
+\draw[->] (na) -- node[above=1pt,font=\footnotesize]{if a justification or detail is given} (nn);
+\node[black!55,anchor=west,font=\footnotesize] at (2.3,-5.2) {no image};
+\end{tikzpicture}
+\caption{The translation of VEX states used in \texttt{VexBridge.lean}. Two states merge, one has
+no image, and two arrows carry a condition: together these make up the restoring condition.}
+\label{fig:vex}
+\end{figure}
+
+\hua{Both formats carry VEX statements, with different vocabularies: six analysis states and nine
+justifications in CycloneDX~1.7, four statuses and five justification types in the Security
+profile of SPDX~3.0.1, where a \emph{not affected} statement needs a justification or an impact
+statement and an \emph{affected} statement needs an action statement. With the translation of
+states of Figure~\ref{fig:vex}, a CycloneDX analysis translates to a valid SPDX statement exactly
+when its state is not \texttt{false\_positive}, a \texttt{not\_affected} state comes with a
+justification or a detail, and an \texttt{exploitable} state comes with a recommendation, whatever
+the translation of justifications.\footnote{\VB{127}{translate\_valid\_iff}.} The translation forgets the
+pedigree of a resolution,\footnote{\VB{133}{statusOf\_not\_injective}.} every translation of the nine
+justifications into the five identifies two of them,\footnote{\VB{158}{not\_injective\_justification}.} and
+in the other direction the four SPDX statuses come back without loss.\footnote{\VB{172}{statusOf\_fromSpdx}.}} The translation of states is a choice of this note; neither
+specification fixes one.
+
+\section{From theorems to a check}
+\label{sec:tool}
+
+\hua{An engineer does not write proofs; what the article gives
 them is a check, to run before any conversion. The script
 \href{https://github.com/Commutator-IO/PaviotBridgesProofs/blob/e2d5fc42e13457091fbcb76b47e16306298ca38e/scripts/fdcheck.py}{\texttt{fdcheck}}
 of the repository runs it on real files, with Python's standard library alone. On an IFC model it
@@ -763,6 +824,19 @@ correctly. Nor can they guarantee that the encoding matches the standard: the en
 SPDX and CycloneDX used here cover a few attributes each, chosen by hand, and the loads of the
 portal frame are illustrative.}
 
+\section{Discussion and limitations}
+
+\hua{The applications are elementary as mathematics. All use the same lemma, the FD read on
+a new pair of views, together with arithmetic, finite case analysis or a derivative. They need
+nothing from Sections~\ref{sec:cat} and~\ref{sec:topos}: a file is a model in sets. Those
+sections check the article's claim at the level where it is made, that the two presentations
+have the same classifying topos, so that the bridge holds in every regular category and every
+topos, and not only for tables. What the formalisation
+adds is that each assumption of an encoding is stated explicitly: services dropped by SPDX,
+cladding with no analytical bar, a translation of VEX states that neither standard fixes, isomers
+merged under one formula. Each
+such assumption can then be argued with, and checked again when a standard changes.}
+
 \hua{\emph{Cost.} Writing the proofs requires familiarity with Lean and Mathlib. The proofs of
 the applications are short, because they reuse one lemma; the category-theoretic extension is the
 expensive part: the equivalence of the classifying toposes alone takes six modules.}
@@ -773,8 +847,12 @@ of performance of construction products (Regulation (EU) No~305/2011, Annex~III~
 plays the role for components that a component proof plays for software, and the portal frame
 calls for the member checks that are missing (buckling, bending, combined actions).
 Gibson~\cite{gibson2026} models multi-view consistency in systems engineering by a sheaf condition
-verified in Lean, and bond graphs have been formalised in HOL Light~\cite{qasim2022}; both are
-natural places to ask the transfer question of the article. These are tracked as open issues in
+verified in Lean, and bond graphs have been formalised in HOL Light~\cite{qasim2022} and, with
+Dirac structures, junctions and their energy balance, in lean-pool~\cite{leanpool}
+(\href{https://github.com/LeanPool/lean-pool/tree/14aa6ad3f20a345dfcd308390a80279ed7679ca4/LeanPool/BondGraphs}{\texttt{BondGraphs}}); both are
+natural places to ask the transfer question of the article. An energy balance for the refinery
+stream of Section~\ref{sec:process} would need more: enthalpies, chemical potentials and the
+chemical bond graphs built on them, none of which is formalised here or there. These are tracked as open issues in
 the repository.
 
 \section{Conclusion}
@@ -1150,6 +1228,12 @@ flow control'' (CVE-2026-123007, advisory K000163926),
 \bibitem{capeopen} CO-LaN, \emph{Thermodynamic and Physical Properties}, CAPE-OPEN interface
 specification v1.1 (version 3.11, 10~May 2011),
 \url{https://www.colan.org/specifications/thermodynamics-and-physical-properties-interface-specification-v1-1/}.
+\bibitem{texaco1980} G.~F.~Prescott, C.~T.~Lewis, Jr., \emph{Sulfuric acid catalyzed alkylation
+process}, US Patent 4,209,656 (Texaco Inc.), 24~June 1980,
+\url{https://patents.google.com/patent/US4209656A/en}.
+\bibitem{weikuo1969} J.~Wei, J.~C.~W.~Kuo, \emph{Lumping analysis in monomolecular reaction
+systems. Analysis of the exactly lumpable system}, Industrial \& Engineering Chemistry
+Fundamentals 8(1), 1969, 114--123, \url{https://doi.org/10.1021/i160029a019}.
 \bibitem{plazas2012} L.~Plazas Tovar, M.~R.~Wolf Maciel, R.~Maciel Filho, C.~B.~Batistella,
 O.~J.~Celis Ariza, L.~C.~Medina, \emph{Overview and computational approach for studying the
 physicochemical characterization of high-boiling-point petroleum fractions (350\,\textdegree C$^+$)},
