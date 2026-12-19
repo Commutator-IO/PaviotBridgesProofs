@@ -137,6 +137,20 @@ theorem comp_piLift_pi {X Z : E} {n : ℕ} [HasProduct fun _ : Fin n => X]
       Pi.lift fun _ : Fin 1 => p ≫ Pi.π (fun _ : Fin n => X) i :=
   pow_one_ext (by simp)
 
+/-- A morphism `g : A ⟶ T` into a subobject is an epimorphism when `T` lies below the image of
+`g` followed by the inclusion of `T`. -/
+theorem epi_of_le_imageSubobject [HasImages E] [HasEqualizers E] {A X : E} {T : Subobject X}
+    (g : A ⟶ (T : E)) (hT : T ≤ imageSubobject (g ≫ T.arrow)) : Epi g := by
+  have hI : imageSubobject (g ≫ T.arrow) ≤ T := imageSubobject_le _ g rfl
+  have hfac : factorThruImageSubobject (g ≫ T.arrow) ≫ Subobject.ofLE _ _ hI = g := by
+    rw [← cancel_mono T.arrow, Category.assoc, Subobject.ofLE_arrow, imageSubobject_arrow_comp]
+  have hsplit : Subobject.ofLE _ _ hT ≫ Subobject.ofLE _ _ hI = 𝟙 _ := by
+    rw [← cancel_mono T.arrow, Category.assoc, Subobject.ofLE_arrow, Subobject.ofLE_arrow,
+      Category.id_comp]
+  haveI : IsSplitEpi (Subobject.ofLE _ _ hI) := IsSplitEpi.mk' ⟨_, hsplit⟩
+  rw [← hfac]
+  infer_instance
+
 variable [HasFiniteLimits E] [HasImages E] (M : CatStructure LA E)
 
 /-- The sort `s` of a one-sorted structure of `LA`: the image of the sort predicate, a subobject
@@ -422,7 +436,74 @@ theorem decodeB_desig_mono (h : M.IsModel TB) : Mono (decodeB M h).desig := by
   rw [termMap_vB, termMap_vB, hp0, hp1] at h01
   exact (cancel_mono Q.arrow).1 (pow_one_ext (by simpa only [Category.assoc] using h01))
 
+/-- **Level (b), decoding.** In the many-sorted structure of a one-sorted model of `𝕋_B`,
+`part_mat` is an epimorphism: the axiom `surj`, read through the interpretation of `∃` as an
+image. -/
+theorem decodeB_partMat_epi (h : M.IsModel TB) : Epi (decodeB M h).partMat := by
+  have hle := h _ (Set.mem_range_self BAx.surj)
+  change M.interp (isB .mat (vB (0 : Fin 1))) ≤
+    (Subobject.exists (Pi.lift fun i : Fin 1 => Pi.π (fun _ : Fin 2 => M.carrier) i.castSucc)).obj
+      (M.interp (isB .part (vB (1 : Fin 2))) ⊓
+        equalizerSubobject (M.termMap (apB .partMat (vB (1 : Fin 2))))
+          (M.termMap (vB (0 : Fin 2)))) at hle
+  rw [interp_isB, termMap_vB, piLift_pi_zero, Subobject.pullback_id,
+    Subobject.exists_eq_imageSubobject] at hle
+  obtain ⟨S, hS⟩ : ∃ S : Subobject (M.pow 2), S = M.interp (isB .part (vB (1 : Fin 2))) ⊓
+      equalizerSubobject (M.termMap (apB .partMat (vB (1 : Fin 2))))
+        (M.termMap (vB (0 : Fin 2))) := ⟨_, rfl⟩
+  rw [← hS] at hle
+  have hSP : S ≤ (Subobject.pullback (Pi.lift fun _ : Fin 1 => M.termMap (vB (1 : Fin 2)))).obj
+      (sortSubB M BFunc.partMat.source) := by
+    rw [hS]
+    exact inf_le_left
+  have hSE : S ≤ equalizerSubobject (M.termMap (apB .partMat (vB (1 : Fin 2))))
+      (M.termMap (vB (0 : Fin 2))) := by
+    rw [hS]
+    exact inf_le_right
+  obtain ⟨a, ha⟩ := exists_comp_of_le_pullback hSP
+  have heq : S.arrow ≫ M.termMap (apB .partMat (vB (1 : Fin 2))) =
+      S.arrow ≫ M.termMap (vB (0 : Fin 2)) := by
+    rw [← Subobject.ofLE_arrow hSE]
+    simp only [Category.assoc]
+    exact Subobject.ofLE _ _ hSE ≫= equalizerSubobject_arrow_comp _ _
+  have hπ : (Pi.lift fun i : Fin 1 => Pi.π (fun _ : Fin 2 => M.carrier) i.castSucc) ≫
+      Pi.π (fun _ : Fin 1 => M.carrier) 0 = Pi.π (fun _ : Fin 2 => M.carrier) 0 :=
+    Pi.lift_π _ _
+  have hcomp : (a ≫ attrB M h .partMat) ≫ (sortSubB M BFunc.partMat.target).arrow =
+      S.arrow ≫ Pi.lift fun i : Fin 1 => Pi.π (fun _ : Fin 2 => M.carrier) i.castSucc := by
+    refine pow_one_ext ?_
+    calc ((a ≫ attrB M h .partMat) ≫ (sortSubB M BFunc.partMat.target).arrow) ≫ Pi.π _ 0
+        = (a ≫ (sortSubB M BFunc.partMat.source).arrow) ≫
+            M.funMap (BFunc.partMat : LB.Functions 1) := by
+          simp only [Category.assoc, ← arrow_funMapB M h]
+      _ = S.arrow ≫ M.termMap (apB .partMat (vB (1 : Fin 2))) := by
+          rw [← ha, Category.assoc, termMap_apB, termMap_vB]
+      _ = S.arrow ≫ Pi.π _ 0 := by
+          rw [heq, termMap_vB]
+      _ = (S.arrow ≫ Pi.lift fun i : Fin 1 =>
+            Pi.π (fun _ : Fin 2 => M.carrier) i.castSucc) ≫ Pi.π _ 0 := by
+          rw [Category.assoc, hπ]
+  have hT : sortSubB M BFunc.partMat.target ≤
+      imageSubobject ((a ≫ attrB M h .partMat) ≫ (sortSubB M BFunc.partMat.target).arrow) := by
+    rw [hcomp]
+    exact hle
+  haveI := epi_of_le_imageSubobject _ hT
+  exact epi_of_epi a (attrB M h .partMat)
+
 end DecodeB
+
+/-- **Level (b), decoding.** A one-sorted model of `𝕋_B` in a topos of sheaves gives a
+many-sorted model of `𝕋_B` in the sense of `Paviot2026.Categorical`: there every epimorphism is
+regular, hence effective. -/
+noncomputable def decodeModelB {C : Type} [SmallCategory C] {J : GrothendieckTopology C}
+    (M : CatStructure LB (Sheaf J Type)) (h : M.IsModel TB) :
+    Categorical.ModelB (Sheaf J Type) where
+  toPreModelB := decodeB M h
+  desig_mono := decodeB_desig_mono M h
+  partMat_effectiveEpi := by
+    haveI := decodeB_partMat_epi M h
+    haveI : IsRegularEpi (decodeB M h).partMat := IsRegularEpiCategory.regularEpiOfEpi _
+    infer_instance
 
 /-- **Levels (a) and (b).** A one-sorted model of `𝕋_A` in a topos of sheaves gives a
 many-sorted model of `𝕋_B` there, whose flattening is its many-sorted decoding up to
