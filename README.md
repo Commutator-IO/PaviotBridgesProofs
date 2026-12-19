@@ -110,6 +110,13 @@ Details, divergences and the review are in [`docs/paviot-2026/`](docs/paviot-202
     version, HTTP/2 and patch status are all needed.
   - `Eurocode/`: a BIM ↔ structural-analysis bridge, EN 1993-1-1 cross-section checks and a
     steel portal frame (issue #1; see `docs/eurocode/README.md`).
+  - `Eurocode/Data/RfemDemo.lean`: the materials, profiles and bars of a public IFC4 file (the
+    MIT-licensed RFEM 6 example `Mymodel.ifc` of Dlubal Software, pinned by commit and SHA-256),
+    written by `scripts/ifc_to_lean.py` from the STEP text; the IFC file itself is not kept.
+  - `Eurocode/RealIfc.lean`: on these data, checked by the kernel: the 39 bars as a `BimModel`,
+    the profile name determines the area and the material name the Young modulus, so the
+    analytical tables exist (`exists_tables_iff`); the file gives no yield strength, and one
+    profile (`UU 150/75/125/8/6/12/0/0`, used by one bar) has no number for two dimensions.
 - `Challenge.lean`: the trusted statements, written with Mathlib alone and left unproved.
 - `Solution.lean`: the same statements, proved through the library. `lake comparator`
   (`comparator.json`) checks that they match and use only `propext`, `Quot.sound` and
@@ -147,6 +154,8 @@ flowchart BT
     EB[Eurocode.Basic]
     ES[Eurocode.Steel]
     EP[Eurocode.PortalFrame]
+    DF[Eurocode.Data.RfemDemo]
+    RI[Eurocode.RealIfc]
     SB[SBOM.Basic]
     SV[SBOM.Vex]
     SR[SBOM.Requests]
@@ -169,6 +178,7 @@ flowchart BT
   EB --> PM
   ES --> EB
   EP --> ES
+  RI --> EB & DF
   IN --> PM
   SB --> PM
   SR --> SB
