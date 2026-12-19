@@ -60,13 +60,14 @@ theorem exists_mergedTable_iff {P : Type} (purl : P → String) (nv : P → Stri
     rw [hk, hs q t hq] at h1
     exact (Option.some_injective _ h1).symm
   · intro h
+    classical
     refine ⟨Set.range purl, fun p ↦ ⟨purl p, p, rfl⟩, Subtype.val, fun c ↦ nv c.2.choose,
       fun c ↦ if hc : ∃ q, purl q = c.1 ∧ (sup q).isSome then sup hc.choose else none,
       Subtype.val_injective, fun ⟨_, p, hp⟩ ↦ ⟨p, Subtype.ext hp⟩, fun _ ↦ rfl, fun p ↦ ?_,
       fun p s hs ↦ ?_⟩
     · exact (h _ _ (Exists.choose_spec (p := fun q ↦ purl q = purl p) ⟨p, rfl⟩)).1
     · have hc : ∃ q, purl q = purl p ∧ (sup q).isSome := ⟨p, rfl, by simp [hs]⟩
-      show (if hc : ∃ q, purl q = purl p ∧ (sup q).isSome then sup hc.choose else none) = some s
+      dsimp only
       rw [dite_eq_left hc]
       obtain ⟨hq1, hq2⟩ := hc.choose_spec
       obtain ⟨t, ht⟩ := Option.isSome_iff_exists.1 hq2
