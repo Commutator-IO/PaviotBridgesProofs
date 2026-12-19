@@ -64,6 +64,7 @@ instance (X : E) [HasProduct fun _ : Fin 1 => X] : IsIso (toPowOne X) :=
   ⟨⟨Pi.π _ 0, by simp, pow_one_ext (by simp)⟩⟩
 
 /-- The projection `Pi.π _ 0` is the inverse of `toPowOne`. -/
+@[reassoc]
 theorem toPowOne_comp_π (X : E) [HasProduct fun _ : Fin 1 => X] :
     toPowOne X ≫ Pi.π (fun _ : Fin 1 => X) 0 = 𝟙 X := by
   simp
@@ -205,6 +206,7 @@ theorem factors_interp_isA_encA (s : ASort) {n : ℕ} (t : LA.Term (Fin n)) {Z :
   rw [interp_isA, sortSubA_encA]
   exact factors_pullback_mk_toPowOne _ _ _
 
+omit [HasImages E] [FinitaryExtensive E] in
 /-- An attribute applied to a variable that is a part. -/
 theorem comp_termMap_apA_encA (f : AFunc 1) {n : ℕ} (i : Fin n) {Z : E}
     (z : Z ⟶ (encA N).pow n) (w : Z ⟶ sortObjA N .part)
@@ -212,6 +214,7 @@ theorem comp_termMap_apA_encA (f : AFunc 1) {n : ℕ} (i : Fin n) {Z : E}
     z ≫ (encA N).termMap (apA f (vA i)) = w ≫ attrHomA N f ≫ Sigma.ι (sortObjA N) f.target := by
   rw [termMap_apA, encA_funMap, piLift_comp_π_zero_assoc, ← reassoc_of% hw, ι_encFunA_part]
 
+omit [HasImages E] [FinitaryExtensive E] in
 /-- An attribute applied to a variable that is not a part. -/
 theorem comp_termMap_apA_encA_of_ne (f : AFunc 1) {s : ASort} (hs : s ≠ .part) {n : ℕ}
     (i : Fin n) {Z : E} (z : Z ⟶ (encA N).pow n) (w : Z ⟶ sortObjA N s)
@@ -394,6 +397,7 @@ theorem factors_interp_isB_encB (s : BSort) {n : ℕ} (t : LB.Term (Fin n)) {Z :
   rw [interp_isB, sortSubB_encB]
   exact factors_pullback_mk_toPowOne _ _ _
 
+omit [HasImages E] [FinitaryExtensive E] in
 /-- An attribute applied to a variable of its source sort. -/
 theorem comp_termMap_apB_encB (f : BFunc 1) {n : ℕ} (i : Fin n) {Z : E}
     (z : Z ⟶ (encB N).pow n) (w : Z ⟶ sortObjB N f.source)
@@ -401,6 +405,7 @@ theorem comp_termMap_apB_encB (f : BFunc 1) {n : ℕ} (i : Fin n) {Z : E}
     z ≫ (encB N).termMap (apB f (vB i)) = w ≫ attrHomB N f ≫ Sigma.ι (sortObjB N) f.target := by
   rw [termMap_apB, encB_funMap, piLift_comp_π_zero_assoc, ← reassoc_of% hw, ι_encFunB_source]
 
+omit [HasImages E] [FinitaryExtensive E] in
 /-- An attribute applied to a variable outside its source sort. -/
 theorem comp_termMap_apB_encB_of_ne (f : BFunc 1) {s : BSort} (hs : s ≠ f.source) {n : ℕ}
     (i : Fin n) {Z : E} (z : Z ⟶ (encB N).pow n) (w : Z ⟶ sortObjB N s)
@@ -497,8 +502,9 @@ theorem isModel_encB [Mono N.desig] [StrongEpi N.partMat] : (encB N).IsModel TB 
         p ≫ Pi.π _ 0 = N.partMat ≫ Sigma.ι (sortObjB N) .mat ∧
           p ≫ Pi.π _ 1 = Sigma.ι (sortObjB N) .part :=
       ⟨Pi.lift ![N.partMat ≫ Sigma.ι (sortObjB N) .mat, Sigma.ι (sortObjB N) .part],
-        Pi.lift_π _ _, Pi.lift_π _ _⟩
-    refine mk_le_imageSubobject_of_strongEpi N.partMat _ _ _ ⟨Subobject.factorThru _ p ?_, ?_⟩
+        Pi.lift_comp_π _ _, Pi.lift_comp_π _ _⟩
+    refine mk_le_imageSubobject_of_strongEpi N.partMat
+      (Sigma.ι (sortObjB N) .mat ≫ toPowOne _) _ _ ⟨Subobject.factorThru _ p ?_, ?_⟩
     · refine (Subobject.inf_factors _).2 ⟨(factors_interp_isB_encB N .part _ p).2
         ⟨𝟙 _, by rw [termMap_vB, hp1, Category.id_comp]⟩,
           (equalizerSubobject_factors_iff _ _ _).2 ?_⟩
