@@ -22,8 +22,11 @@ Section 5) are many-sorted. The geometric logic of lean-pool
 (`LeanPool.ClassifyingTopoi`, over Mathlib's one-sorted `FirstOrder.Language`) is one-sorted, so
 each theory is encoded in the usual way: one unary relation symbol per sort, the attributes as
 unary function symbols, and axioms saying that every element has exactly one sort
-(`exh`, `disj`) and that each attribute maps its source sort into its target sort (`ty`). The
-attributes are total on the carrier; outside their source sort their value is irrelevant.
+(`exh`, `disj`), that each attribute maps its source sort into its target sort (`ty`) and that it is
+the identity outside its source sort (`idt`). The attributes are total on the carrier; `idt` fixes
+their value outside the source sort, so that a one-sorted model carries no data beyond its
+many-sorted structure (without it, the values outside the source sort would be free extra data,
+which the many-sorted models do not have).
 
 ## Main definitions
 
@@ -142,12 +145,15 @@ inductive AAx
   | exh
   /-- No element has two different sorts. -/
   | disj (s t : ASort) (h : s ≠ t)
+  /-- An attribute is the identity outside the sort of parts. -/
+  | idt (f : AFunc 1) (s : ASort) (h : s ≠ .part)
 
 /-- The sequents of the axioms of `𝕋_{A'}`. -/
 def axA : AAx → Sequent.{0} LA
   | .ty f => ⟨1, isA .part (vA 0), isA f.target (apA f (vA 0))⟩
   | .exh => ⟨1, .top, .iSup fun s : ASort => isA s (vA 0)⟩
   | .disj s t _ => ⟨1, .and (isA s (vA 0)) (isA t (vA 0)), .bot⟩
+  | .idt f s _ => ⟨1, isA s (vA 0), .equal (apA f (vA 0)) (vA 0)⟩
 
 /-- The functional dependency `mat_desig(p₁) = mat_desig(p₂) ⊢ mat_density(p₁) = mat_density(p₂)`,
 for parts `p₁, p₂`. -/
@@ -215,6 +221,11 @@ theorem sortOf_funMap (f : AFunc 1) (a : EncA N) (h : sortOf N a = .part) :
     sortOf N (funMap N f fun _ => a) = f.target := by
   rcases a with _ | _ | _ <;> cases f <;> first | rfl | cases h
 
+/-- The attributes are the identity outside the sort of parts. -/
+theorem funMap_eq_self (f : AFunc 1) (a : EncA N) (h : sortOf N a ≠ .part) :
+    funMap N f (fun _ => a) = a := by
+  rcases a with _ | _ | _ <;> cases f <;> first | rfl | exact absurd rfl h
+
 /-- Every element has a sort. -/
 theorem exists_sortOf (a : EncA N) : ∃ s, sortOf N a = s :=
   ⟨_, rfl⟩
@@ -250,6 +261,9 @@ theorem isSetModel_encA (N : PreModelA) : TAPre.IsSetModel (EncA N) := by
   | exh => exact fun (x : Fin 1 → EncA N) _ => EncA.exists_sortOf N (x 0)
   | disj s t hst =>
     exact fun (x : Fin 1 → EncA N) hx => (EncA.not_sortOf_and N s t hst (x 0) hx).elim
+  | idt f s hs =>
+    exact fun (x : Fin 1 → EncA N) hx =>
+      EncA.funMap_eq_self N f (x 0) fun h => hs ((show _ = s from hx).symm.trans h)
 
 /-- The encoding of a structure of the signature of `𝕋_A` is a set-model of `𝕋_A` iff the
 structure satisfies the FD. -/
@@ -388,6 +402,8 @@ inductive BAx
   | exh
   /-- No element has two different sorts. -/
   | disj (s t : BSort) (h : s ≠ t)
+  /-- An attribute is the identity outside its source sort. -/
+  | idt (f : BFunc 1) (s : BSort) (h : s ≠ f.source)
   /-- `designation` is injective. -/
   | inj
   /-- `part_mat` is surjective. -/
@@ -398,6 +414,7 @@ def axB : BAx → Sequent.{0} LB
   | .ty f => ⟨1, isB f.source (vB 0), isB f.target (apB f (vB 0))⟩
   | .exh => ⟨1, .top, .iSup fun s : BSort => isB s (vB 0)⟩
   | .disj s t _ => ⟨1, .and (isB s (vB 0)) (isB t (vB 0)), .bot⟩
+  | .idt f s _ => ⟨1, isB s (vB 0), .equal (apB f (vB 0)) (vB 0)⟩
   | .inj => ⟨2, .and (isB .mat (vB 0)) (.and (isB .mat (vB 1))
       (.equal (apB .desig (vB 0)) (apB .desig (vB 1)))), .equal (vB 0) (vB 1)⟩
   | .surj => ⟨1, isB .mat (vB 0),
@@ -462,6 +479,11 @@ theorem sortOf_funMap (f : BFunc 1) (a : EncB M) (h : sortOf M a = f.source) :
     sortOf M (funMap M f fun _ => a) = f.target := by
   rcases a with _ | _ | _ | _ <;> cases f <;> first | rfl | cases h
 
+/-- The attributes are the identity outside their source sort. -/
+theorem funMap_eq_self (f : BFunc 1) (a : EncB M) (h : sortOf M a ≠ f.source) :
+    funMap M f (fun _ => a) = a := by
+  rcases a with _ | _ | _ | _ <;> cases f <;> first | rfl | exact absurd rfl h
+
 /-- Every element has a sort. -/
 theorem exists_sortOf (a : EncB M) : ∃ s, sortOf M a = s :=
   ⟨_, rfl⟩
@@ -513,6 +535,9 @@ theorem isSetModel_encB (M : ModelB) : TB.IsSetModel (EncB M.toPreModelB) := by
   | disj s t hst =>
     exact fun (x : Fin 1 → EncB M.toPreModelB) hx =>
       (EncB.not_sortOf_and _ s t hst (x 0) hx).elim
+  | idt f s hs =>
+    exact fun (x : Fin 1 → EncB M.toPreModelB) hx =>
+      EncB.funMap_eq_self _ f (x 0) fun h => hs ((show _ = s from hx).symm.trans h)
   | inj =>
     exact fun (x : Fin 2 → EncB M.toPreModelB) hx =>
       EncB.eq_of_funMap_desig_eq _ M.inj (x 0) (x 1) hx
