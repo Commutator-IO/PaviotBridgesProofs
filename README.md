@@ -87,6 +87,12 @@ Details, divergences and the review are in [`docs/paviot-2026/`](docs/paviot-202
     Cyber Resilience Act (issue #2).
   - `SBOM/Requests.lean`: the SBOMs of `requests` 2.34.2 and of the nginx 1.27.3 image from Syft;
     counts from `scripts/sbom_compare.py`.
+  - `SBOM/Data/Requests.lean`, `SBOM/Data/Nginx.lean`: the package lists and dependency edges of
+    both SBOMs, SPDX and CycloneDX, written by `scripts/sbom_to_lean.py` from Syft's JSON files
+    (those of `requests` are in `data/sbom/`).
+  - `SBOM/RealDocs.lean`: on these data, checked by the kernel: both formats list the same
+    package URLs (the SPDX file of the image adds the image's own) and the same dependency edges,
+    the package-URL dependency holds in each, and the counts (6 and 4; 151, 150 and 400).
   - `SBOM/Vex.lean`: when a component proof applies to an SBOM entry, and when a VEX statement
     may cite it (issue #3).
   - `SBOM/Nginx2Root.lean`: what a bill of materials decides about CVE-2026-123007 (NGINX2Root):
@@ -129,6 +135,9 @@ flowchart BT
     SR[SBOM.Requests]
     VB[SBOM.VexBridge]
     NR[SBOM.Nginx2Root]
+    DR[SBOM.Data.Requests]
+    DN[SBOM.Data.Nginx]
+    RD[SBOM.RealDocs]
   end
   PC --> PM
   CL --> PM
@@ -141,6 +150,7 @@ flowchart BT
   SB --> PM
   SR --> SB
   SR --> SV
+  RD --> SB & SR & DR & DN
   VB --> SV
   Challenge[Challenge.lean<br/>Mathlib only]
 ```
