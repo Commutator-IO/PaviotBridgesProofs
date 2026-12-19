@@ -90,9 +90,9 @@ without loss exactly when each material designation determines a single density,
 dependency (FD). We prove that this condition is necessary and sufficient, that it is the weakest
 one that works, and that it remains valid in every regular category, which includes sets and
 every topos of sheaves; the classifying toposes of the two theories are equivalent. For the industrial case study we
-find that the three obstructions reported by the solver are assumptions of the encoding rather
-than consequences of the views, and that nine of the solver checks cannot be reconstructed from
-the text. We then apply the same condition to three other settings: the building information
+find that the three obstructions reported by the solver come from the applicability conditions
+the encoding states in its bridge axioms, and that nine of the solver checks rest on axioms the
+text does not print. We then apply the same condition to three other settings: the building information
 model and the structural analysis model of a steel portal frame, where Eurocode cross-section
 checks give the same verdict on both sides, with a public IFC export checked as data; the bill
 of materials of a refinery stream, where the molecular formula carries the material balance but
@@ -273,7 +273,8 @@ different numbers of materials have the same flattening.\footnote{\PM{556}{flatt
 \label{sec:cat}
 
 Appendix~A defines the density of a material as ``the density of any part with designation
-$d$''. This chooses an element, which is valid in sets but not as written in a topos. In an
+$d$''. In sets this is the natural definition; in a topos the same idea is expressed without
+choosing an element, by a factorisation. In an
 arbitrary category we read the axioms with generalised elements: injectivity becomes a
 monomorphism, surjectivity an effective epimorphism. The main step is
 \hua{\CT{163}{fd\_iff\_exists\_factor}: the FD holds exactly when the density factors through the
@@ -321,8 +322,8 @@ Table~18\paviotmark{Table~18}: B2 (the FD
 transfers across the bridge), B3,\footnote{round trip on the bridged attributes, \IN{113}{roundTrip}.} B5,
 B7, C3, C6, D2, D4, D5, the consistency checks B1 and C1 restricted to the printed axioms,\footnote{\IN{311}{printed\_consistent}.} a mixed model for D1 and D7\footnote{\IN{298}{mixed\_model}.} and the
 traceability of design parts to maintenance tasks.\footnote{\IN{219}{exists\_maintTask\_of\_part}.} The other
-nine checks (B4a, B4b, B6, B8, C2, C4, C7, D3, D6) are neither stated nor described in the text,
-and the scripts listed in its Appendix~B are not public.
+nine checks (B4a, B4b, B6, B8, C2, C4, C7, D3, D6) rest on axioms that the text does not print;
+the scripts listed in its Appendix~B would allow them to be checked in the same way.
 
 \paragraph{Z3 and Lean.} Both tools come from the same author: Z3 was built by de~Moura and
 Bj{\o}rner~\cite{z3}, and Lean by de~Moura and collaborators~\cite{lean2015,lean4}. They make
@@ -346,27 +347,30 @@ certified proofs instead of solver verdicts; we proved them by hand, and have no
 \texttt{grind} on them. Proposition~5.1, an equivalence of categories of models, is not a
 statement a solver can take as input: it needs a proof assistant.
 
-\section{Findings on the original article}
+\section{Remarks on the original article}
 \label{sec:review}
 
 \begin{itemize}
-\item \emph{Proposition~5.1 beyond sets.} The appendix's element-wise definition of the density
-  should be replaced by the factorisation of Section~\ref{sec:cat}; with it the statement covers
-  regular categories and toposes of sheaves.
-\item \emph{The obstructions are bridge axioms.} The make/buy obstruction follows in one step
+\item \emph{Proposition~5.1 beyond sets.} With the density defined by the factorisation of
+  Section~\ref{sec:cat} instead of element by element, the statement and its proof extend to
+  regular categories and toposes of sheaves, as the article states.
+\item \emph{The obstructions come from bridge axioms.} The make/buy obstruction follows in one step
   from axiom B9 and $\mathsf{make}\neq\mathsf{buy}$,\footnote{\IN{123}{miMakeOrBuy\_ne\_buy}.} the repairable
-  obstruction is axiom C5,\footnote{\IN{165}{suIsRepairable\_ne\_false}.} the composed one is both.\footnote{\IN{200}{composed\_conditions}.} The \texttt{unsat} verdicts confirm that the encoding contains
-  these applicability conditions; they are not consequences of the view theories.
-\item \emph{Test~7 needs surjectivity.} Density coherence holds for materials used by some part;\footnote{\PC{118}{test7\_density\_coherence} assumes it.} an unused material is unconstrained.
-\item \emph{Test~6 holds for every structure}, with or without the FD.\footnote{\PC{93}{test6\_restricted\_bridge}.}
-\item \emph{Reproducibility.} Publishing the scripts of Appendix~B would allow the remaining
-  verdicts of Table~18 to be checked.
+  obstruction is axiom C5,\footnote{\IN{165}{suIsRepairable\_ne\_false}.} the composed one is both.\footnote{\IN{200}{composed\_conditions}.} The \texttt{unsat} verdicts thus
+  confirm the applicability conditions that the encoding states, as the article describes them,
+  rather than consequences of the view theories alone.
+\item \emph{Test~7 and surjectivity.} Density coherence holds for materials used by some part,
+  which $\T_B$ guarantees by its axiom that every material is used;\footnote{\PC{118}{test7\_density\_coherence} assumes it.} an unused material is unconstrained.
+\item \emph{Test~6 is more general than stated}: it holds for every structure, with or without
+  the FD.\footnote{\PC{93}{test6\_restricted\_bridge}.}
+\item \emph{Reproducibility.} The scripts of Appendix~B, if published, would let the remaining
+  verdicts of Table~18 be checked in the same way.
 \end{itemize}
 
-\hua{\emph{The article's own limitations.} Its Section~10 lists six threats to validity. Two are
-answered here. The make-or-buy and repairable conditions are bridge axioms rather than
+\hua{\emph{Threats to validity.} Section~10 of the article lists six threats to validity. Two
+are addressed here. The make-or-buy and repairable conditions are bridge axioms rather than
 assumptions the conclusions depend on, and other corridors need no new method: the three
-applications of Part~II use the same lemma. Three are answered in part. The pedagogical case
+applications of Part~II use the same lemma. Three are addressed in part. The pedagogical case
 is checked in every topos, but the industrial theories only on their printed axioms; the
 equivalence of classifying toposes covers bills indexed by revision or by site
 (Section~\ref{sec:topos}), but not change workflows or supplier data; and the checks run on
