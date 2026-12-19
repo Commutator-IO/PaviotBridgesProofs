@@ -449,7 +449,9 @@ IFC attaches materials and profiles to members through relationships to shared d
 analysis programs reference a library of grades and sections instead of copying $f_y$ or $A$ onto
 each bar, so two members of the same grade cannot disagree. Rule-based model checking, studied
 since Eastman et al.~\cite{eastman2009} and classified by Solihin and Eastman~\cite{solihin2015},
-can test such consistency rules on a given model. The proof of this section is of a different
+can test such consistency rules on a given model; it has been applied to structural design codes in
+a BIM environment~\cite{goh2024}, and the concepts of EN~1990 and EN~1991 have been encoded as an
+ontology for design checking~\cite{jedrzejewska2026}. The proof of this section is of a different
 kind: it shows, for every model, that when the rule passes the Eurocode check gives the same
 verdict on the BIM model and on the analysis model. It matters where attributes are copied onto
 members, as in a model exported and then edited by hand, or exchanged between tools that do not
@@ -619,6 +621,13 @@ checking development}, Automation in Construction 53 (2015) 69--82,
 scientific discovery}, Lean library, module \texttt{CSLibExt.Databases},
 \url{https://github.com/facebookresearch/atlas-lean}, commit \texttt{8d28707}, accessed 19~December
 2026.
+\bibitem{goh2024} W.~Goh, J.~Jang, S.~I.~Park, B.-H.~Choi, H.~Lim, G.~Zi, \emph{Automated compliance
+checking system for structural design codes in a BIM environment}, KSCE Journal of Civil
+Engineering 28(10) (2024) 4175--4189, \doi{10.1007/s12205-024-1121-5}.
+\bibitem{jedrzejewska2026} A.~J\k{e}drzejewska, M.~L.~Leonardi, C.~Ramonell Cazador, J.~Granja,
+R.~Chac\'on, D.~V.~Oliveira, M.~Azenha, \emph{Eurocode Core Ontology: building the semantic framework
+for structural design assistants}, Advanced Engineering Informatics 70 (2026) 104218,
+\doi{10.1016/j.aei.2025.104218}.
 \bibitem{mathlib} The mathlib Community, \emph{The Lean mathematical library}, CPP 2020,
 doi:10.1145/3372885.3373824.
 \bibitem{leanpool} LeanPool, \emph{Topos-theoretic bridges for presheaf topoi} and
