@@ -247,13 +247,13 @@ noncomputable def bim (fy : String → ℝ) : BimModel where
   E m := (youngPa m : ℝ) / 10 ^ 6
 
 /-- The profile name determines the area in the BIM view of the file. -/
-theorem bim_profileFD (fy : String → ℝ) : (bim fy).ProfileFD := fun m n h ↦
-  congrArg (Nat.cast : ℕ → ℝ) (profileFD_data m m.2 n n.2 h)
+theorem bim_profileFD (fy : String → ℝ) : (bim fy).ProfileFD :=
+  fun (m n : Fin bars.length) h ↦ congrArg (Nat.cast : ℕ → ℝ) (profileFD_data m m.2 n n.2 h)
 
 /-- The material name determines the yield strength and the Young modulus in the BIM view of the
 file. -/
-theorem bim_gradeFD (fy : String → ℝ) : (bim fy).GradeFD := fun m n h ↦
-  ⟨congrArg fy h,
+theorem bim_gradeFD (fy : String → ℝ) : (bim fy).GradeFD :=
+  fun (m n : Fin bars.length) h ↦ ⟨congrArg fy h,
     congrArg (fun k : ℕ ↦ (k : ℝ) / 10 ^ 6) (gradeFD_data m m.2 n n.2 h)⟩
 
 /-- **The tables exist.** By `BimModel.exists_tables_iff`, the bars of the file come from a
