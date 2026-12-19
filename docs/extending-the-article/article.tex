@@ -60,6 +60,8 @@
 \newcommand{\EB}[2]{\LL{Hua/Eurocode/Basic}{#1}{#2}}
 \newcommand{\ES}[2]{\LL{Hua/Eurocode/Steel}{#1}{#2}}
 \newcommand{\EP}[2]{\LL{Hua/Eurocode/PortalFrame}{#1}{#2}}
+\newcommand{\akcommit}{26198e2609c831f62514b6673f90ceb5ce268675}
+\newcommand{\AK}[2]{\href{https://github.com/Commutator-IO/PaviotBridgesProofs/blob/\akcommit/PaviotBridges/Hua/Process/Alkylation.lean\#L#1}{\textcolor{penHua}{\texttt{\let\_\brkus#2}}}}
 \newcommand{\ifccommit}{e23095931d33137b9ef3f355f088216e8e8716f4}
 \newcommand{\RI}[2]{\href{https://github.com/Commutator-IO/PaviotBridgesProofs/blob/\ifccommit/PaviotBridges/Hua/Eurocode/RealIfc.lean\#L#1}{\textcolor{penHua}{\texttt{\let\_\brkus#2}}}}
 \newcommand{\doi}[1]{doi:\href{https://doi.org/#1}{#1}}
@@ -89,10 +91,13 @@ one that works, and that it remains valid in every regular category, which inclu
 every topos of sheaves; the classifying toposes of the two theories are equivalent. For the industrial case study we
 find that the three obstructions reported by the solver are assumptions of the encoding rather
 than consequences of the views, and that nine of the solver checks cannot be reconstructed from
-the text. We then apply the same condition to two other pairs of views: the building information
+the text. We then apply the same condition to three other settings: the building information
 model and the structural analysis model of a steel portal frame, where Eurocode cross-section
 checks give the same verdict on both sides, with a public IFC export checked as data, and the SPDX and CycloneDX formats of software bills
-of materials, including their vulnerability (VEX) statements. All statements are proved in a
+of materials, including their vulnerability (VEX) statements, and the bill of materials of a
+refinery stream, where the molecular formula carries the material balance but not the
+difference between isomers. The derived checks are run on 50 public IFC files and the bills of
+20 container images. All statements are proved in a
 public repository, \url{https://github.com/Commutator-IO/PaviotBridgesProofs}.
 \end{abstract}
 
@@ -111,7 +116,7 @@ wrong yield strength in a design check, a missing component in a vulnerability r
 Paviot, Fortineau and Lamouri~\cite{paviot2026} propose to state each schema as a logical theory
 and to verify the translations once and for all. Their checks are run with the Z3 solver on
 encodings that are not public. This article verifies their mathematical claims with a proof
-assistant, Lean~4, and applies the same method to two other engineering settings.
+assistant, Lean~4, and applies the same method to three other engineering settings.
 
 \hua{The set-level core of the question is classical. In the relational model~\cite{codd1970}, a
 relation satisfying a functional dependency $X\to Y$ is the join of its projections on $XY$ and
@@ -134,13 +139,14 @@ are:
 \item a reconstruction of the solver checks as theorems, which shows which ones follow from the
   views and which ones are assumptions of the encoding (Sections~\ref{sec:solver}
   and~\ref{sec:review});
-\item two applications: BIM to structural analysis for a steel portal frame with Eurocode checks
+\item three applications: BIM to structural analysis for a steel portal frame with Eurocode checks
   (Section~\ref{sec:eurocode}), and SPDX to CycloneDX for software bills of materials
   (Section~\ref{sec:data}), with the derived checks run on 50 public IFC files and the bills of
-  20 container images (Table~\ref{tab:corpus}).
+  20 container images (Table~\ref{tab:corpus}), and the bill of materials of a refinery stream
+  (Section~\ref{sec:process}).
 \end{enumerate}
 Readers interested mainly in the applications can read Sections~\ref{sec:set},
-\ref{sec:eurocode} and~\ref{sec:data}; Sections~\ref{sec:cat} and~\ref{sec:topos} contain the
+\ref{sec:eurocode}, \ref{sec:data} and~\ref{sec:process}; Sections~\ref{sec:cat} and~\ref{sec:topos} contain the
 category-theoretic extension and can be skipped.
 
 The central example of the article compares two schemas for the same parts. In the flat schema
@@ -160,9 +166,9 @@ We check these claims in three settings: models in Lean's \texttt{Type} (Section
 models in a category (Section~\ref{sec:cat}), and the theories as geometric theories with their
 classifying toposes (Section~\ref{sec:topos}). Section~\ref{sec:solver} turns the solver verdicts
 into theorems where the article gives enough to state them, and Section~\ref{sec:review} collects
-what the formalisation says about the text. Sections~\ref{sec:eurocode} and~\ref{sec:data}
-apply the method to a steel portal frame and to software bills of materials; the Lean code of these
-two sections is in the folders \texttt{Hua/Eurocode} and \texttt{Hua/SBOM}.
+what the formalisation says about the text. Sections~\ref{sec:eurocode}, \ref{sec:data} and~\ref{sec:process} apply the method to a steel
+portal frame, to software bills of materials and to a refinery stream; their Lean code is in the
+folders \texttt{Hua/Eurocode}, \texttt{Hua/SBOM} and \texttt{Hua/Process}.
 
 The Lean sources are cited at commit
 \href{https://github.com/Commutator-IO/PaviotBridgesProofs/commit/\leancommit}{\texttt{a2577a8}};
@@ -603,17 +609,62 @@ justifications into the five identifies two of them,\footnote{\VB{158}{not\_inje
 in the other direction the four SPDX statuses come back without loss.\footnote{\VB{172}{statusOf\_fromSpdx}.}} The translation of states is a choice of this note; neither
 specification fixes one.
 
+\section{A refinery stream}
+\label{sec:process}
+
+\hua{The same condition appears in process engineering, where a stream is described by a bill of
+materials whose lines are components with their fractions. Alkylation units of oil refineries
+combine isobutane with butenes into a branched octane for gasoline; with 1-butene and
+2,2,4-trimethylpentane (isooctane) the overall reaction is
+\[
+  \mathrm{i\text{-}C_4H_{10}} + \mathrm{C_4H_8} \longrightarrow \mathrm{C_8H_{18}},
+\]
+and the feed also carries n-butane, which does not react. A material balance needs the molecular
+formula of each line; the process needs to know which component it is.}
+
+\hua{Two facts are proved in \texttt{Hua/Process/Alkylation}. The reaction balances carbon and
+hydrogen,\footnote{\AK{95}{alkylation\_balanced}.} and an element balance gives the mass balance
+for any atomic masses, by exchanging the two sums of $\sum_s \nu_s \sum_e n_{s,e}\, m_e$; the
+masses used are the conventional values of IUPAC, and nothing depends on
+them.\footnote{\AK{100}{mass\_balanced\_of\_balanced}, \AK{123}{alkylation\_mass\_balanced}.}}
+
+\hua{The bridge is again the functional dependency, with the formula in the role of the material
+designation. The molar mass of a line depends on its formula alone, so it comes from a table keyed
+injectively by formula.\footnote{\AK{136}{exists\_formulaTable\_molarMass}.} The formula does not
+determine the component: isobutane and n-butane are both
+$\mathrm{C_4H_{10}}$.\footnote{\AK{132}{formula\_not\_injective}.} A property that tells isomers
+apart therefore has no formula-keyed table. Here it is the tertiary carbon of isobutane, the
+carbon bonded to three others where the reaction takes place: in a stream with an isobutane line
+and an n-butane line, no table keyed injectively by formula carries
+it.\footnote{\AK{145}{not\_exists\_formulaTable\_tertiary}.} A bill of materials merged by formula
+keeps the material balance and loses the distinction between the reactant and the diluent.
+Process simulators avoid the problem by construction: in the CAPE-OPEN interface standard a
+compound is keyed by an identifier of its own, and its CAS registry number and chemical formula
+are constant properties of it~\cite[\S7.5.2]{capeopen}, so the dependency component~$\to$~formula
+holds and the formula is never a key. The loss comes back where species are lumped: petroleum
+fractions are broken down into pseudo-components, each defined mainly by a normal boiling
+point~\cite[p.~453]{plazas2012}; such a representation can carry a material balance, not the
+isomers. The
+same key works for one attribute and fails for another, so a check names the attribute along
+with the key.}
+
+\hua{\texttt{fdcheck} runs both checks on a CSV bill with a \texttt{formula} column: with
+\texttt{-{}-balance} it sums the stoichiometric coefficients times the atoms of each element, and the
+functional dependency \texttt{formula}~$\to$~\texttt{component} reports the two butanes. On the
+feed of the repository the balance passes and the dependency fails, as the theorems say.}
+
 \section{Discussion and limitations}
 
-\hua{The two applications are elementary as mathematics. Both use the same lemma, the FD read on
+\hua{The applications are elementary as mathematics. All use the same lemma, the FD read on
 a new pair of views, together with arithmetic or finite case analysis. What the formalisation
 adds is that each assumption of an encoding is stated explicitly: services dropped by SPDX,
-cladding with no analytical bar, a translation of VEX states that neither standard fixes. Each
+cladding with no analytical bar, a translation of VEX states that neither standard fixes, isomers
+merged under one formula. Each
 such assumption can then be argued with, and checked again when a standard changes.}
 
 \hua{\emph{The method in practice.} An engineer does not write proofs; what the article gives
 them is a check, to run before any conversion. The script
-\href{https://github.com/Commutator-IO/PaviotBridgesProofs/blob/cc94b9ae84f3ad65128fc321c3d441467e79fc09/scripts/fdcheck.py}{\texttt{fdcheck}}
+\href{https://github.com/Commutator-IO/PaviotBridgesProofs/blob/e2d5fc42e13457091fbcb76b47e16306298ca38e/scripts/fdcheck.py}{\texttt{fdcheck}}
 of the repository runs it on real files, with Python's standard library alone. On an IFC model it
 checks that the profile name determines the section and the material name the material
 properties, that each bar is swept from its material profile, that the profiles in use have every
@@ -1059,6 +1110,14 @@ require urgent patching}, 18~November 2026,
 \bibitem{nginxadv} nginx, \emph{nginx security advisories}, entry ``Memory corruption in HTTP/2
 flow control'' (CVE-2026-123007, advisory K000163926),
 \url{https://nginx.org/en/security_advisories.html}, accessed 19~December 2026.
+\bibitem{capeopen} CO-LaN, \emph{Thermodynamic and Physical Properties}, CAPE-OPEN interface
+specification v1.1 (version 3.11, 10~May 2011),
+\url{https://www.colan.org/specifications/thermodynamics-and-physical-properties-interface-specification-v1-1/}.
+\bibitem{plazas2012} L.~Plazas Tovar, M.~R.~Wolf Maciel, R.~Maciel Filho, C.~B.~Batistella,
+O.~J.~Celis Ariza, L.~C.~Medina, \emph{Overview and computational approach for studying the
+physicochemical characterization of high-boiling-point petroleum fractions (350\,\textdegree C$^+$)},
+Oil \& Gas Science and Technology -- Rev.\ IFP Energies nouvelles 67(3), 2012, 451--477,
+\url{https://doi.org/10.2516/ogst/2011150}.
 \bibitem{dlubal} Dlubal Software, \emph{Dlubal\_CSharp\_Client}, file
 \texttt{examples/ExampleFiles/Mymodel.ifc} at commit \texttt{63fc4e3}, MIT licence,
 \url{https://github.com/dlubal-software/Dlubal_CSharp_Client}.
