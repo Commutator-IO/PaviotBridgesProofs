@@ -467,8 +467,8 @@ theorem decodeB_partMat_epi (h : M.IsModel TB) : Epi (decodeB M h).partMat := by
     simp only [Category.assoc]
     exact Subobject.ofLE _ _ hSE ≫= equalizerSubobject_arrow_comp _ _
   have hπ : (Pi.lift fun i : Fin 1 => Pi.π (fun _ : Fin 2 => M.carrier) i.castSucc) ≫
-      Pi.π (fun _ : Fin 1 => M.carrier) 0 = Pi.π (fun _ : Fin 2 => M.carrier) 0 := by
-    simp <;> rfl
+      Pi.π (fun _ : Fin 1 => M.carrier) 0 = Pi.π (fun _ : Fin 2 => M.carrier) 0 :=
+    Pi.lift_comp_π _ _
   have hcomp : (a ≫ attrB M h .partMat) ≫ (sortSubB M BFunc.partMat.target).arrow =
       S.arrow ≫ Pi.lift fun i : Fin 1 => Pi.π (fun _ : Fin 2 => M.carrier) i.castSucc := by
     refine pow_one_ext ?_
