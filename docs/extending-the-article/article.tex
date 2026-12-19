@@ -38,6 +38,8 @@
 \newcommand{\SB}[2]{\LL{Hua/SBOM/Basic}{#1}{#2}}
 \newcommand{\RQ}[2]{\LL{Hua/SBOM/Requests}{#1}{#2}}
 \newcommand{\VX}[2]{\LL{Hua/SBOM/Vex}{#1}{#2}}
+\newcommand{\nrcommit}{3ee39be97228f38b34ce4b1e235cc13598df1aa5}
+\newcommand{\NR}[2]{\href{https://github.com/Commutator-IO/PaviotBridgesProofs/blob/\nrcommit/PaviotBridges/Hua/SBOM/Nginx2Root.lean\#L#1}{\textcolor{penHua}{\texttt{\let\_\brkus#2}}}}
 \newcommand{\VB}[2]{\LL{Hua/SBOM/VexBridge}{#1}{#2}}
 \newcommand{\EB}[2]{\LL{Hua/Eurocode/Basic}{#1}{#2}}
 \newcommand{\ES}[2]{\LL{Hua/Eurocode/Steel}{#1}{#2}}
@@ -501,6 +503,19 @@ proof that applies and covers the fault is true (\VX{134}{VexStatement.not\_affe
 and a functional-correctness proof does not justify a statement about a timing side channel
 (\VX{147}{not\_admissible\_timing}).}
 
+\paragraph{A real advisory.} \hua{In November 2026 a group of nginx flaws was disclosed as
+NGINX2Root~\cite{xint2026}. For the main one, CVE-2026-123007 (memory corruption in HTTP/2 flow
+control), the nginx advisories list releases 1.9.5 to 1.31.8 as vulnerable and 1.30.7 and 1.31.9
+onwards as fixed~\cite{nginxadv}; the disclosure adds that HTTP/2 must be enabled and that
+distribution packages may carry a backported fix. The release of our nginx image, 1.27.3, is in
+the range (\NR{76}{vulnerable\_1\_27\_3}). What the bill records still does not decide whether a
+deployment is exposed: not the version alone, since HTTP/2 may be off
+(\NR{85}{not\_exists\_decider\_version}), nor version and HTTP/2 together, since the fix may be
+backported (\NR{93}{not\_exists\_decider\_version\_http2}); the three together do
+(\NR{102}{exists\_decider\_full}). A \emph{not affected} statement can rest on the bill alone only
+for a release outside the range (\NR{110}{not\_exposed\_of\_not\_vulnerable}). The model encodes the
+advisory's precondition, not the code of nginx.}
+
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}[font=\small,>=stealth,
@@ -628,6 +643,12 @@ Engineering 28(10) (2024) 4175--4189, \doi{10.1007/s12205-024-1121-5}.
 R.~Chac\'on, D.~V.~Oliveira, M.~Azenha, \emph{Eurocode Core Ontology: building the semantic framework
 for structural design assistants}, Advanced Engineering Informatics 70 (2026) 104218,
 \doi{10.1016/j.aei.2025.104218}.
+\bibitem{xint2026} Xint, \emph{NGINX2Root: new remote code execution vulnerabilities in nginx
+require urgent patching}, 18~November 2026,
+\url{https://xint.io/blog/nginx2root-remote-code-execution}.
+\bibitem{nginxadv} nginx, \emph{nginx security advisories}, entry ``Memory corruption in HTTP/2
+flow control'' (CVE-2026-123007, advisory K000163926),
+\url{https://nginx.org/en/security_advisories.html}, accessed 19~December 2026.
 \bibitem{mathlib} The mathlib Community, \emph{The Lean mathematical library}, CPP 2020,
 doi:10.1145/3372885.3373824.
 \bibitem{leanpool} LeanPool, \emph{Topos-theoretic bridges for presheaf topoi} and
