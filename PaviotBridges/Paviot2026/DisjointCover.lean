@@ -80,7 +80,7 @@ theorem mono_sigmaDesc [FinitaryExtensive C] [HasPullbacks C] {ι : Type} [Finit
   by_cases hij : i = j
   · subst hij
     have hc := (cancel_mono (S i).arrow).1 key
-    rw [← Category.assoc, ha, ← Category.assoc, hc, ← hb, Category.assoc]
+    rw [ha, ← Category.assoc, hc, ← hb]
   · let t := (Subobject.inf_isPullback (S i) (S j)).lift _ _ key ≫
       Subobject.ofLE _ _ (le_of_eq (hdisj hij)) ≫ (Subobject.botCoeIsoInitial).hom
     rw [← cancel_epi (inv t)]
