@@ -51,7 +51,7 @@ inductive CdxState
   | inTriage
   | falsePositive
   | notAffected
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
 
 /-- The nine justifications of CycloneDX 1.7. -/
 inductive CdxJustification
@@ -64,7 +64,7 @@ inductive CdxJustification
   | protectedAtRuntime
   | protectedAtPerimeter
   | protectedByMitigatingControl
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
 
 /-- The five justification types of SPDX 3.0.1. -/
 inductive SpdxJustification
@@ -73,7 +73,7 @@ inductive SpdxJustification
   | vulnerableCodeCannotBeControlledByAdversary
   | vulnerableCodeNotInExecutePath
   | inlineMitigationsAlreadyExist
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
 
 /-- The fragment of a CycloneDX vulnerability used here: its analysis and its recommendation. -/
 structure CdxAnalysis where
@@ -131,14 +131,35 @@ theorem translate_valid_iff (j : CdxJustification → SpdxJustification) (a : Cd
 
 /-- **The pedigree of a resolution is lost.** -/
 theorem statusOf_not_injective : ¬ Function.Injective statusOf := fun h ↦
-  CdxState.noConfusion (h (rfl : statusOf .resolved = statusOf .resolvedWithPedigree))
+  absurd (h (a₁ := .resolved) (a₂ := .resolvedWithPedigree) rfl) (by decide)
+
+/-- The nine CycloneDX justifications, listed. -/
+def cdxJustifications : Fin 9 → CdxJustification :=
+  ![.codeNotPresent, .codeNotReachable, .requiresConfiguration, .requiresDependency,
+    .requiresEnvironment, .protectedByCompiler, .protectedAtRuntime, .protectedAtPerimeter,
+    .protectedByMitigatingControl]
+
+/-- The five SPDX justification types, numbered. -/
+def spdxIndex : SpdxJustification → Fin 5
+  | .componentNotPresent => 0
+  | .vulnerableCodeNotPresent => 1
+  | .vulnerableCodeCannotBeControlledByAdversary => 2
+  | .vulnerableCodeNotInExecutePath => 3
+  | .inlineMitigationsAlreadyExist => 4
+
+theorem cdxJustifications_injective : Function.Injective cdxJustifications := by
+  decide
+
+theorem spdxIndex_injective : Function.Injective spdxIndex := by
+  intro a b
+  cases a <;> cases b <;> decide
 
 /-- **Justifications are lost.** Nine values do not inject into five. -/
 theorem not_injective_justification (j : CdxJustification → SpdxJustification) :
     ¬ Function.Injective j := fun hj ↦ by
-  have := Fintype.card_le_of_injective j hj
-  revert this
-  decide
+  have := Fin.le_of_injective
+    (spdxIndex_injective.comp (hj.comp cdxJustifications_injective))
+  omega
 
 /-- The translation of statuses from SPDX to CycloneDX. -/
 def fromSpdx : Status → CdxState
