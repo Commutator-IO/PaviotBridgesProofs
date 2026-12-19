@@ -60,11 +60,11 @@ instance (priority := 100) {C : Type u} [Category.{v} C] [Regular C] :
 instance : HasEffectiveEpiMonoFactorisations (Type w) where
   exists_fac {X Y} f := by
     let g : X → Y := fun x ↦ f x
-    let e : X ⟶ Set.range g := TypeCat.ofHom (Set.rangeFactorization g)
-    let m : Set.range g ⟶ Y := TypeCat.ofHom Subtype.val
+    let e : X ⟶ ↥(Set.range g) := TypeCat.ofHom (Set.rangeFactorization g)
+    let m : ↥(Set.range g) ⟶ Y := TypeCat.ofHom Subtype.val
     have : Epi e := (epi_iff_surjective e).2 Set.rangeFactorization_surjective
     have : IsRegularEpi e := IsRegularEpiCategory.regularEpiOfEpi e
-    exact ⟨Set.range g, e, m, inferInstance, (mono_iff_injective m).2 Subtype.val_injective,
+    exact ⟨↥(Set.range g), e, m, inferInstance, (mono_iff_injective m).2 Subtype.val_injective,
       ConcreteCategory.hom_ext _ _ fun _ ↦ rfl⟩
 
 variable {C : Type u} [Category.{v} C]
@@ -143,9 +143,9 @@ instance : Category.{v} (PreModelA C) where
   Hom := Hom
   id := Hom.id
   comp := Hom.comp
-  id_comp f := Hom.ext (Category.id_comp _) (Category.id_comp _) (Category.id_comp _)
-  comp_id f := Hom.ext (Category.comp_id _) (Category.comp_id _) (Category.comp_id _)
-  assoc f g h := Hom.ext (Category.assoc _ _ _) (Category.assoc _ _ _) (Category.assoc _ _ _)
+  id_comp _ := Hom.ext (Category.id_comp _) (Category.id_comp _) (Category.id_comp _)
+  comp_id _ := Hom.ext (Category.comp_id _) (Category.comp_id _) (Category.comp_id _)
+  assoc _ _ _ := Hom.ext (Category.assoc _ _ _) (Category.assoc _ _ _) (Category.assoc _ _ _)
 
 /-- The FD is invariant under isomorphism. -/
 theorem FD.of_iso {A B : PreModelA C} (e : A ≅ B) (h : A.FD) : B.FD := by
@@ -183,9 +183,9 @@ instance : Category.{v} (ModelA C) where
   Hom N N' := PreModelA.Hom N.toPreModelA N'.toPreModelA
   id N := PreModelA.Hom.id N.toPreModelA
   comp f g := PreModelA.Hom.comp f g
-  id_comp f := PreModelA.Hom.ext (Category.id_comp _) (Category.id_comp _) (Category.id_comp _)
-  comp_id f := PreModelA.Hom.ext (Category.comp_id _) (Category.comp_id _) (Category.comp_id _)
-  assoc f g h :=
+  id_comp _ := PreModelA.Hom.ext (Category.id_comp _) (Category.id_comp _) (Category.id_comp _)
+  comp_id _ := PreModelA.Hom.ext (Category.comp_id _) (Category.comp_id _) (Category.comp_id _)
+  assoc _ _ _ :=
     PreModelA.Hom.ext (Category.assoc _ _ _) (Category.assoc _ _ _) (Category.assoc _ _ _)
 
 /-! ## The signature of `𝕋_B` -/
@@ -295,12 +295,12 @@ def Hom.flatten {M M' : PreModelB C} (f : Hom M M') : PreModelA.Hom M.flatten M'
 
 /-- **Appendix A, step 1, in `C`.** With `designation` mono, the flattening satisfies the FD. -/
 theorem fd_flatten (M : PreModelB C) [Mono M.desig] : M.flatten.FD := by
+  show ∀ ⦃Z : C⦄ (x y : Z ⟶ M.Part), x ≫ M.partMat ≫ M.desig = y ≫ M.partMat ≫ M.desig →
+    x ≫ M.partMat ≫ M.dens = y ≫ M.partMat ≫ M.dens
   intro Z x y hxy
-  have h0 : x ≫ M.partMat ≫ M.desig = y ≫ M.partMat ≫ M.desig := hxy
-  have hxy' : (x ≫ M.partMat) ≫ M.desig = (y ≫ M.partMat) ≫ M.desig := by
-    simpa only [Category.assoc] using h0
+  have hxy' : (x ≫ M.partMat) ≫ M.desig = (y ≫ M.partMat) ≫ M.desig :=
+    (Category.assoc _ _ _).trans (hxy.trans (Category.assoc _ _ _).symm)
   have h := (cancel_mono M.desig).1 hxy'
-  change x ≫ M.partMat ≫ M.dens = y ≫ M.partMat ≫ M.dens
   rw [reassoc_of% h]
 
 end PreModelB
@@ -316,11 +316,11 @@ instance : Category.{v} (ModelB C) where
   Hom M M' := PreModelB.Hom M.toPreModelB M'.toPreModelB
   id M := PreModelB.Hom.id M.toPreModelB
   comp f g := PreModelB.Hom.comp f g
-  id_comp f := PreModelB.Hom.ext (Category.id_comp _) (Category.id_comp _) (Category.id_comp _)
+  id_comp _ := PreModelB.Hom.ext (Category.id_comp _) (Category.id_comp _) (Category.id_comp _)
     (Category.id_comp _)
-  comp_id f := PreModelB.Hom.ext (Category.comp_id _) (Category.comp_id _) (Category.comp_id _)
+  comp_id _ := PreModelB.Hom.ext (Category.comp_id _) (Category.comp_id _) (Category.comp_id _)
     (Category.comp_id _)
-  assoc f g h := PreModelB.Hom.ext (Category.assoc _ _ _) (Category.assoc _ _ _)
+  assoc _ _ _ := PreModelB.Hom.ext (Category.assoc _ _ _) (Category.assoc _ _ _)
     (Category.assoc _ _ _) (Category.assoc _ _ _)
 
 /-- The flattening functor `F : 𝕋_B-Mod(C) ⥤ 𝕋_A-Mod(C)`. -/
@@ -334,7 +334,7 @@ def flatten : ModelB C ⥤ ModelA C where
 
 instance : (flatten (C := C)).Faithful where
   map_injective {M M'} {f g} h := by
-    haveI := M.partMat_effectiveEpi
+    have := M.partMat_effectiveEpi
     have hpart : f.part = g.part := congrArg PreModelA.Hom.part h
     have hstr : f.str = g.str := congrArg PreModelA.Hom.str h
     have hre : f.re = g.re := congrArg PreModelA.Hom.re h
@@ -344,27 +344,30 @@ instance : (flatten (C := C)).Faithful where
 
 instance : (flatten (C := C)).Full where
   map_surjective {M M'} g := by
-    haveI := M.partMat_effectiveEpi
-    haveI := M'.desig_mono
-    have hg : g.part ≫ M'.partMat ≫ M'.desig = M.partMat ≫ M.desig ≫ g.str :=
-      (g.matDesig : g.part ≫ M'.partMat ≫ M'.desig = (M.partMat ≫ M.desig) ≫ g.str).trans
+    have := M.partMat_effectiveEpi
+    have := M'.desig_mono
+    let gp : M.Part ⟶ M'.Part := g.part
+    let gs : M.Str ⟶ M'.Str := g.str
+    let gr : M.Re ⟶ M'.Re := g.re
+    have hg : gp ≫ M'.partMat ≫ M'.desig = M.partMat ≫ M.desig ≫ gs :=
+      (g.matDesig : gp ≫ M'.partMat ≫ M'.desig = (M.partMat ≫ M.desig) ≫ gs).trans
         (Category.assoc _ _ _)
-    have hd : g.part ≫ M'.partMat ≫ M'.dens = M.partMat ≫ M.dens ≫ g.re :=
-      (g.matDensity : g.part ≫ M'.partMat ≫ M'.dens = (M.partMat ≫ M.dens) ≫ g.re).trans
+    have hd : gp ≫ M'.partMat ≫ M'.dens = M.partMat ≫ M.dens ≫ gr :=
+      (g.matDensity : gp ≫ M'.partMat ≫ M'.dens = (M.partMat ≫ M.dens) ≫ gr).trans
         (Category.assoc _ _ _)
     have hcompat : ∀ {Z : C} (g₁ g₂ : Z ⟶ M.Part), g₁ ≫ M.partMat = g₂ ≫ M.partMat →
-        g₁ ≫ g.part ≫ M'.partMat = g₂ ≫ g.part ≫ M'.partMat := by
+        g₁ ≫ gp ≫ M'.partMat = g₂ ≫ gp ≫ M'.partMat := by
       intro Z g₁ g₂ he
       apply (cancel_mono M'.desig).1
       simp only [Category.assoc, hg]
       rw [reassoc_of% he]
-    let mat := EffectiveEpi.desc M.partMat (g.part ≫ M'.partMat) hcompat
-    have hfac : M.partMat ≫ mat = g.part ≫ M'.partMat := EffectiveEpi.fac _ _ _
+    let mat := EffectiveEpi.desc M.partMat (gp ≫ M'.partMat) hcompat
+    have hfac : M.partMat ≫ mat = gp ≫ M'.partMat := EffectiveEpi.fac _ _ _
     let f : PreModelB.Hom M.toPreModelB M'.toPreModelB :=
-      { part := g.part
+      { part := gp
         mat := mat
-        str := g.str
-        re := g.re
+        str := gs
+        re := gr
         pid := g.pid
         pname := g.pname
         manuf := g.manuf
@@ -385,8 +388,6 @@ the image of the designation as the sort of materials). -/
 theorem exists_iso_flatten_of_fd [HasEffectiveEpiMonoFactorisations C] {N : PreModelA C}
     (h : N.FD) : ∃ M : ModelB C, Nonempty (M.toPreModelB.flatten ≅ N) := by
   obtain ⟨I, e, m, he, hm, hfac⟩ := HasEffectiveEpiMonoFactorisations.exists_fac N.matDesig
-  haveI := he
-  haveI := hm
   obtain ⟨d, hd⟩ := (PreModelA.fd_iff_exists_factor e m hfac).1 h
   let M : ModelB C :=
     { Part := N.Part
@@ -410,13 +411,9 @@ theorem exists_iso_flatten_of_fd [HasEffectiveEpiMonoFactorisations C] {N : PreM
       re := 𝟙 _
       pid := idc _
       pname := idc _
-      matDesig := by
-        rw [Category.id_comp, Category.comp_id]
-        exact hfac.symm
+      matDesig := (Category.id_comp _).trans (hfac.symm.trans (Category.comp_id _).symm)
       manuf := idc _
-      matDensity := by
-        rw [Category.id_comp, Category.comp_id]
-        exact hd.symm
+      matDensity := (Category.id_comp _).trans (hd.symm.trans (Category.comp_id _).symm)
       mass := idc _ }
   let inv : PreModelA.Hom N M.toPreModelB.flatten :=
     { part := 𝟙 _
@@ -424,13 +421,9 @@ theorem exists_iso_flatten_of_fd [HasEffectiveEpiMonoFactorisations C] {N : PreM
       re := 𝟙 _
       pid := idc _
       pname := idc _
-      matDesig := by
-        rw [Category.id_comp, Category.comp_id]
-        exact hfac
+      matDesig := (Category.id_comp _).trans (hfac.trans (Category.comp_id _).symm)
       manuf := idc _
-      matDensity := by
-        rw [Category.id_comp, Category.comp_id]
-        exact hd
+      matDensity := (Category.id_comp _).trans (hd.trans (Category.comp_id _).symm)
       mass := idc _ }
   exact ⟨M, ⟨{ hom := hom
                inv := inv

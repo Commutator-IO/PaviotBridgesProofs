@@ -277,8 +277,9 @@ theorem mixed_model :
       mixedServView.suIsRepairable none = false ∧ none ∉ Set.range mixedBridgeMS.α := by
   refine ⟨rfl, ?_, rfl, ?_⟩
   · rintro ⟨p, hp⟩
-    exact Bool.noConfusion hp
+    have h' : true = false := hp
+    exact Bool.noConfusion h'
   · rintro ⟨mi, h⟩
-    exact Option.noConfusion h
+    exact absurd h (Option.some_ne_none mi)
 
 end PaviotBridges.Paviot2026.Industrial
