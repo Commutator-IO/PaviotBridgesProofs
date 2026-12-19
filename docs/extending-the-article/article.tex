@@ -27,6 +27,12 @@
 \newcommand{\PM}[2]{\LL{Paviot2026/PartMaterial}{#1}{#2}}
 \newcommand{\CT}[2]{\LL{Paviot2026/Categorical}{#1}{#2}}
 \newcommand{\CL}[2]{\LL{Paviot2026/Classifying}{#1}{#2}}
+% Declarations added on the branch of PR 6, cited at its head until the merge
+% (then: move \leancommit to main and recalibrate the line numbers below).
+\newcommand{\leanprcommit}{34fb13fa35405883ee2d241ce04bd775153a6dc2}
+\newcommand{\LP}[3]{\href{https://github.com/Commutator-IO/PaviotBridgesProofs/blob/\leanprcommit/PaviotBridges/#1.lean\#L#2}{\textcolor{penHua}{\texttt{\let\_\brkus#3}}}}
+\newcommand{\CLp}[2]{\LP{Paviot2026/Classifying}{#1}{#2}}
+\newcommand{\CM}[2]{\LP{Paviot2026/ClassifyingMorita}{#1}{#2}}
 \newcommand{\IN}[2]{\LL{Paviot2026/Industrial}{#1}{#2}}
 \newcommand{\PC}[2]{\LL{Paviot2026/PedagogicalChecks}{#1}{#2}}
 \newcommand{\SB}[2]{\LL{Hua/SBOM/Basic}{#1}{#2}}
@@ -59,8 +65,9 @@ correspondence is proved for every possible dataset instead of tested on some. T
 is a data-quality condition: a flat parts table can be normalised into parts and materials
 without loss exactly when each material designation determines a single density, a functional
 dependency (FD). We prove that this condition is necessary and sufficient, that it is the weakest
-one that works, and that it remains valid in every regular category, which includes sets; the
-statement for classifying toposes is reduced to a standard fact. For the industrial case study we
+one that works, and that it remains valid in every regular category, which includes sets and
+every topos of sheaves; the equivalence of the classifying toposes is reduced to the construction
+of two translations between the theories, half of which is done. For the industrial case study we
 find that the three obstructions reported by the solver are assumptions of the encoding rather
 than consequences of the views, and that nine of the solver checks cannot be reconstructed from
 the text. We then apply the same condition to two other pairs of views: the building information
@@ -102,8 +109,8 @@ are:
 \item a machine-checked proof that the functional dependency of the flat schema is necessary and
   sufficient for normalisation, the classical decomposition theorem in this setting, and that it
   is the weakest such condition (Sections~\ref{sec:set} and~\ref{sec:cat});
-\item an extension of the main result from sets to regular categories, and its reduction for
-  classifying toposes (Sections~\ref{sec:cat} and~\ref{sec:topos});
+\item an extension of the main result from sets to regular categories and toposes of sheaves,
+  and a partial proof of the equivalence of the classifying toposes (Sections~\ref{sec:cat} and~\ref{sec:topos});
 \item a reconstruction of the solver checks as theorems, which shows which ones follow from the
   views and which ones are assumptions of the encoding (Sections~\ref{sec:solver}
   and~\ref{sec:review});
@@ -146,7 +153,8 @@ article in the margin, \textcolor{penHua}{blue} for the extensions of this note.
 Figure~\ref{fig:deps} shows how the Lean modules depend on each other. The lemma
 \PM{573}{exists\_normalization\_iff} of the set-level module is reused as the restoring
 condition by the pedagogical checks, by the classifying toposes and by both extensions.
-\texttt{Classifying} is the only module that depends on lean-pool~\cite{leanpool}.
+\texttt{Classifying}, which imports \texttt{Categorical}, and \texttt{ClassifyingMorita} are the
+only modules that depend on lean-pool~\cite{leanpool}.
 \texttt{Categorical} and \texttt{Industrial} depend on Mathlib alone, and the statements that the
 comparator checks (\texttt{Challenge.lean}) import Mathlib alone.
 
@@ -158,11 +166,12 @@ comparator checks (\texttt{Challenge.lean}) import Mathlib alone.
   hu/.style={m,draw=penHua,text=penHua},
   ext/.style={m,fill=black!5}]
 \node[ext,minimum width=13.6cm] (ml) at (-0.3,0) {Mathlib v4.36.0 (imported by every module)};
-\node[ext,align=center] (lp) at (-5.6,1.5) {lean-pool \texttt{27074af}\\\texttt{ClassifyingTopoi}};
+\node[ext,align=center] (lp) at (-5.6,1.5) {lean-pool \texttt{99dbe30}\\\texttt{ClassifyingTopoi},\\\texttt{SheafRegular}};
 \node[pv] (pm) at (-2.0,1.5) {\texttt{PartMaterial}};
 \node[pv] (ct) at (2.0,1.5) {\texttt{Categorical}};
 \node[pv] (in) at (4.8,1.5) {\texttt{Industrial}};
 \node[pv] (cl) at (-6.0,3.0) {\texttt{Classifying}};
+\node[pv] (cm) at (-6.0,4.2) {\texttt{ClassifyingMorita}};
 \node[pv] (pc) at (-3.2,3.0) {\texttt{PedagogicalChecks}};
 \node[hu] (eb) at (0.4,3.0) {\texttt{Eurocode.Basic}};
 \node[hu] (sb) at (3.4,3.0) {\texttt{SBOM.Basic}};
@@ -171,7 +180,8 @@ comparator checks (\texttt{Challenge.lean}) import Mathlib alone.
 \node[hu] (ep) at (0.4,5.4) {\texttt{Eurocode.PortalFrame}};
 \node[hu] (sr) at (3.4,4.4) {\texttt{SBOM.Requests}};
 \node[hu] (vb) at (5.8,5.4) {\texttt{SBOM.VexBridge}};
-\draw[->] (cl) -- (pm); \draw[->] (cl) -- (lp);
+\draw[->] (cl) -- (pm); \draw[->] (cl) -- (lp); \draw[->] (cm) -- (cl);
+\draw[->] (cl.north east) .. controls (-3.0,3.65) and (2.0,3.65) .. (ct.north);
 \draw[->] (pc) -- (pm); \draw[->] (eb) -- (pm); \draw[->] (sb) -- (pm);
 \draw[->] (es) -- (eb); \draw[->] (ep) -- (es);
 \draw[->] (sr) -- (sb); \draw[->] (sr) -- (sv); \draw[->] (vb) -- (sv);
@@ -220,8 +230,11 @@ monomorphism, surjectivity an effective epimorphism. The main step is
 image of the designation. If every morphism factors as an effective epimorphism followed by a
 monomorphism, flattening is an equivalence (\CT{449}{Categorical.flatten\_isEquivalence}).} Mathlib's
 regular categories have such factorisations, and so does \texttt{Type}. Every Grothendieck topos is
-regular~\cite{johnstone2002}, but Mathlib does not prove it yet, so the topos case of
-Proposition~5.1 is reduced to that standard fact and not checked.
+regular~\cite{johnstone2002}. Mathlib does not prove it; lean-pool proves it for sheaves on a
+small site (\texttt{regular\_sheaf}, submitted to lean-pool). \hua{With it, flattening is an
+equivalence in every topos of sheaves $\mathrm{Sh}(C,J)$ (\CLp{589}{nonempty\_equivalence\_sheaf}),
+and the restoring condition and the minimality of the FD hold there too
+(\CLp{595}{exists\_iso\_flatten\_iff\_sheaf}, \CLp{603}{fd\_of\_restoring\_sheaf}).}
 
 The same setting gives the model-theoretic content of Section~5.2.4. \paviot{A structure of the flat
 signature is isomorphic to a flattened model if and only if it satisfies the FD
@@ -246,10 +259,15 @@ smallest finer topology for which the sheafified generic model satisfies the FD,
 geometric morphism whose inverse image sends the generic model to a model of $\T_A$ factors
 through it (\CL{599}{fd\_largestSubtopos}). \paviot{So $\E_{\T_A}$ is the largest subtopos of
 $\E_{\T_{A'}}$ in which the FD holds, as Sections~4.5 and~5.2.4 state.}{\S4.5, \S5.2.4} The further claim that this subtopos is
-equivalent to $\E_{\T_B}$ is Proposition~5.1 at the level of toposes. Lean reduces it to an
-equivalence of the two toposes of sheaves (\CL{569}{moritaEquivalent\_TA\_TB\_iff}) but does not
-prove it: the construction needed is the image factorisation of Section~\ref{sec:cat}, inside
-an arbitrary Grothendieck topos.
+equivalent to $\E_{\T_B}$ is Proposition~5.1 at the level of toposes. \hua{Lean derives it from
+two translations between the encoded theories, defined in every topos of sheaves, commuting with
+inverse images and inverse to each other on models (\CM{144}{moritaEquivalent\_of\_translations},
+\CM{557}{moritaEquivalent\_TA\_TB\_of\_translations}). Half of each translation is proved: a
+one-sorted model of $\T_A$ or $\T_B$ in a topos of sheaves decodes to a many-sorted model, with
+the FD for $\T_A$ and with an injective designation and a surjective material map for $\T_B$
+(\CM{337}{decodeModelA}, \CM{536}{decodeModelB}, \CM{480}{decodeB\_partMat\_epi}). What remains
+is the encoding on the coproduct of the sorts, the two round trips and the naturality of both
+constructions, so the Morita equivalence is not yet proved unconditionally.}
 
 \section{Solver checks as theorems}
 \label{sec:solver}
@@ -294,7 +312,7 @@ statement a solver can take as input: it needs a proof assistant.
 \begin{itemize}
 \item \emph{Proposition~5.1 beyond sets.} The appendix's element-wise definition of the density
   should be replaced by the factorisation of Section~\ref{sec:cat}; with it the statement covers
-  regular categories, and toposes once their regularity is available.
+  regular categories and toposes of sheaves.
 \item \emph{The obstructions are bridge axioms.} The make/buy obstruction follows in one step
   from axiom B9 and $\mathsf{make}\neq\mathsf{buy}$ (\IN{123}{miMakeOrBuy\_ne\_buy}), the repairable
   obstruction is axiom C5 (\IN{165}{suIsRepairable\_ne\_false}), the composed one is both
