@@ -144,10 +144,12 @@ of `A¹`. -/
 noncomputable abbrev sortSubA (s : ASort) : Subobject (M.pow 1) :=
   imageSubobject (M.relMap (ARel.is s : LA.Relations 1)).hom
 
+omit [HasImages E] in
 /-- A variable is interpreted by its projection. -/
 theorem termMap_vA {n : ℕ} (i : Fin n) : M.termMap (vA i) = Pi.π _ i :=
   rfl
 
+omit [HasImages E] in
 /-- An attribute applied to a variable. -/
 theorem termMap_apA (g : AFunc 1) {n : ℕ} (i : Fin n) :
     M.termMap (apA g (vA i)) =
@@ -243,11 +245,13 @@ theorem decodeA_fd (h : M.IsModel TA) : (decodeA M (isModel_TAPre h)).FD := by
     equalizerSubobject (M.termMap (apA .matDensity (vA (0 : Fin 2))))
       (M.termMap (apA .matDensity (vA (1 : Fin 2)))) at hle
   let P := sortSubA M .part
-  let p : Z ⟶ M.pow 2 := Pi.lift ![x ≫ P.arrow ≫ Pi.π _ 0, y ≫ P.arrow ≫ Pi.π _ 0]
+  obtain ⟨p, hp0, hp1⟩ : ∃ p : Z ⟶ M.pow 2, p ≫ Pi.π _ 0 = x ≫ P.arrow ≫ Pi.π _ 0 ∧
+      p ≫ Pi.π _ 1 = y ≫ P.arrow ≫ Pi.π _ 0 :=
+    ⟨Pi.lift ![x ≫ P.arrow ≫ Pi.π _ 0, y ≫ P.arrow ≫ Pi.π _ 0], by simp, by simp⟩
   have hpx : (Pi.lift fun _ : Fin 1 => p ≫ Pi.π _ (0 : Fin 2)) = x ≫ P.arrow :=
-    pow_one_ext (by simp [p])
+    pow_one_ext (by simp [hp0])
   have hpy : (Pi.lift fun _ : Fin 1 => p ≫ Pi.π _ (1 : Fin 2)) = y ≫ P.arrow :=
-    pow_one_ext (by simp [p])
+    pow_one_ext (by simp [hp1])
   have hsort (i : Fin 2) (c : Z ⟶ (P : E))
       (hc : (Pi.lift fun _ : Fin 1 => p ≫ Pi.π _ i) = c ≫ P.arrow) :
       (M.interp (isA .part (vA i))).Factors p := by
@@ -271,7 +275,8 @@ theorem decodeA_fd (h : M.IsModel TA) : (decodeA M (isModel_TAPre h)).FD := by
   have hdens : p ≫ M.termMap (apA .matDensity (vA (0 : Fin 2))) =
       p ≫ M.termMap (apA .matDensity (vA (1 : Fin 2))) := by
     rw [← Subobject.factorThru_arrow _ p hfac]
-    simp only [Category.assoc, equalizerSubobject_arrow_comp]
+    simp only [Category.assoc]
+    exact Subobject.factorThru _ p hfac ≫= equalizerSubobject_arrow_comp _ _
   exact attrA_eq_of_funMap_eq M h' .matDensity x y
     ((hg _ 0 x hpx).symm.trans (hdens.trans (hg _ 1 y hpy)))
 
