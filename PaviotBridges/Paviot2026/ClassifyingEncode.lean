@@ -63,6 +63,22 @@ noncomputable abbrev toPowOne (X : E) [HasProduct fun _ : Fin 1 => X] :
 instance (X : E) [HasProduct fun _ : Fin 1 => X] : IsIso (toPowOne X) :=
   ⟨⟨Pi.π _ 0, by simp, pow_one_ext (by simp)⟩⟩
 
+/-- The projection `Pi.π _ 0` is the inverse of `toPowOne`. -/
+theorem toPowOne_comp_π (X : E) [HasProduct fun _ : Fin 1 => X] :
+    toPowOne X ≫ Pi.π (fun _ : Fin 1 => X) 0 = 𝟙 X := by
+  simp
+
+/-- A one-element tuple followed by its projection. -/
+theorem piLift_comp_π_zero_assoc {X Y Z : E} [HasProduct fun _ : Fin 1 => X] (p : Z ⟶ X)
+    (h : X ⟶ Y) : (Pi.lift fun _ : Fin 1 => p) ≫ Pi.π (fun _ : Fin 1 => X) 0 ≫ h = p ≫ h := by
+  simp
+
+/-- In an extensive category the injections of a finite coproduct are monomorphisms, whatever
+the instance providing the coproduct. -/
+instance mono_sigma_ι [FinitaryExtensive E] {ι : Type} [Finite ι] (X : ι → E) [HasCoproduct X]
+    (i : ι) : Mono (Sigma.ι X i) :=
+  FinitaryExtensive.mono_ι (coproductIsCoproduct X) ⟨i⟩
+
 /-- A subobject lies below `Q` when everything factoring through it factors through `Q`. -/
 theorem le_of_forall_factors {X : E} {P Q : Subobject X}
     (h : ∀ {Z : E} (z : Z ⟶ X), P.Factors z → Q.Factors z) : P ≤ Q :=
@@ -110,8 +126,7 @@ end Generic
 
 section EncodeA
 
-variable {E : Type u} [Category.{v} E] [HasFiniteLimits E] [HasImages E] [HasCoproducts.{0} E]
-  [FinitaryExtensive E] (N : Categorical.PreModelA E)
+variable {E : Type u} [Category.{v} E] [HasCoproducts.{0} E] (N : Categorical.PreModelA E)
 
 /-- The sorts of a many-sorted structure of `𝕋_A`. -/
 def sortObjA : ASort → E
@@ -120,7 +135,7 @@ def sortObjA : ASort → E
   | .re => N.Re
 
 /-- The attributes of a many-sorted structure of `𝕋_A`, with values in their target sort. -/
-def attrHomA : (f : AFunc 1) → (N.Part ⟶ sortObjA N f.target)
+def attrHomA : (f : AFunc 1) → (sortObjA N .part ⟶ sortObjA N f.target)
   | .pid => N.pid
   | .pname => N.pname
   | .matDesig => N.matDesig
@@ -138,6 +153,19 @@ noncomputable def encFunCompA (f : AFunc 1) : (s : ASort) → (sortObjA N s ⟶ 
 noncomputable def encFunA (f : AFunc 1) : ∐ sortObjA N ⟶ ∐ sortObjA N :=
   Sigma.desc (encFunCompA N f)
 
+theorem ι_encFunA_part (f : AFunc 1) :
+    Sigma.ι (sortObjA N) .part ≫ encFunA N f = attrHomA N f ≫ Sigma.ι (sortObjA N) f.target :=
+  Sigma.ι_comp_desc _ _
+
+theorem ι_encFunA_of_ne (f : AFunc 1) {s : ASort} (hs : s ≠ .part) :
+    Sigma.ι (sortObjA N) s ≫ encFunA N f = Sigma.ι (sortObjA N) s := by
+  cases s
+  · exact absurd rfl hs
+  · exact Sigma.ι_comp_desc _ _
+  · exact Sigma.ι_comp_desc _ _
+
+variable [HasFiniteLimits E]
+
 /-- The function symbols of the encoding. -/
 noncomputable def funMapA :
     {k : ℕ} → AFunc k → ((∏ᶜ fun _ : Fin k => ∐ sortObjA N) ⟶ ∐ sortObjA N)
@@ -153,7 +181,7 @@ noncomputable def relMapA : {k : ℕ} → ARel k → Over (∏ᶜ fun _ : Fin k 
   | _, .is s => Over.mk (Sigma.ι (sortObjA N) s ≫ toPowOne _)
 
 /-- **The encoding** of a many-sorted structure of `𝕋_A`: the coproduct of its sorts. -/
-noncomputable def encA : CatStructure LA E where
+noncomputable abbrev encA : CatStructure LA E where
   carrier := ∐ sortObjA N
   funMap := funMapA N
   relMap := relMapA N
@@ -162,16 +190,7 @@ theorem encA_funMap (f : AFunc 1) :
     (encA N).funMap (f : LA.Functions 1) = Pi.π _ 0 ≫ encFunA N f := by
   cases f <;> rfl
 
-theorem ι_encFunA_part (f : AFunc 1) :
-    Sigma.ι (sortObjA N) .part ≫ encFunA N f = attrHomA N f ≫ Sigma.ι (sortObjA N) f.target :=
-  Sigma.ι_comp_desc _ _
-
-theorem ι_encFunA_of_ne (f : AFunc 1) {s : ASort} (hs : s ≠ .part) :
-    Sigma.ι (sortObjA N) s ≫ encFunA N f = Sigma.ι (sortObjA N) s := by
-  cases s
-  · exact absurd rfl hs
-  · exact Sigma.ι_comp_desc _ _
-  · exact Sigma.ι_comp_desc _ _
+variable [HasImages E] [FinitaryExtensive E]
 
 /-- The sort predicates of the encoding are the coproduct injections. -/
 theorem sortSubA_encA (s : ASort) :
@@ -188,21 +207,18 @@ theorem factors_interp_isA_encA (s : ASort) {n : ℕ} (t : LA.Term (Fin n)) {Z :
 
 /-- An attribute applied to a variable that is a part. -/
 theorem comp_termMap_apA_encA (f : AFunc 1) {n : ℕ} (i : Fin n) {Z : E}
-    (z : Z ⟶ (encA N).pow n) (w : Z ⟶ N.Part)
+    (z : Z ⟶ (encA N).pow n) (w : Z ⟶ sortObjA N .part)
     (hw : w ≫ Sigma.ι (sortObjA N) .part = z ≫ Pi.π _ i) :
     z ≫ (encA N).termMap (apA f (vA i)) = w ≫ attrHomA N f ≫ Sigma.ι (sortObjA N) f.target := by
-  rw [termMap_apA, encA_funMap]
-  simp only [Pi.lift_comp_π_assoc]
-  rw [← reassoc_of% hw, ι_encFunA_part]
+  rw [termMap_apA, encA_funMap, piLift_comp_π_zero_assoc, ← reassoc_of% hw, ι_encFunA_part]
 
 /-- An attribute applied to a variable that is not a part. -/
 theorem comp_termMap_apA_encA_of_ne (f : AFunc 1) {s : ASort} (hs : s ≠ .part) {n : ℕ}
     (i : Fin n) {Z : E} (z : Z ⟶ (encA N).pow n) (w : Z ⟶ sortObjA N s)
     (hw : w ≫ Sigma.ι (sortObjA N) s = z ≫ Pi.π _ i) :
     z ≫ (encA N).termMap (apA f (vA i)) = z ≫ Pi.π _ i := by
-  rw [termMap_apA, encA_funMap]
-  simp only [Pi.lift_comp_π_assoc]
-  rw [← reassoc_of% hw, ι_encFunA_of_ne N f hs, hw]
+  rw [termMap_apA, encA_funMap, piLift_comp_π_zero_assoc, ← reassoc_of% hw,
+    ι_encFunA_of_ne N f hs, hw]
 
 /-- **The encoding is a model of `𝕋_{A'}`.** -/
 theorem isModel_encA_TAPre : (encA N).IsModel TAPre := by
@@ -216,21 +232,23 @@ theorem isModel_encA_TAPre : (encA N).IsModel TAPre := by
     obtain ⟨w, hw⟩ := (factors_interp_isA_encA N .part _ z).1 hz
     rw [termMap_vA] at hw
     exact (factors_interp_isA_encA N _ _ z).2
-      ⟨w ≫ attrHomA N f, by rw [comp_termMap_apA_encA N f 0 z w hw, Category.assoc]⟩
+      ⟨w ≫ attrHomA N f, (Category.assoc _ _ _).trans (comp_termMap_apA_encA N f 0 z w hw).symm⟩
   | exh =>
     change (⊤ : Subobject _) ≤ imageSubobject (Sigma.desc fun s : ASort =>
       ((encA N).interp (isA s (vA (0 : Fin 1)))).arrow)
     have hf : ∀ s : ASort, ((encA N).interp (isA s (vA (0 : Fin 1)))).Factors
         (Sigma.ι (sortObjA N) s ≫ toPowOne _) := fun s =>
-      (factors_interp_isA_encA N s (vA (0 : Fin 1)) _).2 ⟨𝟙 _, by simp [termMap_vA]⟩
-    let k : (encA N).pow 1 ⟶
-        ∐ fun s : ASort => ((encA N).interp (isA s (vA (0 : Fin 1))) : E) :=
-      inv (toPowOne _) ≫ Sigma.desc fun s => Subobject.factorThru _ _ (hf s) ≫ Sigma.ι _ s
-    have hk : k ≫ Sigma.desc (fun s : ASort =>
-        ((encA N).interp (isA s (vA (0 : Fin 1)))).arrow) = 𝟙 _ := by
-      rw [Category.assoc, IsIso.inv_comp_eq, Category.comp_id]
-      ext s
-      simp
+      (factors_interp_isA_encA N s (vA (0 : Fin 1)) _).2 ⟨𝟙 _, by
+        rw [termMap_vA, Category.id_comp, Category.assoc, toPowOne_comp_π, Category.comp_id]⟩
+    obtain ⟨k, hk⟩ : ∃ k : (encA N).pow 1 ⟶
+        ∐ fun s : ASort => ((encA N).interp (isA s (vA (0 : Fin 1))) : E),
+        k ≫ Sigma.desc (fun s : ASort =>
+          ((encA N).interp (isA s (vA (0 : Fin 1)))).arrow) = 𝟙 _ :=
+      ⟨inv (toPowOne _) ≫ Sigma.desc fun s => Subobject.factorThru _ _ (hf s) ≫
+          Sigma.ι (fun s : ASort => ((encA N).interp (isA s (vA (0 : Fin 1))) : E)) s, by
+        rw [Category.assoc, IsIso.inv_comp_eq, Category.comp_id]
+        refine Sigma.hom_ext _ _ fun s => ?_
+        simp⟩
     refine Subobject.le_of_factors ?_
     have := imageSubobject_factors_comp_self (Sigma.desc fun s : ASort =>
       ((encA N).interp (isA s (vA (0 : Fin 1)))).arrow) ((⊤ : Subobject ((encA N).pow 1)).arrow ≫ k)
@@ -279,9 +297,9 @@ theorem isModel_encA (hfd : N.FD) : (encA N).IsModel TA := by
       comp_termMap_apA_encA N .matDensity 1 z w1 hw1]
     have hd : w0 ≫ attrHomA N .matDesig = w1 ≫ attrHomA N .matDesig :=
       (cancel_mono (Sigma.ι (sortObjA N) AFunc.matDesig.target)).1
-        (by simpa only [Category.assoc] using he)
+        ((Category.assoc _ _ _).trans (he.trans (Category.assoc _ _ _).symm))
     have hr : w0 ≫ attrHomA N .matDensity = w1 ≫ attrHomA N .matDensity := hfd w0 w1 hd
-    rw [reassoc_of% hr]
+    exact (Category.assoc _ _ _).symm.trans ((hr =≫ _).trans (Category.assoc _ _ _))
   · exact isModel_encA_TAPre N σ hσ
 
 end EncodeA
@@ -290,8 +308,7 @@ end EncodeA
 
 section EncodeB
 
-variable {E : Type u} [Category.{v} E] [HasFiniteLimits E] [HasImages E] [HasCoproducts.{0} E]
-  [FinitaryExtensive E] (N : Categorical.PreModelB E)
+variable {E : Type u} [Category.{v} E] [HasCoproducts.{0} E] (N : Categorical.PreModelB E)
 
 /-- The sorts of a many-sorted structure of `𝕋_B`. -/
 def sortObjB : BSort → E
@@ -326,6 +343,17 @@ noncomputable def encFunCompB : (f : BFunc 1) → (s : BSort) → (sortObjB N s 
 noncomputable def encFunB (f : BFunc 1) : ∐ sortObjB N ⟶ ∐ sortObjB N :=
   Sigma.desc (encFunCompB N f)
 
+theorem ι_encFunB_source (f : BFunc 1) :
+    Sigma.ι (sortObjB N) f.source ≫ encFunB N f =
+      attrHomB N f ≫ Sigma.ι (sortObjB N) f.target := by
+  cases f <;> exact Sigma.ι_comp_desc _ _
+
+theorem ι_encFunB_of_ne (f : BFunc 1) {s : BSort} (hs : s ≠ f.source) :
+    Sigma.ι (sortObjB N) s ≫ encFunB N f = Sigma.ι (sortObjB N) s := by
+  cases f <;> cases s <;> first | exact absurd rfl hs | exact Sigma.ι_comp_desc _ _
+
+variable [HasFiniteLimits E]
+
 /-- The function symbols of the encoding. -/
 noncomputable def funMapB :
     {k : ℕ} → BFunc k → ((∏ᶜ fun _ : Fin k => ∐ sortObjB N) ⟶ ∐ sortObjB N)
@@ -342,7 +370,7 @@ noncomputable def relMapB : {k : ℕ} → BRel k → Over (∏ᶜ fun _ : Fin k 
   | _, .is s => Over.mk (Sigma.ι (sortObjB N) s ≫ toPowOne _)
 
 /-- **The encoding** of a many-sorted structure of `𝕋_B`: the coproduct of its sorts. -/
-noncomputable def encB : CatStructure LB E where
+noncomputable abbrev encB : CatStructure LB E where
   carrier := ∐ sortObjB N
   funMap := funMapB N
   relMap := relMapB N
@@ -351,14 +379,7 @@ theorem encB_funMap (f : BFunc 1) :
     (encB N).funMap (f : LB.Functions 1) = Pi.π _ 0 ≫ encFunB N f := by
   cases f <;> rfl
 
-theorem ι_encFunB_source (f : BFunc 1) :
-    Sigma.ι (sortObjB N) f.source ≫ encFunB N f =
-      attrHomB N f ≫ Sigma.ι (sortObjB N) f.target := by
-  cases f <;> exact Sigma.ι_comp_desc _ _
-
-theorem ι_encFunB_of_ne (f : BFunc 1) {s : BSort} (hs : s ≠ f.source) :
-    Sigma.ι (sortObjB N) s ≫ encFunB N f = Sigma.ι (sortObjB N) s := by
-  cases f <;> cases s <;> first | exact absurd rfl hs | exact Sigma.ι_comp_desc _ _
+variable [HasImages E] [FinitaryExtensive E]
 
 /-- The sort predicates of the encoding are the coproduct injections. -/
 theorem sortSubB_encB (s : BSort) :
@@ -378,18 +399,15 @@ theorem comp_termMap_apB_encB (f : BFunc 1) {n : ℕ} (i : Fin n) {Z : E}
     (z : Z ⟶ (encB N).pow n) (w : Z ⟶ sortObjB N f.source)
     (hw : w ≫ Sigma.ι (sortObjB N) f.source = z ≫ Pi.π _ i) :
     z ≫ (encB N).termMap (apB f (vB i)) = w ≫ attrHomB N f ≫ Sigma.ι (sortObjB N) f.target := by
-  rw [termMap_apB, encB_funMap]
-  simp only [Pi.lift_comp_π_assoc]
-  rw [← reassoc_of% hw, ι_encFunB_source]
+  rw [termMap_apB, encB_funMap, piLift_comp_π_zero_assoc, ← reassoc_of% hw, ι_encFunB_source]
 
 /-- An attribute applied to a variable outside its source sort. -/
 theorem comp_termMap_apB_encB_of_ne (f : BFunc 1) {s : BSort} (hs : s ≠ f.source) {n : ℕ}
     (i : Fin n) {Z : E} (z : Z ⟶ (encB N).pow n) (w : Z ⟶ sortObjB N s)
     (hw : w ≫ Sigma.ι (sortObjB N) s = z ≫ Pi.π _ i) :
     z ≫ (encB N).termMap (apB f (vB i)) = z ≫ Pi.π _ i := by
-  rw [termMap_apB, encB_funMap]
-  simp only [Pi.lift_comp_π_assoc]
-  rw [← reassoc_of% hw, ι_encFunB_of_ne N f hs, hw]
+  rw [termMap_apB, encB_funMap, piLift_comp_π_zero_assoc, ← reassoc_of% hw,
+    ι_encFunB_of_ne N f hs, hw]
 
 /-- **The encoding is a model of `𝕋_B`** when `designation` is a monomorphism and `part_mat` a
 strong epimorphism. -/
@@ -404,21 +422,23 @@ theorem isModel_encB [Mono N.desig] [StrongEpi N.partMat] : (encB N).IsModel TB 
     obtain ⟨w, hw⟩ := (factors_interp_isB_encB N _ _ z).1 hz
     rw [termMap_vB] at hw
     exact (factors_interp_isB_encB N _ _ z).2
-      ⟨w ≫ attrHomB N f, by rw [comp_termMap_apB_encB N f 0 z w hw, Category.assoc]⟩
+      ⟨w ≫ attrHomB N f, (Category.assoc _ _ _).trans (comp_termMap_apB_encB N f 0 z w hw).symm⟩
   | exh =>
     change (⊤ : Subobject _) ≤ imageSubobject (Sigma.desc fun s : BSort =>
       ((encB N).interp (isB s (vB (0 : Fin 1)))).arrow)
     have hf : ∀ s : BSort, ((encB N).interp (isB s (vB (0 : Fin 1)))).Factors
         (Sigma.ι (sortObjB N) s ≫ toPowOne _) := fun s =>
-      (factors_interp_isB_encB N s (vB (0 : Fin 1)) _).2 ⟨𝟙 _, by simp [termMap_vB]⟩
-    let k : (encB N).pow 1 ⟶
-        ∐ fun s : BSort => ((encB N).interp (isB s (vB (0 : Fin 1))) : E) :=
-      inv (toPowOne _) ≫ Sigma.desc fun s => Subobject.factorThru _ _ (hf s) ≫ Sigma.ι _ s
-    have hk : k ≫ Sigma.desc (fun s : BSort =>
-        ((encB N).interp (isB s (vB (0 : Fin 1)))).arrow) = 𝟙 _ := by
-      rw [Category.assoc, IsIso.inv_comp_eq, Category.comp_id]
-      ext s
-      simp
+      (factors_interp_isB_encB N s (vB (0 : Fin 1)) _).2 ⟨𝟙 _, by
+        rw [termMap_vB, Category.id_comp, Category.assoc, toPowOne_comp_π, Category.comp_id]⟩
+    obtain ⟨k, hk⟩ : ∃ k : (encB N).pow 1 ⟶
+        ∐ fun s : BSort => ((encB N).interp (isB s (vB (0 : Fin 1))) : E),
+        k ≫ Sigma.desc (fun s : BSort =>
+          ((encB N).interp (isB s (vB (0 : Fin 1)))).arrow) = 𝟙 _ :=
+      ⟨inv (toPowOne _) ≫ Sigma.desc fun s => Subobject.factorThru _ _ (hf s) ≫
+          Sigma.ι (fun s : BSort => ((encB N).interp (isB s (vB (0 : Fin 1))) : E)) s, by
+        rw [Category.assoc, IsIso.inv_comp_eq, Category.comp_id]
+        refine Sigma.hom_ext _ _ fun s => ?_
+        simp⟩
     refine Subobject.le_of_factors ?_
     have := imageSubobject_factors_comp_self (Sigma.desc fun s : BSort =>
       ((encB N).interp (isB s (vB (0 : Fin 1)))).arrow) ((⊤ : Subobject ((encB N).pow 1)).arrow ≫ k)
@@ -460,7 +480,7 @@ theorem isModel_encB [Mono N.desig] [StrongEpi N.partMat] : (encB N).IsModel TB 
       comp_termMap_apB_encB N .desig 1 z w1 hw1] at he
     have hd : w0 ≫ attrHomB N .desig = w1 ≫ attrHomB N .desig :=
       (cancel_mono (Sigma.ι (sortObjB N) BFunc.desig.target)).1
-        (by simpa only [Category.assoc] using he)
+        ((Category.assoc _ _ _).trans (he.trans (Category.assoc _ _ _).symm))
     have h01 : w0 = w1 := (cancel_mono N.desig).1 hd
     rw [termMap_vB, termMap_vB, ← hw0, ← hw1, h01]
   | surj =>
@@ -477,7 +497,7 @@ theorem isModel_encB [Mono N.desig] [StrongEpi N.partMat] : (encB N).IsModel TB 
         p ≫ Pi.π _ 0 = N.partMat ≫ Sigma.ι (sortObjB N) .mat ∧
           p ≫ Pi.π _ 1 = Sigma.ι (sortObjB N) .part :=
       ⟨Pi.lift ![N.partMat ≫ Sigma.ι (sortObjB N) .mat, Sigma.ι (sortObjB N) .part],
-        by simp, by simp⟩
+        Pi.lift_π _ _, Pi.lift_π _ _⟩
     refine mk_le_imageSubobject_of_strongEpi N.partMat _ _ _ ⟨Subobject.factorThru _ p ?_, ?_⟩
     · refine (Subobject.inf_factors _).2 ⟨(factors_interp_isB_encB N .part _ p).2
         ⟨𝟙 _, by rw [termMap_vB, hp1, Category.id_comp]⟩,
