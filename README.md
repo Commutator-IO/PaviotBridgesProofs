@@ -59,13 +59,13 @@ interpretations the paper prints, as theorems about all structures in `Type` (mo
 | Section 5.2.4, `𝓔_{𝕋_A}` the largest subtopos of `𝓔_{𝕋_{A'}}` where the FD holds | `Classifying.fd_largestSubtopos` | proved, with lean-pool's classifying sites |
 | `𝕋_{A'}`, `𝕋_A`, `𝕋_B` as geometric theories | `Classifying.isSetModel_encA_iff`, `Classifying.decModelA`, `Classifying.isSetModel_encB`, `Classifying.decModelB` | one-sorted encodings; set-models correspond both ways |
 | Proposition 5.1 between classifying toposes | `ClassifyingUnconditional.moritaEquivalent_TA_TB`, `ClassifyingUnconditional.exists_orderIso_quotients_TA_TB`, `ClassifyingMorita.moritaEquivalent_TA_TB_of_translations` | proved: `MoritaEquivalent TA TB`, through translations between one-sorted models natural in the topos (encode, decode, flatten) |
-| Appendix A, steps 1–3 | `fd_flatten`, `granularize`, `flattenGranularizeIso`, `granularizeFlattenIso` | proved in `Set` |
+| Appendix A, steps 1–3 | `fd_flatten`, `flatten`, `granularize`, `flattenGranularizeIso`, `granularizeFlattenIso`, `flattenEquivalence`, `flattenGranularizeAdjunction` | proved in `Set`: `F` and `G` are functors forming an adjoint equivalence |
 | Section 5.2.4, the FD as restoring axiom | `exists_iso_flatten_iff`, `exists_normalization_iff` | proved |
 | "Depends essentially" on FD, injectivity, surjectivity | `not_exists_iso_flatten_fdCounterexample`, `not_fd_flatten_of_not_injective`, `flatten_eq_of_not_surjective` | proved |
 | Table 14, pedagogical Tests 1–7 | `test1_consistent` … `test7_density_coherence` | proved |
 | Tables 8, 9, 15, industrial B2, B5, B7, C3, C6, D1, D2, D4, D5, D7 | `Industrial.*` | proved from the printed axioms (C6 on the bridged fragment) |
-| Proposition 5.1 in every Grothendieck topos | | follows once Mathlib proves that a topos is regular (listed there as future work) |
-| Appendix A's definitional extension | | not formalised |
+| Proposition 5.1 in every Grothendieck topos | `Classifying.nonempty_equivalence_sheaf`, `Classifying.exists_iso_flatten_iff_sheaf` | proved for sheaves on any small site, through lean-pool's `regular_sheaf` |
+| Appendix A's common definitional extension | `PreModelC.extA_iff_extB`, `ModelC.equivB`, `ModelC.toModelB_toModelC`, `ModelC.forgetA_isEquivalence`, `ModelC.equivA`, `ModelA.extend`, `ModelC.forgetAIso` | proved in `Set`: the two extensions have the same models, and each reduct is an equivalence; preservation of classifying toposes (Caramello, Chapter 2) not formalised |
 | Section 7, NIST coverage study | | not formalised (data study) |
 
 Details, divergences and the review are in [`docs/paviot-2026/`](docs/paviot-2026/README.md).
