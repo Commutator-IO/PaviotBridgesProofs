@@ -92,7 +92,7 @@ theorem toDoc_purl_injective {t : List String} {pkgs : List (ℕ × String × St
   have hq := hlt _ (List.mem_map.2 ⟨_, List.getElem_mem q.2, rfl⟩)
   have h' : (pkgs[p.1]'p.2).1 = (pkgs[q.1]'q.2).1 := entry_inj ht hp hq h
   apply Fin.ext
-  refine (hk.getElem_inj_iff (hi := by simpa using p.2) (hj := by simpa using q.2)).1 ?_
+  refine (hk.getElem_inj_iff (hi := by simp) (hj := by simp)).1 ?_
   simpa using h'
 
 /-- **The package-URL dependency of a listing.** Under the same conditions, `SpdxDoc.PurlFD`
@@ -200,12 +200,13 @@ theorem spdxEdges_lt : ∀ e ∈ spdxEdges, e.1 < purls.length ∧ e.2 < purls.l
 
 /-- Both formats list the same package URLs. -/
 theorem purlSet_eq : purlSet purls spdxPkgs = purlSet purls cdxPkgs :=
-  toFinset_map_eq (entry purls) (by decide +kernel) (by decide +kernel)
+  toFinset_map_eq (l₁ := spdxPkgs.map Prod.fst) (l₂ := cdxPkgs.map Prod.fst) (entry purls)
+    (by decide +kernel) (by decide +kernel)
 
 /-- Both formats list the same dependency edges. -/
 theorem edgeSet_eq : edgeSet purls spdxEdges = edgeSet purls cdxEdges :=
-  toFinset_map_eq (fun e ↦ (entry purls e.1, entry purls e.2)) (by decide +kernel)
-    (by decide +kernel)
+  toFinset_map_eq (l₁ := spdxEdges) (l₂ := cdxEdges)
+    (fun e : ℕ × ℕ ↦ (entry purls e.1, entry purls e.2)) (by decide +kernel) (by decide +kernel)
 
 /-- The package-URL dependency holds in the SPDX document. -/
 theorem spdxDoc_purlFD (supplier : Fin spdxPkgs.length → String) :
@@ -291,7 +292,8 @@ theorem spdxEdges_lt : ∀ e ∈ spdxEdges, e.1 < purls.length ∧ e.2 < purls.l
 
 /-- The SPDX file lists the package URLs of the CycloneDX file and the image's own. -/
 theorem purlSet_spdx_eq : purlSet purls spdxPkgs = insert imagePurl (purlSet purls cdxPkgs) :=
-  toFinset_map_eq_insert (entry purls) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  toFinset_map_eq_insert (l₁ := spdxPkgs.map Prod.fst) (l₂ := cdxPkgs.map Prod.fst) (k := image)
+    (entry purls) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 /-- The CycloneDX file does not list the image's own package URL. -/
 theorem imagePurl_not_mem : imagePurl ∉ purlSet purls cdxPkgs :=
@@ -299,10 +301,11 @@ theorem imagePurl_not_mem : imagePurl ∉ purlSet purls cdxPkgs :=
 
 set_option maxHeartbeats 1600000 in
 -- 400 edges looked up among 400, both ways.
+set_option maxRecDepth 10000 in
 /-- Both formats list the same dependency edges. -/
 theorem edgeSet_eq : edgeSet purls spdxEdges = edgeSet purls cdxEdges :=
-  toFinset_map_eq (fun e ↦ (entry purls e.1, entry purls e.2)) (by decide +kernel)
-    (by decide +kernel)
+  toFinset_map_eq (l₁ := spdxEdges) (l₂ := cdxEdges)
+    (fun e : ℕ × ℕ ↦ (entry purls e.1, entry purls e.2)) (by decide +kernel) (by decide +kernel)
 
 /-- The package-URL dependency holds in the SPDX document. -/
 theorem spdxDoc_purlFD (supplier : Fin spdxPkgs.length → String) :
