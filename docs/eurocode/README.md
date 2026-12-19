@@ -50,6 +50,32 @@ catalogues, `f_y = 355` N/mm² for thicknesses up to 40 mm (EN 10025-2), `E = 21
 Buckling (§6.3) is not checked: the column checks are cross-section checks only, and buckling
 would govern a real column of this frame.
 
+## A real IFC file
+
+`PaviotBridges/Hua/Eurocode/RealIfc.lean` (PR #11): the BIM view read from a public IFC4 file,
+the example model `examples/ExampleFiles/Mymodel.ifc` that Dlubal Software publishes with its
+RFEM 6 client library (github.com/dlubal-software/Dlubal_CSharp_Client, commit `63fc4e3`, MIT
+licence, SHA-256 `bfe721d1…`). It is an RFEM 6.02 demonstration model, not a building.
+`scripts/ifc_to_lean.py` (standard library only) parses the STEP text into
+`Data/RfemDemo.lean`; only the extracted data are committed, not the IFC file. Every statement
+below is checked by the kernel (`decide +kernel`) on these lists, except the last three.
+
+| Statement | Lean (`PaviotBridges.Hua.Eurocode.RealIfc`) |
+|---|---|
+| 39 bars (all `IfcBeamStandardCase`), 6 profiles, 4 materials, 6 material profiles | `length_bars`, `length_profiles`, `length_materials`, `length_materialProfiles`, `bars_beamStandardCase` |
+| 24 bars described as columns, 18 bars in S235 | `count_columns`, `count_steel` |
+| Every bar has an area and a Young modulus | `area_isSome`, `young_isSome` |
+| The profile name determines the area, the material name determines `E` | `profileFD_data`, `gradeFD_data` |
+| Two profile entities share the name `SQ_M1 500`, and they are equal | `profiles_names_not_nodup`, `profile_eq_of_name_eq` |
+| One profile is used in both concrete and timber | `exists_same_profile_ne_grade` |
+| No material carries a yield strength: `f_y` must be read from the grade name | `material_property_names`, `no_yield_strength` |
+| **Defect**: the channel `UU 150/75/125/8/6/12/0/0` writes `nan.` for its flange width and flange thickness; bar 39, the aluminium beam, uses it | `incomplete_profiles`, `bars_with_incomplete_profile` |
+| The 39 bars as a `BimModel`, for any `f_y` read from the grade name; both dependencies hold and the analytical tables exist | `bim`, `bim_profileFD`, `bim_gradeFD`, `bim_exists_tables` |
+
+The area of the defective profile (3006 mm²) is given, so the tables exist; but a section table
+built from this file cannot carry the dimensions that classification (§5.5) or buckling (§6.3)
+would need for bar 39. The parsing script is outside the proof.
+
 ## Not covered
 
 - Net-section resistance at bolt holes (§6.2.3, the second resistance) and bending, shear and
@@ -59,8 +85,7 @@ would govern a real column of this frame.
 - National annexes. `γ_M0` is a parameter with `0 < γ_M0`; the value an annex fixes is not built
   in.
 - Load combinations of EN 1990 (§6.4.3) that produce `N_Ed`.
-- Autodesk software. No Revit, IFC or Robot integration was built or tested. An IFC export would
-  feed `BimModel`: members (`IfcBeam`, `IfcColumn`, `IfcMember`), their profile and material
-  names, the load-bearing property, and section and material values from property sets. A Robot
-  model would feed `AnalyticalModel`: bars, the section and material tables. The theorems say what
-  a translation between the two must preserve and when it can exist.
+- Autodesk software. No Revit or Robot integration was built or tested. One IFC export has been
+  read (below); a Robot model would feed `AnalyticalModel`: bars, the section and material
+  tables. The theorems say what a translation between the two views must preserve and when it
+  can exist.
