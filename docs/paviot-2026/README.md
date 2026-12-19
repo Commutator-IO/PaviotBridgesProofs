@@ -78,7 +78,10 @@ public.
 | D5, Table 15 row 3 | unsat | `composed_conditions` | proved, immediate from B9 and C5 |
 | C6 | unsat | `rmRawMatDensity_eq_of_skKitName` | proved on raw materials of engineering materials (the FD of `𝕋_M` it uses is not printed) |
 | D1, D7 | sat | `mixed_model` | model given: a "buy" item and a non-repairable unit outside the bridges |
-| B1, B3, B4a, B4b, B6, B8, C1, C2, C4, C7, D3, D6 | | | not formalised: content not printed, or `sat` on unpublished data |
+| B1, C1 | sat | `printed_consistent` with `mixedBridgeEM`, `mixedBridgeMS` | proved on the printed axioms only (the paper's B1 uses 40 axioms, most unpublished) |
+| B3 | unsat | `BridgeEM.roundTrip`, `BridgeEM.exists_leftInverse_φ` | proved on the printed axioms |
+| traceability (one of D1–D7, number not printed) | unsat | `exists_maintTask_of_part` | proved |
+| B4a, B4b, B6, B8, C2, C4, C7, D3, D6 | | | not formalised: neither statement nor description is printed (Table 18 gives only check categories), and the scripts of Table B.19 are not public |
 
 Also proved: `φ_injective`, `αφ_injective`, `βψ_injective`, `exists_routingStep`,
 `exists_maintTask`.

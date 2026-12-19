@@ -107,6 +107,17 @@ namespace BridgeEM
 
 variable (B : BridgeEM E M)
 
+/-- **B3 (unsat), round trip on the bridged attributes.** Going from a design part to its
+manufacturing item and to the raw material consumed by its routing step recovers the part's
+identifier and name and its material's designation and density. -/
+theorem roundTrip (p : E.DesignPart) :
+    M.miItemId (B.φ p) = E.dpId p ∧ M.miItemName (B.φ p) = E.dpName p ∧
+      M.rmRawMatName (M.rsConsumedMat (B.σ p)) = E.emDesignation (E.dpMatRef p) ∧
+      M.rmRawMatDensity (M.rsConsumedMat (B.σ p)) = E.emDensity (E.dpMatRef p) := by
+  refine ⟨(B.b1 p).symm, (B.b2 p).symm, ?_, ?_⟩
+  · rw [← B.b3 p, ← B.b5]
+  · rw [← B.b3 p, ← B.b6]
+
 /-- **B5 (unsat), the make/buy obstruction.** No design part is bridged to a "buy" item. It is
 axiom B9 with `make ≠ buy`. -/
 theorem miMakeOrBuy_ne_buy (hmb : make ≠ buy) (p : E.DesignPart) : M.miMakeOrBuy (B.φ p) ≠ buy :=
@@ -137,6 +148,11 @@ theorem rmRawMatDensity_eq (m₁ m₂ : E.EngMaterial)
 /-- Every bridged item has a routing step, as (1) requires; `σ` is not needed for this. -/
 theorem exists_routingStep (p : E.DesignPart) : ∃ rs, M.rsItemRef rs = B.φ p :=
   M.makeSurj _ (B.b9 p)
+
+/-- **B3, the way back.** A manufacturing item in the image of `φ` determines its design part. -/
+theorem exists_leftInverse_φ [Nonempty E.DesignPart] :
+    ∃ g : M.ManufItem → E.DesignPart, Function.LeftInverse g B.φ :=
+  B.φ_injective.hasLeftInverse
 
 end BridgeEM
 
@@ -196,6 +212,13 @@ theorem rmRawMatDensity_eq_of_skKitName (m₁ m₂ : E.EngMaterial)
   B.rmRawMatDensity_eq m₁ m₂ (by rw [C.c8, C.c8, h])
 
 end Composition
+
+/-- **Traceability through the composed bridge.** Every design part reaches a maintenance task
+of its service unit. Table 18 lists traceability among the checks of D1–D7 without saying which
+test it is. -/
+theorem exists_maintTask_of_part (B : BridgeEM E M) (C : BridgeMS M S) (p : E.DesignPart) :
+    ∃ mt, S.mtSuRef mt = C.α (B.φ p) :=
+  C.exists_maintTask (B.φ p)
 
 /-! ## D1 and D7 (sat): a mixed model
 
@@ -281,5 +304,15 @@ theorem mixed_model :
     exact Bool.noConfusion h'
   · rintro ⟨mi, h⟩
     exact absurd h (Option.some_ne_none mi)
+
+/-- **B1 and C1 (sat), on the printed axioms.** `mixedBridgeEM` and `mixedBridgeMS` are models of
+the printed axioms of the three views and of both bridges, with every sort inhabited. The
+paper's B1 runs on 40 axioms, most of them unpublished; this is consistency of the printed ones. -/
+theorem printed_consistent :
+    Nonempty mixedEngView.DesignPart ∧ Nonempty mixedEngView.EngMaterial ∧
+      Nonempty mixedManufView.ManufItem ∧ Nonempty mixedManufView.RawMaterial ∧
+      Nonempty mixedManufView.RoutingStep ∧ Nonempty mixedServView.ServUnit ∧
+      Nonempty mixedServView.SpareKit ∧ Nonempty mixedServView.MaintTask :=
+  ⟨⟨()⟩, ⟨()⟩, ⟨true⟩, ⟨()⟩, ⟨()⟩, ⟨none⟩, ⟨()⟩, ⟨true⟩⟩
 
 end PaviotBridges.Paviot2026.Industrial
