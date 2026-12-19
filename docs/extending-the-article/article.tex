@@ -219,28 +219,22 @@ theorem~\cite{heath1971} for the schemas of the article. For relations in genera
 many-sorted structures and, in Section~\ref{sec:cat}, in any regular category.} Models of $\T_A$ and $\T_B$ in \texttt{Type} are many-sorted Lean structures; homomorphisms are
 families of maps commuting with every function symbol. Flattening a normalised model (composing
 the material map with designation and density) is a functor \PM{266}{flatten}, and
-\paviot{Lean proves it full, faithful and essentially surjective
-(\PM{446}{flatten\_isEquivalence})}{Prop.~5.1}. \paviot{The two round trips of the article's
-Appendix~A are explicit isomorphisms (\PM{308}{flattenGranularizeIso},
-\PM{363}{granularizeFlattenIso}), and granularization is a functor
-(\PMp{445}{granularize}) forming with flattening an adjoint equivalence
-(\PMp{466}{flattenEquivalence}, \PMp{475}{flattenGranularizeAdjunction}).}{App.~A}
+\paviot{Lean proves it full, faithful and essentially surjective\footnote{\PM{446}{flatten\_isEquivalence}.}}{Prop.~5.1}. \paviot{The two round trips of the article's
+Appendix~A are explicit isomorphisms,\footnote{\PM{308}{flattenGranularizeIso},
+\PM{363}{granularizeFlattenIso}.} and granularization is a functor\footnote{\PMp{445}{granularize}.} forming with flattening an adjoint equivalence.\footnote{\PMp{466}{flattenEquivalence}, \PMp{475}{flattenGranularizeAdjunction}.}}{App.~A}
 \paviot{Appendix~A also states that $\T_A+\mathrm{FD}$ and $\T_B$ have a common definitional
 extension, with both sets of symbols. Lean proves that its two presentations, one adding the
 material sort as the image of the designation and one defining the flat attributes as
-composites, have the same models (\PMp{582}{PreModelC.extA\_iff\_extB}), and that forgetting
-either set of symbols is an equivalence of the categories of set-models
-(\PMp{709}{ModelC.equivB}, \PMp{753}{ModelC.equivA}).}{App.~A} \hua{Caramello's result that a
+composites, have the same models,\footnote{\PMp{582}{PreModelC.extA\_iff\_extB}.} and that forgetting
+either set of symbols is an equivalence of the categories of set-models.\footnote{\PMp{709}{ModelC.equivB}, \PMp{753}{ModelC.equivA}.}}{App.~A} \hua{Caramello's result that a
 definitional extension does not change the classifying topos~\cite{caramello2018} is not
 formalised; Section~\ref{sec:topos} proves the equivalence of the classifying toposes directly.}
 
 The proposition says the equivalence ``depends essentially'' on the three axioms, and
-removing each one breaks it differently. \paviot{Without the FD a flat model need not come from $\T_B$
-(\PC{82}{test4b\_no\_bridge})}{Table~14, test~4b}. \hua{Without injectivity of designations,
-flattening can break the FD (\PM{519}{not\_fd\_flatten\_of\_not\_injective}). Without
+removing each one breaks it differently. \paviot{Without the FD a flat model need not come from $\T_B$\footnote{\PC{82}{test4b\_no\_bridge}.}}{Table~14, test~4b}. \hua{Without injectivity of designations,
+flattening can break the FD.\footnote{\PM{519}{not\_fd\_flatten\_of\_not\_injective}.} Without
 surjectivity, flattening still satisfies the FD and is still faithful, but two structures with
-different numbers of materials have the same flattening
-(\PM{556}{flatten\_eq\_of\_not\_surjective}).}
+different numbers of materials have the same flattening.\footnote{\PM{556}{flatten\_eq\_of\_not\_surjective}.}}
 
 \section{Models in a category}
 \label{sec:cat}
@@ -251,19 +245,17 @@ arbitrary category we read the axioms with generalised elements: injectivity bec
 monomorphism, surjectivity an effective epimorphism. The main step is
 \hua{\CT{163}{fd\_iff\_exists\_factor}: the FD holds exactly when the density factors through the
 image of the designation. If every morphism factors as an effective epimorphism followed by a
-monomorphism, flattening is an equivalence (\CT{449}{Categorical.flatten\_isEquivalence}).} Mathlib's
+monomorphism, flattening is an equivalence.\footnote{\CT{449}{Categorical.flatten\_isEquivalence}.}} Mathlib's
 regular categories have such factorisations, and so does \texttt{Type}. Every Grothendieck topos is
 regular~\cite{johnstone2002}. Mathlib does not prove it; lean-pool proves it for sheaves on a
 small site (\texttt{regular\_sheaf}, submitted to lean-pool). \hua{With it, flattening is an
-equivalence in every topos of sheaves $\mathrm{Sh}(C,J)$ (\CLp{612}{nonempty\_equivalence\_sheaf}),
-and the restoring condition and the minimality of the FD hold there too
-(\CLp{618}{exists\_iso\_flatten\_iff\_sheaf}, \CLp{626}{fd\_of\_restoring\_sheaf}).}
+equivalence in every topos of sheaves $\mathrm{Sh}(C,J)$,\footnote{\CLp{612}{nonempty\_equivalence\_sheaf}.}
+and the restoring condition and the minimality of the FD hold there too.\footnote{\CLp{618}{exists\_iso\_flatten\_iff\_sheaf}, \CLp{626}{fd\_of\_restoring\_sheaf}.}}
 
 The same setting gives the model-theoretic content of Section~5.2.4. \paviot{A structure of the flat
-signature is isomorphic to a flattened model if and only if it satisfies the FD
-(\CT{437}{exists\_iso\_flatten\_iff}).}{\S5.2.4} \hua{Among isomorphism-closed conditions, the FD is
-the largest whose models all come from $\T_B$ (\CT{460}{fd\_of\_restoring}) and the smallest
-satisfied by every flattening (\CT{469}{of\_fd\_of\_flatten}).}
+signature is isomorphic to a flattened model if and only if it satisfies the FD.\footnote{\CT{437}{exists\_iso\_flatten\_iff}.}}{\S5.2.4} \hua{Among isomorphism-closed conditions, the FD is
+the largest whose models all come from $\T_B$\footnote{\CT{460}{fd\_of\_restoring}.} and the smallest
+satisfied by every flattening.\footnote{\CT{469}{of\_fd\_of\_flatten}.}}
 
 \section{Classifying toposes}
 \label{sec:topos}
@@ -273,53 +265,47 @@ languages and the classifying sites of geometric theories, in the sense of
 Caramello~\cite{caramello2018}. Its languages have one sort, so each theory is encoded in the
 usual way: one unary relation per sort, axioms saying that every element has exactly one sort,
 and typing axioms for each attribute. \hua{The encoding is faithful on set-models: the encoding
-of a flat structure is a model of $\T_A$ exactly when the structure satisfies the FD
-(\CL{248}{isSetModel\_encA\_iff}), and every set-model of the encoded $\T_A$ or $\T_B$ decodes to
-a many-sorted model (\CL{302}{decModelA}, \CL{554}{decModelB}).}
+of a flat structure is a model of $\T_A$ exactly when the structure satisfies the FD,\footnote{\CL{248}{isSetModel\_encA\_iff}.} and every set-model of the encoded $\T_A$ or $\T_B$ decodes to
+a many-sorted model.\footnote{\CL{302}{decModelA}, \CL{554}{decModelB}.}}
 
 On a classifying site of $\T_{A'}$, the topology that classifies $\T_A=\T_{A'}+\mathrm{FD}$ is the
 smallest finer topology for which the sheafified generic model satisfies the FD, and every
 geometric morphism whose inverse image sends the generic model to a model of $\T_A$ factors
-through it (\CL{599}{fd\_largestSubtopos}). \paviot{So $\E_{\T_A}$ is the largest subtopos of
+through it.\footnote{\CL{599}{fd\_largestSubtopos}.} \paviot{So $\E_{\T_A}$ is the largest subtopos of
 $\E_{\T_{A'}}$ in which the FD holds, as Sections~4.5 and~5.2.4 state.}{\S4.5, \S5.2.4} The further claim that this subtopos is
-equivalent to $\E_{\T_B}$ is Proposition~5.1 at the level of toposes. \hua{Lean proves it
-(\CU{388}{moritaEquivalent\_TA\_TB}). The proof goes through two translations between the encoded
+equivalent to $\E_{\T_B}$ is Proposition~5.1 at the level of toposes. \hua{Lean proves it.\footnote{\CU{388}{moritaEquivalent\_TA\_TB}.} The proof goes through two translations between the encoded
 theories, defined in every topos of sheaves, commuting with inverse images and inverse to each
-other on models (\CM{129}{moritaEquivalent\_of\_translations}, \CU{324}{transAB},
-\CU{345}{transBA}). Decoding sends a one-sorted model of $\T_A$ or $\T_B$ to a many-sorted model,
+other on models.\footnote{\CM{129}{moritaEquivalent\_of\_translations}, \CU{324}{transAB},
+\CU{345}{transBA}.} Decoding sends a one-sorted model of $\T_A$ or $\T_B$ to a many-sorted model,
 with the FD for $\T_A$ and with an injective designation and a surjective material map for
-$\T_B$ (\CM{322}{decodeModelA}, \CM{521}{decodeModelB}, \CM{465}{decodeB\_partMat\_epi}).
-Encoding takes the coproduct of the sorts (\CE{288}{isModel\_encA}, \CE{431}{isModel\_encB}),
-and the two round trips give back the model up to isomorphism
-(\CR{349}{encA\_decodeA\_isomorphic}, \CR{465}{encB\_decodeB\_isomorphic}).
+$\T_B$.\footnote{\CM{322}{decodeModelA}, \CM{521}{decodeModelB}, \CM{465}{decodeB\_partMat\_epi}.}
+Encoding takes the coproduct of the sorts,\footnote{\CE{288}{isModel\_encA}, \CE{431}{isModel\_encB}.}
+and the two round trips give back the model up to isomorphism.\footnote{\CR{349}{encA\_decodeA\_isomorphic}, \CR{465}{encB\_decodeB\_isomorphic}.}
 Commuting with inverse images uses general facts proved in \texttt{Categorical} for any
-functor: flattening commutes with it (\CTp{613}{flattenMapIso}), and it sends models to models
-when it preserves the relevant limits and epimorphisms (\CTp{569}{ModelA.map},
-\CTp{644}{ModelB.map}). As a consequence the quotients of $\T_A$ and of $\T_B$ correspond
-(\CU{393}{exists\_orderIso\_quotients\_TA\_TB}).}
+functor: flattening commutes with it,\footnote{\CTp{613}{flattenMapIso}.} and it sends models to models
+when it preserves the relevant limits and epimorphisms.\footnote{\CTp{569}{ModelA.map},
+\CTp{644}{ModelB.map}.} As a consequence the quotients of $\T_A$ and of $\T_B$ correspond.\footnote{\CU{393}{exists\_orderIso\_quotients\_TA\_TB}.}}
 
 \hua{One convention is needed. The one-sorted encoding makes each attribute a total function on
 the whole carrier, and the typing axioms constrain it only on its source sort; off that sort it
 is unconstrained, and two encodings of the same many-sorted model need not be isomorphic. We add
 to the encodings, and only to them, one axiom per attribute saying it is the identity outside its
-source sort (\CLp{147}{AAx.idt}). The many-sorted theories of the article are
+source sort.\footnote{\CLp{147}{AAx.idt}.} The many-sorted theories of the article are
 unchanged.}
 
 \section{Solver checks as theorems}
 \label{sec:solver}
 
 A \texttt{sat} verdict becomes an explicit model, an \texttt{unsat} verdict a theorem about all
-structures. \paviot{The seven pedagogical tests of Table~14 are all proved
-(\PC{57}{test1\_consistent} to \PC{118}{test7\_density\_coherence}).}{Table~14}
+structures. \paviot{The seven pedagogical tests of Table~14 are all proved.\footnote{\PC{57}{test1\_consistent} to \PC{118}{test7\_density\_coherence}.}}{Table~14}
 
 For the industrial views only the printed symbols and axioms are formalised: six of the
 thirty-three theory axioms, six of the eleven bridge axioms between engineering and manufacturing,
 three of the twelve between manufacturing and service. On that fragment Lean proves the checks of
 Table~18\paviotmark{Table~18}: B2 (the FD
-transfers across the bridge), B3 (round trip on the bridged attributes, \IN{113}{roundTrip}), B5,
-B7, C3, C6, D2, D4, D5, the consistency checks B1 and C1 restricted to the printed axioms
-(\IN{311}{printed\_consistent}), a mixed model for D1 and D7 (\IN{298}{mixed\_model}) and the
-traceability of design parts to maintenance tasks (\IN{219}{exists\_maintTask\_of\_part}). The other
+transfers across the bridge), B3,\footnote{round trip on the bridged attributes, \IN{113}{roundTrip}.} B5,
+B7, C3, C6, D2, D4, D5, the consistency checks B1 and C1 restricted to the printed axioms,\footnote{\IN{311}{printed\_consistent}.} a mixed model for D1 and D7\footnote{\IN{298}{mixed\_model}.} and the
+traceability of design parts to maintenance tasks.\footnote{\IN{219}{exists\_maintTask\_of\_part}.} The other
 nine checks (B4a, B4b, B6, B8, C2, C4, C7, D3, D6) are neither stated nor described in the text,
 and the scripts listed in its Appendix~B are not public.
 
@@ -350,14 +336,11 @@ statement a solver can take as input: it needs a proof assistant.
   should be replaced by the factorisation of Section~\ref{sec:cat}; with it the statement covers
   regular categories and toposes of sheaves.
 \item \emph{The obstructions are bridge axioms.} The make/buy obstruction follows in one step
-  from axiom B9 and $\mathsf{make}\neq\mathsf{buy}$ (\IN{123}{miMakeOrBuy\_ne\_buy}), the repairable
-  obstruction is axiom C5 (\IN{165}{suIsRepairable\_ne\_false}), the composed one is both
-  (\IN{200}{composed\_conditions}). The \texttt{unsat} verdicts confirm that the encoding contains
+  from axiom B9 and $\mathsf{make}\neq\mathsf{buy}$,\footnote{\IN{123}{miMakeOrBuy\_ne\_buy}.} the repairable
+  obstruction is axiom C5,\footnote{\IN{165}{suIsRepairable\_ne\_false}.} the composed one is both.\footnote{\IN{200}{composed\_conditions}.} The \texttt{unsat} verdicts confirm that the encoding contains
   these applicability conditions; they are not consequences of the view theories.
-\item \emph{Test~7 needs surjectivity.} Density coherence holds for materials used by some part
-  (\PC{118}{test7\_density\_coherence} assumes it); an unused material is unconstrained.
-\item \emph{Test~6 holds for every structure}, with or without the FD
-  (\PC{93}{test6\_restricted\_bridge}).
+\item \emph{Test~7 needs surjectivity.} Density coherence holds for materials used by some part;\footnote{\PC{118}{test7\_density\_coherence} assumes it.} an unused material is unconstrained.
+\item \emph{Test~6 holds for every structure}, with or without the FD.\footnote{\PC{93}{test6\_restricted\_bridge}.}
 \item \emph{Reproducibility.} Publishing the scripts of Appendix~B would allow the remaining
   verdicts of Table~18 to be checked.
 \end{itemize}
@@ -399,26 +382,25 @@ members. The cladding panel has no bar.}
 \label{fig:bim}
 \end{figure}
 
-\hua{Flattening an analytical model gives a BIM model satisfying both dependencies
-(\EB{111}{AnalyticalModel.gradeFD\_flatten}, \EB{116}{AnalyticalModel.profileFD\_flatten}).
+\hua{Flattening an analytical model gives a BIM model satisfying both dependencies.\footnote{\EB{111}{AnalyticalModel.gradeFD\_flatten}, \EB{116}{AnalyticalModel.profileFD\_flatten}.}
 Conversely the member properties come from a section table and a material table, keyed
 injectively by name with every entry used, exactly when the grade name determines $f_y$ and $E$
-and the profile name determines $A$ (\EB{122}{BimModel.exists\_tables\_iff}): the restoring
+and the profile name determines $A$:\footnote{\EB{122}{BimModel.exists\_tables\_iff}.} the restoring
 axiom of Section~5.2.4, applied twice. Members flagged non-structural, a partition wall or a
 fa\c{c}ade panel, have no analytical counterpart, so the structural members do not cover the BIM
-model (\EB{136}{BimModel.not\_surjective\_structural}). This is the obstruction, and it is a
+model.\footnote{\EB{136}{BimModel.not\_surjective\_structural}.} This is the obstruction, and it is a
 surjectivity failure as in Section~\ref{sec:set}.}
 
 \hua{On the analytical side the verification format of the Eurocodes is a statement about the
 attributes: the design value of an action effect does not exceed the design resistance,
-$E_d\le R_d$ (EN~1990, \S6.4~\cite{en1990}; \ES{44}{UlsHolds}). For a steel member in tension the
-design plastic resistance of the gross section is $N_{t,Rd}=Af_y/\gamma_{M0}$ (EN~1993-1-1,
-\S6.2.3~\cite{en1993}; \ES{55}{TensionCheck}), and for compression of a cross-section of class 1
-to 3 the expression is the same (\S6.2.4; \ES{52}{compressionResistance}). The partial factor
+$E_d\le R_d$.\footnote{EN~1990, \S6.4~\cite{en1990}; \ES{44}{UlsHolds}.} For a steel member in tension the
+design plastic resistance of the gross section is $N_{t,Rd}=Af_y/\gamma_{M0}$,\footnote{EN~1993-1-1,
+\S6.2.3~\cite{en1993}; \ES{55}{TensionCheck}.} and for compression of a cross-section of class 1
+to 3 the expression is the same.\footnote{\S6.2.4; \ES{52}{compressionResistance}.} The partial factor
 $\gamma_{M0}$ is a parameter, since national annexes may set it. The check transfers across the
 bridge: the check of a bar and the check of the same member in the flattened model are the same
-statement (\ES{93}{bimTensionCheck\_flatten}), and under the two dependencies the check of a
-member depends only on its profile and grade names (\ES{99}{BimModel.bimTensionCheck\_congr}).}
+statement,\footnote{\ES{93}{bimTensionCheck\_flatten}.} and under the two dependencies the check of a
+member depends only on its profile and grade names.\footnote{\ES{99}{BimModel.bimTensionCheck\_congr}.}}
 
 \begin{figure}[ht]
 \centering
@@ -458,19 +440,13 @@ result of an analysis of the frame.}
 \hua{The portal frame of Figure~\ref{fig:portal} puts the two views side by side with nominal data
 cited by name: the area of an IPE~300 from public section catalogues, $f_y=355$~N/mm$^2$ for
 S355 up to 40~mm (EN~10025-2~\cite{en10025}) and $E=210000$~N/mm$^2$ (EN~1993-1-1, \S3.2.6). In
-the BIM view the cladding is a member like the others, flagged non-structural
-(\EP{79}{portalBim}); in the analytical view only the three bars exist
-(\EP{92}{portalAnalytical}). The dependencies hold, so the BIM properties come from tables
-(\EP{121}{portalBim\_exists\_tables}); the structural members are the bars, with the same
-properties (\EP{136}{portalAnalytical\_flatten\_eq}); the cladding is the obstruction
-(\EP{157}{portalBim\_not\_surjective\_structural}).}
+the BIM view the cladding is a member like the others, flagged non-structural;\footnote{\EP{79}{portalBim}.} in the analytical view only the three bars exist.\footnote{\EP{92}{portalAnalytical}.} The dependencies hold, so the BIM properties come from tables;\footnote{\EP{121}{portalBim\_exists\_tables}.} the structural members are the bars, with the same
+properties;\footnote{\EP{136}{portalAnalytical\_flatten\_eq}.} the cladding is the obstruction.\footnote{\EP{157}{portalBim\_not\_surjective\_structural}.}}
 
 \hua{With $\gamma_{M0}=1.0$ the cross-section resists
 $N_{c,Rd}=Af_y=5381\times355\ \mathrm{N}\approx1910$~kN. A column therefore passes the
-compression check under 1200~kN (\EP{170}{column\_compression\_passes}) and fails it under
-2000~kN (\EP{178}{column\_compression\_fails}); the beam passes a tension check under 1500~kN
-(\EP{194}{beam\_tension\_passes}). Each check carries over to the BIM member
-(\EP{186}{column\_compression\_passes\_bim}, \EP{200}{beam\_tension\_passes\_bim}).} These are
+compression check under 1200~kN\footnote{\EP{170}{column\_compression\_passes}.} and fails it under
+2000~kN;\footnote{\EP{178}{column\_compression\_fails}.} the beam passes a tension check under 1500~kN.\footnote{\EP{194}{beam\_tension\_passes}.} Each check carries over to the BIM member.\footnote{\EP{186}{column\_compression\_passes\_bim}, \EP{200}{beam\_tension\_passes\_bim}.}} These are
 cross-section checks only. A real column of this frame would be governed by flexural buckling
 (EN~1993-1-1, \S6.3), and the beam of a portal frame by bending; neither is modelled, and the loads
 are not derived from the frame's geometry. The example shows how a check moves from one view to
@@ -509,35 +485,30 @@ same value in the other.}
 format covering at least top-level dependencies (Annex~I, Part~II, point~1~\cite{cra2024}). Two
 formats are in use, SPDX~\cite{spdx} and CycloneDX~\cite{cyclonedx}, and they form another pair of
 views of the same object. Both are modelled in \texttt{Hua/SBOM/Basic.lean}: SPDX packages with
-name, version, supplier, package URL and dependencies (\SB{45}{SpdxDoc}), CycloneDX components with
-the same fields plus services (\SB{60}{CdxDoc}). Translating SPDX to CycloneDX and back is the
-identity (\SB{87}{SpdxDoc.toCdx\_toSpdx}); in the other direction a document that comes from SPDX
-lists no service (\SB{94}{CdxDoc.isEmpty\_svc\_of\_eq\_toCdx}), and dropping the services is not
-injective (\SB{106}{CdxDoc.toSpdx\_not\_injective}). As for the industrial views of the article,
+name, version, supplier, package URL and dependencies,\footnote{\SB{45}{SpdxDoc}.} CycloneDX components with
+the same fields plus services.\footnote{\SB{60}{CdxDoc}.} Translating SPDX to CycloneDX and back is the
+identity;\footnote{\SB{87}{SpdxDoc.toCdx\_toSpdx}.} in the other direction a document that comes from SPDX
+lists no service,\footnote{\SB{94}{CdxDoc.isEmpty\_svc\_of\_eq\_toCdx}.} and dropping the services is not
+injective.\footnote{\SB{106}{CdxDoc.toSpdx\_not\_injective}.} As for the industrial views of the article,
 this obstruction is an assumption of the encoding, not a consequence of either format.}
 
 \hua{The package URL plays the material designation. Package attributes come from a component
 table keyed injectively by package URL exactly when the package URL determines name, version and
-supplier (\SB{113}{SpdxDoc.PurlFD}, \SB{120}{SpdxDoc.exists\_componentTable\_iff}); the proof
+supplier;\footnote{\SB{113}{SpdxDoc.PurlFD}, \SB{120}{SpdxDoc.exists\_componentTable\_iff}.} the proof
 instantiates the Part--Material lemma \PM{573}{exists\_normalization\_iff}. When some suppliers
-are unknown (\texttt{NOASSERTION}, read as \texttt{none}) the criterion becomes a merge condition
-(\RQ{107}{exists\_mergedTable\_iff}).} The mathematics is elementary; what it gives is a check one
+are unknown (\texttt{NOASSERTION}, read as \texttt{none}) the criterion becomes a merge condition.\footnote{\RQ{107}{exists\_mergedTable\_iff}.}} The mathematics is elementary; what it gives is a check one
 can run on real documents.
 
 \hua{We generated SPDX and CycloneDX documents with Syft for two public artefacts, then turned
 them into Lean data with a short script (\texttt{scripts/sbom\_to\_lean.py}); the comparisons
 below are proved on that data by the Lean kernel. For the Python package \texttt{requests}~2.34.2
-the environment holds six packages; both formats list the same package URLs
-(\RD{202}{Requests.purlSet\_eq}) and the same four dependency edges
-(\RD{207}{Requests.edgeSet\_eq}), and the dependency holds (\RQ{79}{requestsDoc\_purlFD}). The
-nginx~1.27.3 image (arm64, pinned by digest) gives 400 dependency edges, identical in both formats
-(\RD{306}{Nginx.edgeSet\_eq}, \RD{348}{Nginx.card\_edgeSet}). SPDX lists 151 package URLs and
-CycloneDX 150 (\RD{340}{Nginx.card\_spdx\_purlSet}, \RD{344}{Nginx.card\_cdx\_purlSet}): the
-extra one is the image itself, which CycloneDX keeps in its metadata without a package URL
-(\RD{294}{Nginx.purlSet\_spdx\_eq}, \RD{299}{Nginx.imagePurl\_not\_mem}). Of the other 150, 149
+the environment holds six packages; both formats list the same package URLs\footnote{\RD{202}{Requests.purlSet\_eq}.} and the same four dependency edges,\footnote{\RD{207}{Requests.edgeSet\_eq}.} and the dependency holds.\footnote{\RQ{79}{requestsDoc\_purlFD}.} The
+nginx~1.27.3 image (arm64, pinned by digest) gives 400 dependency edges, identical in both formats.\footnote{\RD{306}{Nginx.edgeSet\_eq}, \RD{348}{Nginx.card\_edgeSet}.} SPDX lists 151 package URLs and
+CycloneDX 150:\footnote{\RD{340}{Nginx.card\_spdx\_purlSet}, \RD{344}{Nginx.card\_cdx\_purlSet}.} the
+extra one is the image itself, which CycloneDX keeps in its metadata without a package URL.\footnote{\RD{294}{Nginx.purlSet\_spdx\_eq}, \RD{299}{Nginx.imagePurl\_not\_mem}.} Of the other 150, 149
 are Debian packages and one comes from Maven. The only discrepancy we found is in coverage:
 \texttt{requests} makes its HTTPS connections through OpenSSL by way of Python's \texttt{ssl}
-module, and no package of that name appears in its bill (\RQ{89}{requestsDoc\_not\_covers\_openssl}).}
+module, and no package of that name appears in its bill.\footnote{\RQ{89}{requestsDoc\_not\_covers\_openssl}.}}
 What Lean checks is the documents as transcribed: the script that reads the JSON files, and the
 Syft run that produced them, are outside the proof.
 
@@ -546,24 +517,21 @@ says whether a known vulnerability affects a component. A machine-checked proof 
 can justify a \emph{not affected} statement only if it applies to the artefact listed. The 2026
 Lean proof about the TLS~1.3 client of OpenSSL~\cite{axiom2026} holds for a WebAssembly build in
 one configuration. Name and version then do not decide whether it applies, since a WebAssembly
-and a native build share both (\VX{94}{not\_exists\_decider\_nameVersion}); recording target and
-configuration does (\VX{104}{exists\_decider\_full}). The OpenSSL of the nginx image, a native
-Debian build, is outside the proof (\RQ{99}{nginx\_openssl\_not\_wasm}). A statement citing a sound
-proof that applies and covers the fault is true (\VX{134}{VexStatement.not\_affected\_of\_admissible}),
-and a functional-correctness proof does not justify a statement about a timing side channel
-(\VX{147}{not\_admissible\_timing}).}
+and a native build share both;\footnote{\VX{94}{not\_exists\_decider\_nameVersion}.} recording target and
+configuration does.\footnote{\VX{104}{exists\_decider\_full}.} The OpenSSL of the nginx image, a native
+Debian build, is outside the proof.\footnote{\RQ{99}{nginx\_openssl\_not\_wasm}.} A statement citing a sound
+proof that applies and covers the fault is true,\footnote{\VX{134}{VexStatement.not\_affected\_of\_admissible}.}
+and a functional-correctness proof does not justify a statement about a timing side channel.\footnote{\VX{147}{not\_admissible\_timing}.}}
 
 \paragraph{A real advisory.} \hua{In November 2026 a group of nginx flaws was disclosed as
 NGINX2Root~\cite{xint2026}. For the main one, CVE-2026-123007 (memory corruption in HTTP/2 flow
 control), the nginx advisories list releases 1.9.5 to 1.31.8 as vulnerable and 1.30.7 and 1.31.9
 onwards as fixed~\cite{nginxadv}; the disclosure adds that HTTP/2 must be enabled and that
 distribution packages may carry a backported fix. The release of our nginx image, 1.27.3, is in
-the range (\NR{76}{vulnerable\_1\_27\_3}). What the bill records still does not decide whether a
-deployment is exposed: not the version alone, since HTTP/2 may be off
-(\NR{85}{not\_exists\_decider\_version}), nor version and HTTP/2 together, since the fix may be
-backported (\NR{93}{not\_exists\_decider\_version\_http2}); the three together do
-(\NR{102}{exists\_decider\_full}). A \emph{not affected} statement can rest on the bill alone only
-for a release outside the range (\NR{110}{not\_exposed\_of\_not\_vulnerable}). The model encodes the
+the range.\footnote{\NR{76}{vulnerable\_1\_27\_3}.} What the bill records still does not decide whether a
+deployment is exposed: not the version alone, since HTTP/2 may be off,\footnote{\NR{85}{not\_exists\_decider\_version}.} nor version and HTTP/2 together, since the fix may be
+backported;\footnote{\NR{93}{not\_exists\_decider\_version\_http2}.} the three together do.\footnote{\NR{102}{exists\_decider\_full}.} A \emph{not affected} statement can rest on the bill alone only
+for a release outside the range.\footnote{\NR{110}{not\_exposed\_of\_not\_vulnerable}.} The model encodes the
 advisory's precondition, not the code of nginx.}
 
 \begin{figure}[ht]
@@ -601,11 +569,10 @@ statement and an \emph{affected} statement needs an action statement. With the t
 states of Figure~\ref{fig:vex}, a CycloneDX analysis translates to a valid SPDX statement exactly
 when its state is not \texttt{false\_positive}, a \texttt{not\_affected} state comes with a
 justification or a detail, and an \texttt{exploitable} state comes with a recommendation, whatever
-the translation of justifications (\VB{127}{translate\_valid\_iff}). The translation forgets the
-pedigree of a resolution (\VB{133}{statusOf\_not\_injective}), every translation of the nine
-justifications into the five identifies two of them (\VB{158}{not\_injective\_justification}), and
-in the other direction the four SPDX statuses come back without loss
-(\VB{172}{statusOf\_fromSpdx}).} The translation of states is a choice of this note; neither
+the translation of justifications.\footnote{\VB{127}{translate\_valid\_iff}.} The translation forgets the
+pedigree of a resolution,\footnote{\VB{133}{statusOf\_not\_injective}.} every translation of the nine
+justifications into the five identifies two of them,\footnote{\VB{158}{not\_injective\_justification}.} and
+in the other direction the four SPDX statuses come back without loss.\footnote{\VB{172}{statusOf\_fromSpdx}.}} The translation of states is a choice of this note; neither
 specification fixes one.
 
 \section{Discussion and limitations}
