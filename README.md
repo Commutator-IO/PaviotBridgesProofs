@@ -35,6 +35,7 @@ Details, divergences and the review are in [`docs/paviot-2026/`](docs/paviot-202
   - `Categorical.lean`: Section 5 and Appendix A in a category.
   - `PedagogicalChecks.lean`: Table 14.
   - `Industrial.lean`: Section 6.
+- `PaviotBridges/SBOM/Basic.lean`: a first SPDX ↔ CycloneDX bridge for the software bills of materials of the Cyber Resilience Act (issue #2).
 - `Challenge.lean`: the trusted statements, written with Mathlib alone and left unproved.
 - `Solution.lean`: the same statements, proved through the library. `lake comparator`
   (`comparator.json`) checks that they match and use only `propext`, `Quot.sound` and
