@@ -114,7 +114,7 @@ theorem le_bot_of_hom [HasInitial E] [HasStrictInitialObjects E] {X : E} (P : Su
 /-- The image of a strong epimorphism `e` followed by a monomorphism `m` lies below the image of
 `S ⟶ X ⟶ Y` as soon as `e ≫ m` factors through `S`. -/
 theorem mk_le_imageSubobject_of_strongEpi [HasImages E] {A B X Y : E} (e : A ⟶ B) [StrongEpi e]
-    (m : B ⟶ Y) [Mono m] (S : Subobject X) (g : X ⟶ Y)
+    (m : B ⟶ Y) (_ : Mono m) (S : Subobject X) (g : X ⟶ Y)
     (hS : ∃ k : A ⟶ (S : E), k ≫ S.arrow ≫ g = e ≫ m) :
     Subobject.mk m ≤ imageSubobject (S.arrow ≫ g) := by
   obtain ⟨k, hk⟩ := hS
@@ -507,10 +507,10 @@ theorem isModel_encB [Mono N.desig] [StrongEpi N.partMat] : (encB N).IsModel TB 
           p ≫ Pi.π _ 1 = Sigma.ι (sortObjB N) .part :=
       ⟨Pi.lift ![N.partMat ≫ Sigma.ι (sortObjB N) .mat, Sigma.ι (sortObjB N) .part],
         Pi.lift_comp_π _ _, Pi.lift_comp_π _ _⟩
-    have : Mono (Sigma.ι (sortObjB N) BSort.mat ≫ toPowOne (∐ sortObjB N)) :=
+    have hm : Mono (Sigma.ι (sortObjB N) BSort.mat ≫ toPowOne (∐ sortObjB N)) :=
       @mono_comp _ _ _ _ _ _ (mono_sigma_ι (sortObjB N) BSort.mat) _ inferInstance
     refine mk_le_imageSubobject_of_strongEpi N.partMat
-      (Sigma.ι (sortObjB N) .mat ≫ toPowOne _) _ _ ⟨Subobject.factorThru _ p ?_, ?_⟩
+      (Sigma.ι (sortObjB N) .mat ≫ toPowOne _) hm _ _ ⟨Subobject.factorThru _ p ?_, ?_⟩
     · refine (Subobject.inf_factors _).2 ⟨(factors_interp_isB_encB N .part _ p).2
         ⟨𝟙 _, by rw [termMap_vB, hp1, Category.id_comp]⟩,
           (equalizerSubobject_factors_iff _ _ _).2 ?_⟩
