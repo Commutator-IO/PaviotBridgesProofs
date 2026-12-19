@@ -19,7 +19,7 @@ interpretations the paper prints, as theorems about all structures in `Type` (mo
 | "Minimal restoring extension" | `Categorical.fd_of_restoring`, `Categorical.of_fd_of_flatten` | proved for classes of models |
 | Section 5.2.4, `𝓔_{𝕋_A}` the largest subtopos of `𝓔_{𝕋_{A'}}` where the FD holds | `Classifying.fd_largestSubtopos` | proved, with lean-pool's classifying sites |
 | `𝕋_{A'}`, `𝕋_A`, `𝕋_B` as geometric theories | `Classifying.isSetModel_encA_iff`, `Classifying.decModelA`, `Classifying.isSetModel_encB`, `Classifying.decModelB` | one-sorted encodings; set-models correspond both ways |
-| Proposition 5.1 between classifying toposes | `Classifying.moritaEquivalent_TA_TB_iff` | reduced to an equivalence of the two toposes of sheaves; not proved |
+| Proposition 5.1 between classifying toposes | `Classifying.moritaEquivalent_TA_TB_iff`, `ClassifyingMorita.moritaEquivalent_TA_TB_of_translations`, `ClassifyingMorita.decodeModelA`, `ClassifyingMorita.decodeModelB` | reduced to translations between one-sorted models that are natural in the topos; decoding into many-sorted models proved in every sheaf topos; not proved |
 | Appendix A, steps 1–3 | `fd_flatten`, `granularize`, `flattenGranularizeIso`, `granularizeFlattenIso` | proved in `Set` |
 | Section 5.2.4, the FD as restoring axiom | `exists_iso_flatten_iff`, `exists_normalization_iff` | proved |
 | "Depends essentially" on FD, injectivity, surjectivity | `not_exists_iso_flatten_fdCounterexample`, `not_fd_flatten_of_not_injective`, `flatten_eq_of_not_surjective` | proved |
@@ -38,6 +38,8 @@ Details, divergences and the review are in [`docs/paviot-2026/`](docs/paviot-202
   - `Categorical.lean`: Section 5 and Appendix A in a category.
   - `Classifying.lean`: the theories of Section 5 as geometric theories of lean-pool, their
     classifying toposes, and the FD as a subtopos.
+  - `ClassifyingMorita.lean`: toward the Morita equivalence of `𝕋_A` and `𝕋_B`: the reduction
+    to translations natural in the topos, and the decoding of one-sorted models in a sheaf topos.
   - `PedagogicalChecks.lean`: Table 14.
   - `Industrial.lean`: Section 6.
 - `PaviotBridges/Hua/`: extensions that are not in the paper (they reuse its Part–Material
@@ -62,17 +64,19 @@ Arrows go from a module to the modules it imports. Every module imports Mathlib 
 
 ```mermaid
 flowchart BT
-  subgraph LP["lean-pool @ 27074af (ToposTheoreticBridges.ClassifyingTopoi)"]
+  subgraph LP["lean-pool @ 99dbe30, head of PR 1429 (ToposTheoreticBridges)"]
     LP1[TypeSemantics]
     LP2[Quotients]
     LP3[Bridges]
     LP4[Unconditional]
+    LP5[SheafRegular]
   end
   subgraph P["Paviot2026 — the paper"]
     PM[PartMaterial]
     PC[PedagogicalChecks]
     CT[Categorical]
     CL[Classifying]
+    CM[ClassifyingMorita]
     IN[Industrial]
   end
   subgraph H["Hua — extensions"]
@@ -86,7 +90,9 @@ flowchart BT
   end
   PC --> PM
   CL --> PM
-  CL --> LP1 & LP2 & LP3 & LP4
+  CL --> CT
+  CL --> LP1 & LP2 & LP3 & LP4 & LP5
+  CM --> CL
   EB --> PM
   ES --> EB
   EP --> ES
@@ -101,7 +107,7 @@ What the graph shows:
 
 - `PartMaterial` holds `exists_normalization_iff`. Four modules reuse it as their restoring condition: `PedagogicalChecks`, `Classifying`, `Eurocode.Basic` (twice, for grade and profile) and `SBOM.Basic` (for the package URL).
 - `Categorical` (Proposition 5.1 in a category with effective-epi/mono factorisations) and `Industrial` (the solver checks of Section 6) depend on Mathlib alone. `Categorical` does not import `PartMaterial`; its `Type` instance covers the set case independently.
-- `Classifying` is the only module that depends on lean-pool, and through lean-pool on Tau Ceti (aa3cfad). It uses `exists_isClassifyingSite`, `IsClassifyingSite.quotient`, `quotientTopology`, `quotientTopology_le_iff`, `CatStructure.isModel_map_iff_isIso`, `isSheaf_rightAdjoint_of_isModel`, `MoritaEquivalent` and `exists_orderIso_quotients_of_moritaEquivalent`. It does not import `Categorical`, because the topos case of Proposition 5.1 is only reduced to a Morita equivalence, not proved.
+- `Classifying` and `ClassifyingMorita` are the only modules that depend on lean-pool, and through lean-pool on Tau Ceti (aa3cfad). `Classifying` uses `exists_isClassifyingSite`, `IsClassifyingSite.quotient`, `quotientTopology`, `quotientTopology_le_iff`, `CatStructure.isModel_map_iff_isIso`, `isSheaf_rightAdjoint_of_isModel`, `MoritaEquivalent` and `exists_orderIso_quotients_of_moritaEquivalent`. It imports `Categorical` and lean-pool's `SheafRegular` (a sheaf topos is a regular category), so Proposition 5.1 holds for many-sorted models in every sheaf topos. `ClassifyingMorita` builds on it toward the Morita equivalence.
 - `Challenge.lean` imports Mathlib alone, so the comparator covers the statements about sets and categories. It does not cover those of `Classifying` or of `Hua/`.
 
 ## Relation to other libraries

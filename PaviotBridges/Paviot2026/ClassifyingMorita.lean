@@ -19,17 +19,55 @@ models in every sheaf topos (`Classifying.nonempty_equivalence_sheaf`) to the Mo
 * `SheafTranslation T T'`: a translation of the one-sorted structures of a language into those of
   another, in every topos of sheaves on a small site, sending models of `T` to models of `T'`,
   respecting isomorphisms of models and commuting, up to isomorphism, with inverse images of
-  geometric morphisms;
-* `SheafTranslation.IsInverse`: a round trip that returns every model of `T` up to isomorphism.
+  geometric morphisms; `SheafTranslation.IsInverse`: a round trip that returns every model of `T`
+  up to isomorphism;
+* `sortSubA`, `attrA`, `decodeA`, `decodeModelA` and `sortSubB`, `attrB`, `decodeB`,
+  `decodeModelB`: the many-sorted structure of a one-sorted structure of `LA` (of `LB`) in a
+  category with finite limits and images. The sorts are the images of the sort predicates, the
+  attributes their restrictions, which exist by the typing axioms.
 
 ## Main results
 
-* `nonempty_equivalence_of_translations`, `moritaEquivalent_of_translations` (level (c)): two
-  translations inverse to each other on models give an equivalence between the topoi of sheaves on
-  any classifying sites of `T` and `T'`, hence a Morita equivalence. The proof follows lean-pool's
+Level (c), the reduction:
+* `nonempty_equivalence_of_translations`, `moritaEquivalent_of_translations`: two translations
+  inverse to each other on models give an equivalence between the topoi of sheaves on any
+  classifying sites of `T` and `T'`, hence a Morita equivalence. The proof follows lean-pool's
   `IsClassifyingSite.exists_equivalence`, the case of the identity translation;
 * `moritaEquivalent_TA_TB_of_translations`: `MoritaEquivalent TA TB`, given such translations
   between `TA` and `TB`.
+
+Level (b), decoding, read through lean-pool's interpretation of formulas by subobjects (meets,
+pullbacks of images, equalizers, images along projections):
+* `decodeA_fd`: the decoding of a one-sorted model of `TA` satisfies the FD, so it is a `ModelA`
+  (`decodeModelA`); `exists_modelB_of_isModel_TA`: in a topos of sheaves it is the flattening of a
+  `ModelB`;
+* `decodeB_desig_mono` (axiom `inj`) and `decodeB_partMat_epi` (axiom `surj`, an existential read
+  as an image): the decoding of a one-sorted model of `TB` is a `ModelB` in a topos of sheaves
+  (`decodeModelB`), where every epimorphism is effective.
+
+## What is not proved
+
+The translations `SheafTranslation TA TB` and `SheafTranslation TB TA` are not built, so
+`MoritaEquivalent TA TB` is still conditional. What remains:
+
+* the encoding of a many-sorted model as a one-sorted structure, with carrier the coproduct of the
+  sorts, the attributes extended by the identity outside their source sort and the coprojections
+  as sort predicates, and the proof that it is a model of `TA` (of `TB`). The axioms `exh` and
+  `disj` need the coproducts of a topos of sheaves to be disjoint, which Mathlib provides
+  (`FinitaryExtensive (Sheaf J (Type w))`);
+* the round trips. Decoding an encoding gives back the many-sorted model, since the image of a
+  coprojection, a monomorphism, is itself. Encoding a decoding gives back the one-sorted model
+  only if a family of pairwise disjoint subobjects whose union is everything presents its
+  ambient object as their coproduct. In Lean, the missing lemma is:
+  `IsIso (Sigma.desc fun i => (S i).arrow)` for a finite family `S : ι → Subobject X` in an
+  extensive, balanced category with images, given `Pairwise fun i j => S i ⊓ S j = ⊥` and
+  `imageSubobject (Sigma.desc fun i => (S i).arrow) = ⊤`. It was not found in Mathlib;
+* naturality (`SheafTranslation.map`): decoding commutes with inverse images, by lean-pool's
+  `imageSubobject_map_comp`. This needs the image of a many-sorted model under a functor, which
+  `Paviot2026.Categorical` does not define. The inverse of flattening commutes with inverse
+  images, since an exact functor preserves effective epi-mono factorisations. Encoding commutes
+  with them, since a left adjoint preserves coproducts;
+* `SheafTranslation.congr`: isomorphic one-sorted models have isomorphic decodings.
 -/
 
 @[expose] public section

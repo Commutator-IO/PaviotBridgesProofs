@@ -65,17 +65,11 @@ Classifying topoi (goals 2 and 3):
 Proposition 5.1 holds in every sheaf topos for the many-sorted models of `Paviot2026.Categorical`
 (`nonempty_equivalence_sheaf`). The Morita equivalence `MoritaEquivalent TA TB` is still not
 proved. By `moritaEquivalent_TA_TB_iff` it amounts to an equivalence between the two topoi of
-sheaves, and getting it from the equivalence of models needs two further steps:
-
-* a bridge, in a sheaf topos, between lean-pool's one-sorted structures `CatStructure LA` and
-  `CatStructure LB` that are models of `TA` and `TB` and the many-sorted models of
-  `Paviot2026.Categorical` (the sorts as the subobjects cut out by the sort predicates, the
-  attributes restricted to them; in the other direction, the coproduct of the sorts as carrier).
-  This is done here only in `Type` (`isSetModel_encA_iff`, `decModelA`, `decModelB`);
-* naturality in the topos: the equivalence of models must commute with inverse images of
-  geometric morphisms, so that the universal properties of the two classifying sites
-  (`IsClassifyingSite`) give functors `Sh(C, J) ⥤ Sh(D, K)` and back whose composites are
-  isomorphic to the identities.
+sheaves. `Paviot2026.ClassifyingMorita` reduces it to translations between the one-sorted
+structures of `LA` and `LB` that are natural in the topos and inverse to each other on models
+(`moritaEquivalent_TA_TB_of_translations`). It also decodes one-sorted models of `TA` and `TB` in
+a topos of sheaves into many-sorted models (`decodeModelA`, `decodeModelB`). The encoding, the
+round trips and the naturality are still missing; that module lists them.
 -/
 
 @[expose] public section
