@@ -479,7 +479,7 @@ cross-section checks only. A real column of this frame would be governed by flex
 are not derived from the frame's geometry. The example shows how a check moves from one view to
 the other, not that the frame is safe.
 
-\enlargethispage{5pt}\hua{\emph{Relation to practice.} In current tools the condition usually holds by construction.
+\enlargethispage{6pt}\hua{\emph{Relation to practice.} In current tools the condition usually holds by construction.
 IFC attaches materials and profiles to members through relationships to shared definitions, and
 analysis programs reference a library of grades and sections instead of copying $f_y$ or $A$ onto
 each bar, so two members of the same grade cannot disagree. Rule-based model checking, studied
@@ -627,13 +627,28 @@ adds is that each assumption of an encoding is stated explicitly: services dropp
 cladding with no analytical bar, a translation of VEX states that neither standard fixes. Each
 such assumption can then be argued with, and checked again when a standard changes.}
 
-\hua{\emph{Practical use.} For an engineer the result reduces to a check that can run before
-any conversion: group the rows by designation and verify that the dependent attributes agree.
-The proofs then guarantee that the converted model carries the same information and that checks
-such as the Eurocode cross-section resistance give the same verdict on both sides. What they
-cannot guarantee is that the encoding matches the standard: the encodings of IFC, SPDX and
-CycloneDX used here cover a few attributes each, chosen by hand, and the loads of the portal frame
-are illustrative.}
+\hua{\emph{The method in practice.} An engineer does not write proofs; what the article gives
+them is a check, to run before any conversion. The script
+\href{https://github.com/Commutator-IO/PaviotBridgesProofs/blob/94448c9b39a244d9ca5115bbda0180fe02bfcfd1/scripts/fdcheck.py}{\texttt{fdcheck}}
+of the repository runs it on real files, with Python's standard library alone. On an IFC model it
+checks that the profile name determines the section and the material name the material
+properties, that each bar is swept from its material profile, that the profiles in use have every
+dimension and that the materials state a strength; on an SPDX and a CycloneDX document of the
+same artefact, that the package URL determines name and version in each, and which package URLs
+and dependency edges only one of them lists; on any table, a functional dependency named by its
+columns. Each failure lists the offending rows and names the theorem that justifies the check,
+and the exit code can stop a pipeline. On Dlubal's model of Section~\ref{sec:eurocode} it reports
+the \texttt{UU} profile without two of its dimensions, used by bar~39, and the four materials
+without a strength; on the two bills of \texttt{requests} every check passes.}
+
+\hua{The division of labour is the point. The engineer runs the check; the proofs guarantee once and
+for all that it is the right one: when it passes, the converted model carries the same
+information and checks such as the Eurocode cross-section resistance give the same verdict on
+both sides; when it fails, no conversion can be correct. The script itself is outside the proofs,
+as the parsers are: the theorems say that the check is the right one, not that the script runs it
+correctly. Nor can they guarantee that the encoding matches the standard: the encodings of IFC,
+SPDX and CycloneDX used here cover a few attributes each, chosen by hand, and the loads of the
+portal frame are illustrative.}
 
 \hua{\emph{Cost.} Writing the proofs requires familiarity with Lean and Mathlib. The proofs of
 the applications are short, because they reuse one lemma; the category-theoretic extension is the
