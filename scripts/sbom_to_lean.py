@@ -13,8 +13,8 @@ The documents are read as `scripts/sbom_compare.py` reads them:
 * the SPDX packages that carry a package URL (an `externalRefs` entry of type `purl`), with their
   `name` and `versionInfo`;
 * the CycloneDX `components` that carry a `purl`, with their `name` and `version`;
-* the SPDX `DEPENDENCY_OF` relationships between two packages, `A DEPENDENCY_OF B` read as the
-  edge B -> A (B depends on A);
+* the SPDX `DEPENDENCY_OF` and `DEPENDS_ON` relationships between two packages, `A DEPENDENCY_OF
+  B` read as the edge B -> A (B depends on A, Syft's form) and `A DEPENDS_ON B` as A -> B (Trivy's);
 * the CycloneDX `dependencies`, `ref` -> each entry of `dependsOn`, the `bom-ref`s read as the
   package URLs of the components they name.
 
@@ -55,7 +55,9 @@ def lean_str(s):
     return '"' + "".join(out) + '"'
 
 
-def read(spdx_path, cdx_path):
+def read(spdx_path, cdx_path, issues=None):
+    """Read both documents. With `issues` (a list), an edge with an end without a package URL is
+    recorded there and left out instead of failing; the Lean data are always read strictly."""
     with open(spdx_path, encoding="utf-8") as f:
         s = json.load(f)
     with open(cdx_path, encoding="utf-8") as f:
@@ -65,11 +67,17 @@ def read(spdx_path, cdx_path):
                  for p in s["packages"] if spdx_purl(p) is not None]
     spdx_edges = []
     for r in s.get("relationships", []):
-        if (r["relationshipType"] == "DEPENDENCY_OF" and r["spdxElementId"] in byid
+        t = r["relationshipType"]
+        if (t in ("DEPENDENCY_OF", "DEPENDS_ON") and r["spdxElementId"] in byid
                 and r["relatedSpdxElement"] in byid):
-            e = (spdx_purl(byid[r["relatedSpdxElement"]]), spdx_purl(byid[r["spdxElementId"]]))
+            # Syft writes B DEPENDENCY_OF A, Trivy A DEPENDS_ON B; both give the edge A -> B.
+            x, y = spdx_purl(byid[r["spdxElementId"]]), spdx_purl(byid[r["relatedSpdxElement"]])
+            e = (y, x) if t == "DEPENDENCY_OF" else (x, y)
             if None in e:
-                raise SystemExit("SPDX edge with an end without a package URL: %r" % (r,))
+                if issues is None:
+                    raise SystemExit("SPDX edge with an end without a package URL: %r" % (r,))
+                issues.append(("SPDX", e))
+                continue
             spdx_edges.append(e)
     comps = c.get("components", [])
     cdx_pkgs = [(x["purl"], x.get("name"), x.get("version")) for x in comps if x.get("purl")]
@@ -79,7 +87,10 @@ def read(spdx_path, cdx_path):
         for t in d.get("dependsOn", []) or []:
             e = (ref.get(d["ref"]), ref.get(t))
             if None in e:
-                raise SystemExit("CycloneDX edge with an end without a package URL: %r" % (e,))
+                if issues is None:
+                    raise SystemExit("CycloneDX edge with an end without a package URL: %r" % (e,))
+                issues.append(("CycloneDX", e))
+                continue
             cdx_edges.append(e)
     meta = {
         "spdxVersion": s.get("spdxVersion"),

@@ -672,6 +672,24 @@ module, and no package of that name appears in its bill.\footnote{\RQ{89}{reques
 What Lean checks is the documents as transcribed: the script that reads the JSON files, and the
 Syft run that produced them, are outside the proof.
 
+\paragraph{A second tool.} \hua{We ran Trivy~0.77.0 on the same image, pinned by the same digest.
+Each tool agrees with itself: Trivy's SPDX and CycloneDX documents list the same package URLs,
+apart from the image itself as with Syft, and the same 320 dependency edges, and the dependency
+package URL $\to$ (name, version) holds in both. Between the two tools the key itself differs.
+For the 17 Debian packages whose version carries an epoch, Syft writes the epoch in the version
+(\texttt{bsdutils@1:2.38.1-5+deb12u3}, percent-encoded) and Trivy in a qualifier
+(\texttt{bsdutils@2.38.1-5+deb12u3?epoch=1}), so the same package has two package URLs and a
+check keyed on the package URL counts it twice. Once the epoch is moved into the version and the
+other qualifiers are dropped, Trivy's 149 packages are among Syft's 150 (Syft adds the Maven
+\texttt{libintl}), and Trivy's 320 edges are among Syft's 400. The other 80 edges are all of one
+kind: 74 are Debian \texttt{Pre-Depends}, and 6 go through a virtual package (the four nginx
+modules on \texttt{nginx} through \texttt{nginx-r1.27.3}, \texttt{nginx} on
+\texttt{sysvinit-utils} through \texttt{lsb-base}, \texttt{base-files} on \texttt{mawk} through
+\texttt{awk}). Trivy also hangs its 41 top-level packages on an operating-system component that
+has no package URL; \texttt{fdcheck} leaves these edges out and counts them. Neither format is at
+fault here. A bill is a translation of the image's package database, and the two translations
+make different choices about the key and about which relations count as dependencies.}
+
 \paragraph{Component proofs and VEX.} \hua{A vulnerability exploitability exchange (VEX) statement
 says whether a known vulnerability affects a component. A machine-checked proof about a component
 can justify a \emph{not affected} statement only if it applies to the artefact listed. The 2026

@@ -213,9 +213,12 @@ def check_ifc(path, rep):
 def check_sbom(spdx_path, cdx_path, rep):
     with open(spdx_path, encoding="utf-8") as f:
         s = json.load(f)
-    spdx_pkgs, cdx_pkgs, spdx_edges, cdx_edges, _ = sbom_to_lean.read(spdx_path, cdx_path)
+    left_out = []
+    spdx_pkgs, cdx_pkgs, spdx_edges, cdx_edges, _ = sbom_to_lean.read(spdx_path, cdx_path,
+                                                                      left_out)
     rep.info.update(spdx_packages=len(spdx_pkgs), cyclonedx_components=len(cdx_pkgs),
-                    spdx_edges=len(set(spdx_edges)), cyclonedx_edges=len(set(cdx_edges)))
+                    spdx_edges=len(set(spdx_edges)), cyclonedx_edges=len(set(cdx_edges)),
+                    edges_left_out=len(left_out))
     supplier = {}
     for p in s["packages"]:
         u = sbom_to_lean.spdx_purl(p)
@@ -234,7 +237,9 @@ def check_sbom(spdx_path, cdx_path, rep):
     rep.add("same package URLs in both documents", "RealDocs.Nginx.purlSet_spdx_eq",
             [{"only_in": "SPDX", "purl": u} for u in sorted(a - b)]
             + [{"only_in": "CycloneDX", "purl": u} for u in sorted(b - a)],
-            "Syft lists the scanned image itself only in SPDX; the theorem proves it for nginx")
+            "Syft and Trivy list the scanned image itself only in SPDX; the theorem proves it "
+            "for nginx. Given two tools' documents, a package listed under two package URLs "
+            "shows here twice")
     e1, e2 = set(spdx_edges), set(cdx_edges)
     rep.add("same dependency edges in both documents", "RealDocs.Nginx.edgeSet_eq",
             [{"only_in": "SPDX", "edge": e} for e in sorted(e1 - e2)]
