@@ -459,6 +459,19 @@ verdict on the BIM model and on the analysis model. It matters where attributes 
 members, as in a model exported and then edited by hand, or exchanged between tools that do not
 share a library.}
 
+\hua{Two historical failures show the kind of error at stake, a check run on data that no longer
+describe the structure. In the Quebec Bridge, which collapsed during erection in 1907, the
+suspended span of the specifications was lengthened from 1,600 to 1,800~feet; the Royal
+Commission found that the dead load had been assumed too low for the calculations and the
+assumption never revised, an error large enough to condemn the bridge even with sound lower
+chords~\cite{quebec1908}. In the Hyatt Regency walkways in Kansas City, 1981, the hanger rods were
+changed during construction from continuous to interrupted rods, which essentially doubled the
+load on the fourth-floor box beam--hanger rod connections; 111 people were killed in the
+collapse and two of the injured died later~\cite{nbs1982}. Neither case is a disagreement between
+two digital models, and a proof such as ours would not have caught the design error itself. What
+it guarantees is narrower: once a value is attached to a member in one view, the check reads the
+same value in the other.}
+
 \section{Software bills of materials}
 \label{sec:data}
 
@@ -649,6 +662,12 @@ require urgent patching}, 18~November 2026,
 \bibitem{nginxadv} nginx, \emph{nginx security advisories}, entry ``Memory corruption in HTTP/2
 flow control'' (CVE-2026-123007, advisory K000163926),
 \url{https://nginx.org/en/security_advisories.html}, accessed 19~December 2026.
+\bibitem{quebec1908} Royal Commission, Quebec Bridge Inquiry, \emph{Report}, Sessional Paper
+No.~154, Ottawa, 1908, conclusion~(h); scan at
+\url{https://archive.org/details/reportandplansa00schngoog}.
+\bibitem{nbs1982} R.~D.~Marshall, E.~O.~Pfrang, E.~V.~Leyendecker, K.~A.~Woodward,
+\emph{Investigation of the Kansas City Hyatt Regency walkways collapse}, Building Science
+Series~143, National Bureau of Standards, 1982, \doi{10.6028/NBS.BSS.143}.
 \bibitem{mathlib} The mathlib Community, \emph{The Lean mathematical library}, CPP 2020,
 doi:10.1145/3372885.3373824.
 \bibitem{leanpool} LeanPool, \emph{Topos-theoretic bridges for presheaf topoi} and
