@@ -23,8 +23,9 @@ elements, which is their meaning in the internal logic:
 
 The one hypothesis on `C` is that every morphism factors as an effective epimorphism followed
 by a monomorphism (`HasEffectiveEpiMonoFactorisations`). Every regular category has such
-factorisations (instance below, from Mathlib's `Regular`), and so does `Type`. Every Grothendieck
-topos is regular, but Mathlib does not yet know it, so sheaf toposes are not instances here.
+factorisations (instance below, from Mathlib's `Regular`), and so does `Type`. Toposes of sheaves
+on a small site have them too: `Classifying.hasEffectiveEpiMonoFactorisations_sheaf`, through
+lean-pool's `regular_sheaf`, which this file does not import.
 
 ## Main statements
 
