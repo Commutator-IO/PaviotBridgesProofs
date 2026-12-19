@@ -288,6 +288,8 @@ functor: flattening commutes with it,\footnote{\CTp{613}{flattenMapIso}.} and it
 when it preserves the relevant limits and epimorphisms.\footnote{\CTp{569}{ModelA.map},
 \CTp{644}{ModelB.map}.} As a consequence the quotients of $\T_A$ and of $\T_B$ correspond.\footnote{\CU{393}{exists\_orderIso\_quotients\_TA\_TB}.}}
 
+The appendix at the end of this note gives the proof in words.
+
 \hua{One convention is needed. The one-sorted encoding makes each attribute a total function on
 the whole carrier, and the typing axioms constrain it only on its source sort; off that sort it
 is unconstrained, and two encodings of the same many-sorted model need not be isomorphic. We add
@@ -644,6 +646,118 @@ discussions about her CSG project.
 Claude (Anthropic) to write Lean code and to draft parts of the text. After using this tool, the
 author reviewed and edited the content as needed, checked every proof with the Lean kernel, and
 takes full responsibility for the content of the publication.
+
+\section*{Appendix. Proof of the Morita equivalence}
+\label{app:morita}
+
+\hua{This appendix writes out the proof of the theorem of Section~\ref{sec:topos}, that $\T_A$
+and $\T_B$ have equivalent classifying toposes, as the Lean modules carry it out. ``Topos'' means
+a topos of sheaves $\mathrm{Sh}(D,K)$ on a small site, and a geometric morphism is given by its
+inverse image, a functor that preserves finite limits and has a right adjoint.}
+
+\paragraph{The setting.} \hua{The theories are encoded with one sort, as in
+Section~\ref{sec:topos}: a predicate $\mathrm{isA}_s$ for each sort $s$, axioms saying that every
+element has exactly one sort (exhaustion and disjointness), typing axioms for the attributes, and
+the identity axioms ($\mathrm{idt}$) saying that an attribute is the identity outside its source
+sort. A model of a theory $T$ in a topos $\mathcal{F}$ is an object of $\mathcal{F}$ with the
+interpretations of the symbols, the formulas being read as subobjects. A classifying site of $T$
+is a site $(C,J)$ with a model $U$ of $T$ in $\mathrm{Sh}(C,J)$ that is universal: every model of
+$T$ in a topos $\mathcal{F}$ is isomorphic to the image of $U$ under the inverse image of some
+geometric morphism $\mathcal{F}\to\mathrm{Sh}(C,J)$, and two geometric morphisms whose inverse
+images send $U$ to isomorphic models are isomorphic. lean-pool constructs a classifying site for
+every geometric theory, and calls two theories Morita equivalent when their classifying toposes
+are equivalent~\cite{leanpool,caramello2018}.}
+
+\paragraph{Step 1: translations suffice.} \hua{Suppose that in every topos we have a translation
+$t$ of one-sorted structures of the language of $T$ into those of $T'$, and a translation $t'$
+back, such that: each sends models to models; each sends isomorphic models to isomorphic
+structures; each commutes, up to isomorphism, with the inverse image of every geometric
+morphism; and each undoes the other on models, up to isomorphism. Let $(C,J,U)$ and $(D,K,V)$ be
+classifying sites of $T$ and $T'$. Since $t(U)$ is a model of $T'$ in $\mathrm{Sh}(C,J)$, the
+universal property of $V$ gives a functor $F$, the inverse image of a geometric morphism
+$\mathrm{Sh}(C,J)\to\mathrm{Sh}(D,K)$, with $F(V)\cong t(U)$; likewise a functor $G$ in the other
+direction with $G(U)\cong t'(V)$. Then
+\[
+(F\circ G)(U)\cong F(t'(V))\cong t'(F(V))\cong t'(t(U))\cong U ,
+\]
+using successively the choice of $G$, the naturality of $t'$, the choice of $F$ with the
+invariance of $t'$ under isomorphism, and the fact that $t'$ undoes $t$. By the uniqueness part
+of the universal property of $U$, $F\circ G$ is isomorphic to the identity; symmetrically,
+$G\circ F$ is too. So $\mathrm{Sh}(C,J)$ and $\mathrm{Sh}(D,K)$ are
+equivalent.\footnote{\CM{129}{moritaEquivalent\_of\_translations}; the argument is lean-pool's
+proof that two classifying toposes of the same theory are equivalent, the case $t=t'=\mathrm{id}$.}
+It remains to build $t$ and $t'$ for $\T_A$ and $\T_B$.}
+
+\paragraph{Step 2: decoding a one-sorted model.} \hua{Let $M$ be a one-sorted model of $\T_A$ in a
+topos. For each sort $s$, let $M_s$ be the subobject of $M$ interpreting $\mathrm{isA}_s(x)$. The
+typing axiom of an attribute $f$ says that $f$ sends $M_{\mathrm{part}}$ into the subobject of
+its target sort, so $f$ restricts to a morphism between the two. This gives a many-sorted
+structure, the decoding of $M$, and the FD axiom of $\T_A$ becomes the FD of that structure. For
+$\T_B$ the same construction applies; the injectivity axiom makes the designation a monomorphism,
+and the axiom ``every material is the material of some part'', an existential, is read as an
+image: the image of the material map is all of $\mathrm{Material}$, so the material map is an
+epimorphism, and in a topos every epimorphism is effective.\footnote{\CM{322}{decodeModelA},
+\CM{521}{decodeModelB}, \CM{465}{decodeB\_partMat\_epi}.}}
+
+\paragraph{Step 3: encoding a many-sorted model.} \hua{Conversely, let $N$ be a many-sorted
+structure in a topos. Its encoding has the coproduct $\coprod_s N_s$ of the sorts as carrier;
+$\mathrm{isA}_s$ is the coproduct injection of $N_s$; an attribute is the attribute of $N$ on its
+source sort and the identity on the other summands. In a topos finite coproducts are disjoint and
+the injections cover the coproduct, which gives the axioms of exhaustion and disjointness; the
+typing and identity axioms hold by construction, and the FD passes from $N$ to the encoding. For
+$\T_B$ the existential axiom holds because the image of a strong epimorphism followed by a
+monomorphism is that monomorphism.\footnote{\CE{288}{isModel\_encA}, \CE{431}{isModel\_encB}.}}
+
+\paragraph{Step 4: the round trips.} \hua{Decoding an encoding gives $N$ back, since the sort
+predicates of the encoding are the coproduct injections. Encoding a decoding gives $M$ back, up to
+isomorphism. The subobjects $M_s$ are pairwise disjoint and together cover $M$; in a topos, the
+canonical map $\coprod_s M_s\to M$ is then a monomorphism, because the summands are disjoint, and
+an epimorphism, because they cover, hence an isomorphism. The attributes agree with those of $M$
+on their source sort by construction, and on the other sorts both are the identity, by the axiom
+$\mathrm{idt}$. This is the only place where the identity axioms are used: without them an
+attribute of $M$ could act arbitrarily outside its source sort, and the encoding of the decoding
+would forget that action.\footnote{\CR{349}{encA\_decodeA\_isomorphic},
+\CR{465}{encB\_decodeB\_isomorphic}; the coproduct step is
+\texttt{DisjointCover.isIso\_sigmaDesc}.}}
+
+\paragraph{Step 5: isomorphisms and inverse images.} \hua{An isomorphism of one-sorted models
+maps each $M_s$ onto the corresponding subobject, so it restricts to isomorphisms of the sorts
+that commute with the attributes; encoding clearly respects isomorphisms. An inverse image
+functor preserves finite limits and, as a left adjoint, colimits; so it preserves images,
+pullbacks and coproducts, which are all that decoding and encoding use. Hence both commute with
+inverse images up to isomorphism.\footnote{The modules \texttt{ClassifyingCongr} and
+\texttt{ClassifyingNatural}; for encoding, \CU{220}{encB\_map} and its analogue for $\T_A$.}}
+
+\paragraph{Step 6: the translations.} \hua{In a topos, flattening is an equivalence between
+many-sorted models of $\T_B$ and many-sorted models of $\T_A$ (Section~\ref{sec:cat}, through the
+regularity of toposes of sheaves); call $\mathrm{lift}$ a quasi-inverse, which sends a model with
+the FD to a normalised model whose flattening is isomorphic to it. Define
+\[
+t(M)=\mathrm{enc}\bigl(\mathrm{lift}(\mathrm{dec}(M))\bigr),\qquad
+t'(P)=\mathrm{enc}\bigl(\mathrm{flat}(\mathrm{dec}(P))\bigr).
+\]
+Each sends models to models (Steps 2 and~3), respects isomorphisms and commutes with inverse
+images (Step~5, together with the fact that flattening commutes with every functor and that
+inverse images send models to models\footnote{\CTp{613}{flattenMapIso}, \CTp{569}{ModelA.map},
+\CTp{644}{ModelB.map}.}). They undo each other: for a model $M$ of $\T_A$,
+\[
+t'(t(M))=\mathrm{enc}\bigl(\mathrm{flat}(\mathrm{dec}(\mathrm{enc}(\mathrm{lift}(\mathrm{dec}M))))\bigr)
+\cong \mathrm{enc}\bigl(\mathrm{flat}(\mathrm{lift}(\mathrm{dec}M))\bigr)
+\cong \mathrm{enc}(\mathrm{dec}M)\cong M
+\]
+by Step~4, the choice of $\mathrm{lift}$, and Step~4 again; the other composite is
+similar.\footnote{\CU{324}{transAB}, \CU{345}{transBA}.}}
+
+\paragraph{Conclusion.} \hua{Step~1 applies to the classifying sites that lean-pool constructs for
+$\T_A$ and $\T_B$, so their classifying toposes are equivalent.\footnote{\CU{388}{moritaEquivalent\_TA\_TB}.}
+Since Morita equivalent theories have isomorphic lattices of quotients, corresponding to the
+subtoposes of the common classifying topos~\cite{caramello2018}, every quotient of $\T_A$
+corresponds to a Morita equivalent quotient of $\T_B$.\footnote{\CU{393}{exists\_orderIso\_quotients\_TA\_TB}.}
+The proof uses about the toposes only that finite coproducts are disjoint and stable, that
+epimorphisms are effective, that a morphism which is both a monomorphism and an epimorphism is
+an isomorphism, and that every morphism factors as an effective epimorphism followed
+by a monomorphism; these are the properties for which lean-pool's \texttt{regular\_sheaf} and
+Mathlib's extensive categories are needed.}
 
 \begin{thebibliography}{99}
 \bibitem{paviot2026} T.~Paviot, V.~Fortineau, S.~Lamouri, \emph{Toposes as Bridges for Verifying
