@@ -51,6 +51,8 @@
 \newcommand{\EB}[2]{\LL{Hua/Eurocode/Basic}{#1}{#2}}
 \newcommand{\ES}[2]{\LL{Hua/Eurocode/Steel}{#1}{#2}}
 \newcommand{\EP}[2]{\LL{Hua/Eurocode/PortalFrame}{#1}{#2}}
+\newcommand{\ifccommit}{e23095931d33137b9ef3f355f088216e8e8716f4}
+\newcommand{\RI}[2]{\href{https://github.com/Commutator-IO/PaviotBridgesProofs/blob/\ifccommit/PaviotBridges/Hua/Eurocode/RealIfc.lean\#L#1}{\textcolor{penHua}{\texttt{\let\_\brkus#2}}}}
 \newcommand{\doi}[1]{doi:\href{https://doi.org/#1}{#1}}
 \newcommand{\T}{\mathbb{T}}
 \newcommand{\E}{\mathcal{E}}
@@ -80,7 +82,7 @@ find that the three obstructions reported by the solver are assumptions of the e
 than consequences of the views, and that nine of the solver checks cannot be reconstructed from
 the text. We then apply the same condition to two other pairs of views: the building information
 model and the structural analysis model of a steel portal frame, where Eurocode cross-section
-checks give the same verdict on both sides, and the SPDX and CycloneDX formats of software bills
+checks give the same verdict on both sides, with a public IFC export checked as data, and the SPDX and CycloneDX formats of software bills
 of materials, including their vulnerability (VEX) statements. All statements are proved in a
 public repository, \url{https://github.com/Commutator-IO/PaviotBridgesProofs}.
 \end{abstract}
@@ -489,6 +491,23 @@ verdict on the BIM model and on the analysis model. It matters where attributes 
 members, as in a model exported and then edited by hand, or exchanged between tools that do not
 share a library.}
 
+\paragraph{A real IFC file.} \hua{The same check runs on an actual export. We took the example
+model that Dlubal Software publishes, under the MIT licence, with the client library of its
+structural analysis program RFEM~6~\cite{dlubal}: an IFC4 file with 39 bars and one surface. A
+short script (\texttt{scripts/ifc\_to\_lean.py}) writes its materials, profiles and bars as Lean
+data, pinned by the file's SHA-256, and every statement below is checked by the Lean kernel on
+that data. Each profile name determines the cross-section area, and each material name the Young
+modulus, so the section and material tables of the analysis model exist.\footnote{\RI{159}{profileFD\_data},
+\RI{165}{gradeFD\_data}, \RI{262}{bim\_exists\_tables}.} The file has 18 bars in steel S235 and
+24 bars described as columns.\footnote{\RI{126}{count\_steel}, \RI{120}{count\_columns}.} It
+also has gaps that a design check would meet. No material carries a yield strength, so $f_y$ has
+to be read from the grade name, as in the portal frame.\footnote{\RI{218}{no\_yield\_strength}.}
+And one profile, the channel \texttt{UU 150/75/125/8/6/12/0/0}, has its flange width and flange
+thickness written as \texttt{nan}, not a number; the aluminium beam, bar~39, uses
+it.\footnote{\RI{190}{incomplete\_profiles}, \RI{198}{bars\_with\_incomplete\_profile}.} An
+analysis program reading this file has no section for that bar. The file is a demonstration
+model, not a building, and the script that reads it is outside the proof.}
+
 \hua{Two historical failures show the kind of error at stake, a check run on data that no longer
 describe the structure. In the Quebec Bridge, which collapsed during erection in 1907, the
 suspended span of the specifications was lengthened from 1,600 to 1,800~feet; the Royal
@@ -699,6 +718,9 @@ require urgent patching}, 18~November 2026,
 \bibitem{nginxadv} nginx, \emph{nginx security advisories}, entry ``Memory corruption in HTTP/2
 flow control'' (CVE-2026-123007, advisory K000163926),
 \url{https://nginx.org/en/security_advisories.html}, accessed 19~December 2026.
+\bibitem{dlubal} Dlubal Software, \emph{Dlubal\_CSharp\_Client}, file
+\texttt{examples/ExampleFiles/Mymodel.ifc} at commit \texttt{63fc4e3}, MIT licence,
+\url{https://github.com/dlubal-software/Dlubal_CSharp_Client}.
 \bibitem{quebec1908} Royal Commission, Quebec Bridge Inquiry, \emph{Report}, Sessional Paper
 No.~154, Ottawa, 1908, conclusion~(h); scan at
 \url{https://archive.org/details/reportandplansa00schngoog}.
