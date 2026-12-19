@@ -299,6 +299,17 @@ when it preserves the relevant limits and epimorphisms.\footnote{\CTp{569}{Model
 
 Appendix~2 gives the proof in full.
 
+\hua{In a talk at Mines Paris in 2024, Caramello listed the subprojects needed to implement
+topos-theoretic bridges on a computer~\cite{caramellomines}. This section touches three of them
+at a small scale: it formalises in Lean, through lean-pool, the part of the background it
+uses (geometric theories, sites, classifying toposes); it adds one machine-checked entry to what
+she calls a database of topos equivalences, $\E_{\T_A}\simeq\E_{\T_B}$; and it uses the duality
+between quotients and subtoposes, both for the FD and for the correspondence of quotients. The
+example is also an instance of the bridges she describes as translators between different
+representations of the same content. The other subprojects (geometrisation algorithms,
+site characterisations of invariants, tactics, automatic generation of results) are not
+addressed here.}
+
 \hua{One convention is needed. The one-sorted encoding makes each attribute a total function on
 the whole carrier, and the typing axioms constrain it only on its source sort; off that sort it
 is unconstrained, and two encodings of the same many-sorted model need not be isomorphic. We add
@@ -1020,6 +1031,9 @@ doi:10.1145/3372885.3373824.
 \bibitem{caramello2018} O.~Caramello, \emph{Theories, Sites, Toposes: Relating and Studying
 Mathematical Theories through Topos-Theoretic `Bridges'}, Oxford University Press, 2018,
 doi:10.1093/oso/9780198758914.001.0001.
+\bibitem{caramellomines} O.~Caramello, \emph{Topos-empowered automatic theorem generation},
+talk at the CRI, Mines Paris, 17 September 2024, slides 12 and 19,
+\url{https://www.oliviacaramello.com/Talks/MinesTalk.pdf}.
 \bibitem{johnstone2002} P.~T.~Johnstone, \emph{Sketches of an Elephant: A Topos Theory
 Compendium}, Oxford University Press, 2002, doi:10.1093/oso/9780198515982.001.0001.
 \bibitem{demoura2026} L.~de~Moura, \emph{Software Verification in Lean}, lecture~4, Marktoberdorf
