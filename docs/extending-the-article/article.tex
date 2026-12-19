@@ -39,8 +39,8 @@
 \newcommand{\T}{\mathbb{T}}
 \newcommand{\E}{\mathcal{E}}
 
-\title{Machine-checking ``Toposes as Bridges'':\\Proposition~5.1 beyond sets, the restoring
-axiom, and the solver checks}
+\title{Machine-checked interoperability between lifecycle views:\\a Lean verification of
+``Toposes as Bridges'', with applications to BIM and software bills of materials}
 \author{Michel Hua}
 \date{December 2026}
 
@@ -49,25 +49,59 @@ axiom, and the solver checks}
 \maketitle
 
 \begin{abstract}
-Paviot, Fortineau and Lamouri encode lifecycle bill-of-materials views as geometric theories and
-check the correspondences between them with Z3~\cite{paviot2026}. We machine-check the
-mathematical part of their article in Lean~4 with Mathlib~\cite{mathlib}. Their Proposition~5.1
-holds as an equivalence of categories of models in every category where morphisms factor as an
-effective epimorphism followed by a monomorphism, which covers sets and regular categories; the
-topos case reduces to the regularity of Grothendieck toposes, not yet in Mathlib. The functional
-dependency of the flat schema is exactly the condition under which a flat model comes from a
-normalised one, it is the weakest such condition, and, with the theories encoded in the
-geometric logic of the lean-pool library~\cite{leanpool}, it cuts out the largest subtopos of the
-classifying topos in which it holds. For the industrial case we formalise the axioms the article
-prints and find that its three obstructions are bridge axioms, which the view theories do not
-imply, and that nine of its solver checks cannot be reconstructed from the text. Two further
-sections carry the restoring condition to a steel portal frame, between its building information
-model and its structural analysis model with Eurocode cross-section checks, and to software bills
-of materials, between SPDX and CycloneDX and for their vulnerability statements. All statements are proved in
-\url{https://github.com/Commutator-IO/PaviotBridgesProofs}; Lean names are in typewriter font.
+Engineering, manufacturing and service teams describe the same product with different schemas,
+and the translations between them are usually validated by tests on a few examples. Paviot,
+Fortineau and Lamouri propose to describe each schema as a geometric theory and to check the
+translations with the Z3 solver~\cite{paviot2026}. We verify the mathematical part of their
+article with the Lean~4 proof assistant and the Mathlib library~\cite{mathlib}, so that each
+correspondence is proved for every possible dataset instead of tested on some. The central result
+is a data-quality condition: a flat parts table can be normalised into parts and materials
+without loss exactly when each material designation determines a single density, a functional
+dependency (FD). We prove that this condition is necessary and sufficient, that it is the weakest
+one that works, and that it remains valid in every regular category, which includes sets; the
+statement for classifying toposes is reduced to a standard fact. For the industrial case study we
+find that the three obstructions reported by the solver are assumptions of the encoding rather
+than consequences of the views, and that nine of the solver checks cannot be reconstructed from
+the text. We then apply the same condition to two other pairs of views: the building information
+model and the structural analysis model of a steel portal frame, where Eurocode cross-section
+checks give the same verdict on both sides, and the SPDX and CycloneDX formats of software bills
+of materials, including their vulnerability (VEX) statements. All statements are proved in a
+public repository, \url{https://github.com/Commutator-IO/PaviotBridgesProofs}.
 \end{abstract}
 
-\section{The article and what is checked}
+\noindent\textbf{Keywords:} semantic interoperability; bill of materials; building information
+modelling; software bill of materials; formal verification; proof assistant; Lean
+
+\section{Introduction}
+
+A product is described several times over its lifecycle: by the design office, by manufacturing,
+by maintenance, and in construction by the building information model and by the structural
+analysis program. Each description has its own schema, and data passes from one to the other
+through translations that are checked on examples. When a translation silently loses or
+contradicts information, the error appears downstream: a wrong material in a purchase order, a
+wrong yield strength in a design check, a missing component in a vulnerability report.
+
+Paviot, Fortineau and Lamouri~\cite{paviot2026} propose to state each schema as a logical theory
+and to verify the translations once and for all. Their checks are run with the Z3 solver on
+encodings that are not public. This article verifies their mathematical claims with a proof
+assistant, Lean~4, and applies the same method to two other engineering settings. Its
+contributions are:
+\begin{enumerate}
+\item a machine-checked proof that the functional dependency of the flat schema is necessary and
+  sufficient for normalisation, and that it is the weakest such condition
+  (Sections~\ref{sec:set} and~\ref{sec:cat});
+\item an extension of the main result from sets to regular categories, and its reduction for
+  classifying toposes (Sections~\ref{sec:cat} and~\ref{sec:topos});
+\item a reconstruction of the solver checks as theorems, which shows which ones follow from the
+  views and which ones are assumptions of the encoding (Sections~\ref{sec:solver}
+  and~\ref{sec:review});
+\item two applications: BIM to structural analysis for a steel portal frame with Eurocode checks
+  (Section~\ref{sec:eurocode}), and SPDX to CycloneDX for software bills of materials
+  (Section~\ref{sec:data}).
+\end{enumerate}
+Readers interested mainly in the applications can read Sections~\ref{sec:set},
+\ref{sec:eurocode} and~\ref{sec:data}; Sections~\ref{sec:cat} and~\ref{sec:topos} contain the
+category-theoretic extension and can be skipped.
 
 The central example of the article compares two schemas for the same parts. In the flat schema
 $\T_A$ every part carries a material designation and a density, subject to one axiom, the
@@ -241,7 +275,7 @@ certified proofs instead of solver verdicts; we proved them by hand, and have no
 \texttt{grind} on them. Proposition~5.1, an equivalence of categories of models, is not a
 statement a solver can take as input: it needs a proof assistant.
 
-\section{What the formalisation says about the text}
+\section{Findings on the original article}
 \label{sec:review}
 
 \begin{itemize}
@@ -461,7 +495,7 @@ in the other direction the four SPDX statuses come back without loss
 (\VB{172}{statusOf\_fromSpdx}).} The translation of states is a choice of this note; neither
 specification fixes one.
 
-\section{Perspectives}
+\section{Discussion and limitations}
 
 \hua{The two applications are elementary as mathematics. Both use the same lemma, the FD read on
 a new pair of views, together with arithmetic or finite case analysis. What the formalisation
@@ -469,7 +503,20 @@ adds is that each assumption of an encoding is stated explicitly: services dropp
 cladding with no analytical bar, a translation of VEX states that neither standard fixes. Each
 such assumption can then be argued with, and checked again when a standard changes.}
 
-Several directions came up while doing this work; none of them is a result here. The declaration
+\hua{\emph{Practical use.} For an engineer the result reduces to a check that can run before
+any conversion: group the rows by designation and verify that the dependent attributes agree.
+The proofs then guarantee that the converted model carries the same information and that checks
+such as the Eurocode cross-section resistance give the same verdict on both sides. What they
+cannot guarantee is that the encoding matches the standard: the encodings of IFC, SPDX and
+CycloneDX used here cover a few attributes each, chosen by hand, and the loads of the portal frame
+are illustrative.}
+
+\hua{\emph{Cost.} Writing the proofs requires familiarity with Lean and Mathlib. The proofs of
+the applications are short, because they reuse one lemma; the category-theoretic extension is the
+expensive part, and the equivalence of the classifying toposes is not yet proved.}
+
+\emph{Future work.} Several directions came up while doing this work; none of them is a result
+here. The declaration
 of performance of construction products (Regulation (EU) No~305/2011, Annex~III~\cite{cpr2011})
 plays the role for components that a component proof plays for software, and the portal frame
 calls for the member checks that are missing (buckling, bending, combined actions).
@@ -478,11 +525,26 @@ verified in Lean, and bond graphs have been formalised in HOL Light~\cite{qasim2
 natural places to ask the transfer question of the article. These are tracked as open issues in
 the repository.
 
+\section{Conclusion}
+
+\hua{The condition that makes two lifecycle views interchangeable can be stated in a sentence and
+proved once for all data. For the parts and materials of Paviot, Fortineau and Lamouri it is a
+functional dependency; the same dependency governs the exchange between a BIM model and a
+structural analysis model, and between two formats of software bills of materials. A proof
+assistant makes that condition, and every assumption of the encoding, explicit and checkable.}
+
+\paragraph{Code availability.} The Lean sources, the statements checked by the comparator and the
+build instructions are at \url{https://github.com/Commutator-IO/PaviotBridgesProofs}, under the
+Apache~2.0 licence.
+
 \paragraph{Acknowledgements.} The author thanks Vasily Ilin for the resources made available in
 the lean-pool project~\cite{leanpool}, on which Section~\ref{sec:topos} builds, and Olivia Caramello for her availability regarding
-her CSG project. The Lean code
-and this note were written with the help of a language model (Claude, Anthropic); the author has
-read and checked them.
+her CSG project.
+
+\paragraph{Declaration of generative AI use.} During the preparation of this work the author used
+Claude (Anthropic) to write Lean code and to draft parts of the text. After using this tool, the
+author reviewed and edited the content as needed, checked every proof with the Lean kernel, and
+takes full responsibility for the content of the publication.
 
 \begin{thebibliography}{99}
 \bibitem{paviot2026} T.~Paviot, V.~Fortineau, S.~Lamouri, \emph{Toposes as Bridges for Verifying
