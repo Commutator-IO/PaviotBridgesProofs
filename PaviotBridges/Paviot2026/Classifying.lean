@@ -7,10 +7,12 @@ module
 
 public import Mathlib
 public import PaviotBridges.Paviot2026.PartMaterial
+public import PaviotBridges.Paviot2026.Categorical
 public import LeanPool.ToposTheoreticBridges.ClassifyingTopoi.TypeSemantics
 public import LeanPool.ToposTheoreticBridges.ClassifyingTopoi.Quotients
 public import LeanPool.ToposTheoreticBridges.ClassifyingTopoi.Bridges
 public import LeanPool.ToposTheoreticBridges.ClassifyingTopoi.Unconditional
+public import LeanPool.ToposTheoreticBridges.SheafRegular
 
 /-!
 # The theories of Section 5 as geometric theories, and their classifying topoi
@@ -47,6 +49,11 @@ Classifying topoi (goals 2 and 3):
   equivalence (Proposition 5.1 at the level of topoi) is the equivalence of the two topoi of
   sheaves; `exists_orderIso_quotients_of_moritaEquivalent`: what it would give, the bridge
   between their quotients;
+* `nonempty_equivalence_sheaf` (Proposition 5.1 in every sheaf topos): for every small site
+  `(C, J)`, flattening is an equivalence between the categories of many-sorted models of `𝕋_B`
+  and of `𝕋_A` in `Sh(C, J)` (`Paviot2026.Categorical`, through lean-pool's `regular_sheaf`);
+  `exists_iso_flatten_iff_sheaf`, `fd_of_restoring_sheaf`: the restoring axiom and its minimality
+  in `Sh(C, J)`;
 * `fd_largestSubtopos` (§4.5, §5.2.4): on a classifying site `(C, J, U)` of `𝕋_{A'}`, the topology
   `quotientTopology U TA` classifies `𝕋_A`, and it is the smallest topology `J₁ ≥ J` for which the
   sheafified generic model satisfies the FD: `Sh(C, quotientTopology U TA)` is the largest subtopos
@@ -55,13 +62,20 @@ Classifying topoi (goals 2 and 3):
 
 ## What is not proved
 
-The Morita equivalence `MoritaEquivalent TA TB` itself is not proved: by
-`moritaEquivalent_TA_TB_iff` it amounts to an equivalence between the two topoi of sheaves, which
-needs, in an arbitrary Grothendieck topos, the model of `𝕋_B` built from a model of `𝕋_A` (the
-material object as the image of `⟨mat_desig, mat_density⟩`, in a carrier enlarged by it), and
-back. This is the construction `Paviot2026.Categorical` makes in regular categories with
-many-sorted structures; Mathlib does not yet know that a Grothendieck topos is regular, and the
-one-sorted encoding adds the enlargement of the carrier.
+Proposition 5.1 holds in every sheaf topos for the many-sorted models of `Paviot2026.Categorical`
+(`nonempty_equivalence_sheaf`). The Morita equivalence `MoritaEquivalent TA TB` is still not
+proved. By `moritaEquivalent_TA_TB_iff` it amounts to an equivalence between the two topoi of
+sheaves, and getting it from the equivalence of models needs two further steps:
+
+* a bridge, in a sheaf topos, between lean-pool's one-sorted structures `CatStructure LA` and
+  `CatStructure LB` that are models of `TA` and `TB` and the many-sorted models of
+  `Paviot2026.Categorical` (the sorts as the subobjects cut out by the sort predicates, the
+  attributes restricted to them; in the other direction, the coproduct of the sorts as carrier).
+  This is done here only in `Type` (`isSetModel_encA_iff`, `decModelA`, `decModelB`);
+* naturality in the topos: the equivalence of models must commute with inverse images of
+  geometric morphisms, so that the universal properties of the two classifying sites
+  (`IsClassifyingSite`) give functors `Sh(C, J) ⥤ Sh(D, K)` and back whose composites are
+  isomorphic to the identities.
 -/
 
 @[expose] public section
@@ -561,6 +575,46 @@ def decModelB (h : TB.IsSetModel M) : ModelB where
     exact ⟨Subtype.mk a ha, Subtype.ext hma⟩
 
 end DecodeB
+
+/-! ## Proposition 5.1 in every sheaf topos -/
+
+section Sheaf
+
+universe u
+
+variable {C : Type u} [SmallCategory C] (J : GrothendieckTopology C)
+
+/-- A sheaf topos has effective-epi/mono factorisations, since it is regular (lean-pool,
+`regular_sheaf`). -/
+theorem hasEffectiveEpiMonoFactorisations_sheaf :
+    Categorical.HasEffectiveEpiMonoFactorisations (Sheaf J (Type u)) :=
+  inferInstance
+
+/-- **Proposition 5.1 in every sheaf topos.** For every small site `(C, J)`, flattening is an
+equivalence between the categories of models of `𝕋_B` and of `𝕋_A` in `Sh(C, J)`. -/
+theorem nonempty_equivalence_sheaf :
+    Nonempty (Categorical.ModelB (Sheaf J (Type u)) ≌ Categorical.ModelA (Sheaf J (Type u))) :=
+  Categorical.nonempty_equivalence
+
+/-- **The restoring axiom in every sheaf topos** (§5.2.4). A structure of the signature of `𝕋_A`
+in `Sh(C, J)` is isomorphic to the flattening of a model of `𝕋_B` iff it satisfies the FD. -/
+theorem exists_iso_flatten_iff_sheaf (N : Categorical.PreModelA (Sheaf J (Type u))) :
+    (∃ M : Categorical.ModelB (Sheaf J (Type u)), Nonempty (M.toPreModelB.flatten ≅ N)) ↔
+      N.FD :=
+  Categorical.exists_iso_flatten_iff N
+
+/-- **Minimality of the FD in every sheaf topos.** Among iso-closed conditions on structures of
+`𝕋_{A'}` in `Sh(C, J)`, a condition all of whose models come from `𝕋_B` implies the FD, and the
+FD implies every condition satisfied by all flattenings. -/
+theorem fd_of_restoring_sheaf (P : Categorical.PreModelA (Sheaf J (Type u)) → Prop)
+    (hP : ∀ N, P N → ∃ M : Categorical.ModelB (Sheaf J (Type u)),
+      Nonempty (M.toPreModelB.flatten ≅ N))
+    (hiso : ∀ {N N' : Categorical.PreModelA (Sheaf J (Type u))}, (N ≅ N') → P N → P N')
+    (hflat : ∀ M : Categorical.ModelB (Sheaf J (Type u)), P M.toPreModelB.flatten)
+    (N : Categorical.PreModelA (Sheaf J (Type u))) : P N ↔ N.FD :=
+  ⟨fun h ↦ Categorical.fd_of_restoring P hP h, fun h ↦ Categorical.of_fd_of_flatten P hiso hflat h⟩
+
+end Sheaf
 
 /-! ## Proposition 5.1 at the level of classifying topoi -/
 

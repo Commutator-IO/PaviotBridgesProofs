@@ -17,10 +17,14 @@ rev = "aa3cfad1274c06cff25f2b58848498b3c3f68d0f"
 # (`LeanPool.ToposTheoreticBridges.ClassifyingTopoi`), used by `Paviot2026.Classifying`. Only the
 # modules imported here are compiled, with lean-pool's own options; there is no public cache, so the
 # CI keeps `.lake` between runs.
+# TEMPORARY: pinned to the head of lean-pool PR #1429 (`regular_sheaf`, on the fork
+# mycaule/lean-pool) so that `Classifying` can use it before the merge. Once #1429 merges, repin to
+# the merge commit on https://github.com/LeanPool/lean-pool (same Mathlib fc4f59e and Tau Ceti
+# aa3cfad, checked) and update lake-manifest.json to match.
 [[require]]
 name = "lean-pool"
-git = "https://github.com/LeanPool/lean-pool"
-rev = "27074af0d88e92e3b516080ae28117298f7d9b9e"
+git = "https://github.com/mycaule/lean-pool"
+rev = "99dbe300d2f370e4e6de158f2a76c624b4d145c2"
 
 # Mathlib v4.36.0 (fc4f59e), the pin of lean-pool and of Commutator-IO/GrothendieckArchivesProofs.
 # Declared last, so that this pin is the workspace's.
