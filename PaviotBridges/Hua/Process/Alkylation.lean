@@ -152,4 +152,77 @@ theorem not_exists_formulaTable_tertiary {L : Type} (comp : L → Species) (a b 
     (fun l ↦ tertiary (comp l))).1 hT a b (by simp only [ha, hb, formula_isobutane_eq_nButane])
   simp [ha, hb, tertiary] at h
 
+/-! ## Kinetics
+
+The concentrations of a reactor follow `c' = ν r`, a first-order system whose rate `r` depends on
+the state. The element balance makes the amount of each element constant along every trajectory,
+whatever the rate law. Lumping species into groups gives an exact model of the groups exactly when
+the velocity of the groups depends on the groups alone: the functional dependency again, now on a
+vector field. Lumping the alkylation by formula is not exact, since the rate depends on isobutane
+and not on n-butane. -/
+
+/-- Along any solution of `c' = ν r`, a balanced reaction keeps the amount of each element. -/
+theorem elements_conserved {S E : Type} [Fintype S] (n : S → E → ℕ) (ν : S → ℤ)
+    (h : ∀ e, ∑ s, ν s * (n s e : ℤ) = 0) (c : ℝ → S → ℝ) (r : ℝ → ℝ)
+    (hc : ∀ s t, HasDerivAt (fun t ↦ c t s) ((ν s : ℝ) * r t) t) (e : E) (t₀ t : ℝ) :
+    ∑ s, c t s * (n s e : ℝ) = ∑ s, c t₀ s * (n s e : ℝ) := by
+  have hd : ∀ t, HasDerivAt (fun t ↦ ∑ s, c t s * (n s e : ℝ)) 0 t := by
+    intro t
+    have h1 := HasDerivAt.sum (u := Finset.univ) fun s _ ↦ (hc s t).mul_const (n s e : ℝ)
+    have he := congrArg (fun z : ℤ ↦ (z : ℝ)) (h e)
+    push_cast at he
+    have h2 : ∑ s, (ν s : ℝ) * r t * (n s e : ℝ) = 0 := by
+      calc ∑ s, (ν s : ℝ) * r t * (n s e : ℝ) = (∑ s, (ν s : ℝ) * (n s e : ℝ)) * r t := by
+            rw [Finset.sum_mul]
+            exact Finset.sum_congr rfl fun s _ ↦ by ring
+        _ = 0 := by rw [he, zero_mul]
+    exact h1.congr_deriv h2
+  have hdiff : Differentiable ℝ (fun t ↦ ∑ s, c t s * (n s e : ℝ)) :=
+    fun t ↦ (hd t).differentiableAt
+  exact is_const_of_deriv_eq_zero hdiff (fun t ↦ (hd t).deriv) t t₀
+
+/-- In the alkylation reactor, carbon and hydrogen are conserved. -/
+theorem alkylation_elements_conserved (c : ℝ → Species → ℝ) (r : ℝ → ℝ)
+    (hc : ∀ s t, HasDerivAt (fun t ↦ c t s) ((nu s : ℝ) * r t) t) (e : Element) (t₀ t : ℝ) :
+    ∑ s, c t s * (formula s e : ℝ) = ∑ s, c t₀ s * (formula s e : ℝ) :=
+  elements_conserved formula nu alkylation_balanced c r hc e t₀ t
+
+/-- **Exact lumping.** The velocity `F` of the groups is a function of the groups `L` exactly when
+two states with the same groups have the same velocity. -/
+theorem exists_lumped_iff {X Y Z : Type} [Nonempty Z] (L : X → Y) (F : X → Z) :
+    (∃ g : Y → Z, ∀ x, g (L x) = F x) ↔ ∀ x₁ x₂, L x₁ = L x₂ → F x₁ = F x₂ := by
+  constructor
+  · rintro ⟨g, hg⟩ x₁ x₂ h
+    rw [← hg, ← hg, h]
+  · intro h
+    exact ⟨Function.extend L F fun _ ↦ Classical.arbitrary Z,
+      fun x ↦ Function.FactorsThrough.extend_apply h _ x⟩
+
+/-- An exact lumping by a linear map turns every solution into a solution of the lumped model. -/
+theorem hasDerivAt_lumped {X Y : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y] (L : X →L[ℝ] Y) (f : X → X) (g : Y → Y)
+    (hg : ∀ x, g (L x) = L (f x)) (c : ℝ → X) (hc : ∀ t, HasDerivAt c (f (c t)) t) (t : ℝ) :
+    HasDerivAt (fun t ↦ L (c t)) (g (L (c t))) t := by
+  rw [hg]
+  exact L.hasFDerivAt.comp_hasDerivAt t (hc t)
+
+/-- Lumping by formula: C₄H₁₀ gathers isobutane and n-butane. -/
+def lumpByFormula (c : Species → ℝ) : ℝ × ℝ × ℝ :=
+  (c isobutane + c nButane, c butene, c isooctane)
+
+/-- The mass-action velocity of the alkylation, with rate constant `k`. -/
+def rateField (k : ℝ) (c : Species → ℝ) : Species → ℝ :=
+  fun s ↦ (nu s : ℝ) * (k * c isobutane * c butene)
+
+/-- **The obstruction, dynamically.** With a nonzero rate constant, no model on the formula
+groups reproduces the alkylation kinetics. -/
+theorem not_exists_lumped_byFormula {k : ℝ} (hk : k ≠ 0) :
+    ¬ ∃ g : ℝ × ℝ × ℝ → ℝ × ℝ × ℝ,
+      ∀ c, g (lumpByFormula c) = lumpByFormula (rateField k c) := by
+  intro hg
+  have h := (exists_lumped_iff lumpByFormula fun c ↦ lumpByFormula (rateField k c)).1 hg
+  have := h (fun s ↦ if s = nButane ∨ s = isooctane then (0 : ℝ) else 1)
+    (fun s ↦ if s = isobutane ∨ s = isooctane then (0 : ℝ) else 1) (by simp [lumpByFormula])
+  simp [lumpByFormula, rateField, nu, hk] at this
+
 end PaviotBridges.Hua.Process
