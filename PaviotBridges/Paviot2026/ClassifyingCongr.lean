@@ -102,6 +102,7 @@ def sortIsoA : (s : ASort) → (sortObjA N s ≅ sortObjA N' s)
       congrArg Categorical.PreModelA.Hom.re e.hom_inv_id,
       congrArg Categorical.PreModelA.Hom.re e.inv_hom_id⟩
 
+omit [HasCoproducts.{0} E] in
 @[reassoc]
 theorem attrHomA_sortIsoA (f : AFunc 1) :
     attrHomA N f ≫ (sortIsoA e f.target).hom = (sortIsoA e .part).hom ≫ attrHomA N' f := by
@@ -156,6 +157,7 @@ theorem encCarrierIsoA_sort (s : ASort) :
       ← encSortIsoA_hom_comp N' s, toPowOne_comp_piMap, ι_encCarrierIsoA_hom_assoc,
       Iso.inv_hom_id_assoc])
 
+include e in
 /-- **Isomorphic structures of `𝕋_A` have isomorphic encodings.** -/
 theorem encA_congr : (encA N).Isomorphic (encA N') := by
   refine ⟨encCarrierIsoA e, ⟨fun f => ?_, fun R => ?_⟩, ⟨fun f => ?_, fun R => ?_⟩⟩
@@ -186,6 +188,7 @@ def sortIsoB : (s : BSort) → (sortObjB N s ≅ sortObjB N' s)
       congrArg Categorical.PreModelB.Hom.re e.hom_inv_id,
       congrArg Categorical.PreModelB.Hom.re e.inv_hom_id⟩
 
+omit [HasCoproducts.{0} E] in
 @[reassoc]
 theorem attrHomB_sortIsoB (f : BFunc 1) :
     attrHomB N f ≫ (sortIsoB e f.target).hom = (sortIsoB e f.source).hom ≫ attrHomB N' f := by
@@ -193,8 +196,8 @@ theorem attrHomB_sortIsoB (f : BFunc 1) :
   · exact (Categorical.PreModelB.Hom.pid e.hom).symm
   · exact (Categorical.PreModelB.Hom.pname e.hom).symm
   · exact (Categorical.PreModelB.Hom.manuf e.hom).symm
-  · exact (Categorical.PreModelB.Hom.mass e.hom).symm
   · exact (Categorical.PreModelB.Hom.partMat e.hom).symm
+  · exact (Categorical.PreModelB.Hom.mass e.hom).symm
   · exact (Categorical.PreModelB.Hom.desig e.hom).symm
   · exact (Categorical.PreModelB.Hom.dens e.hom).symm
 
@@ -241,6 +244,7 @@ theorem encCarrierIsoB_sort (s : BSort) :
       ← encSortIsoB_hom_comp N' s, toPowOne_comp_piMap, ι_encCarrierIsoB_hom_assoc,
       Iso.inv_hom_id_assoc])
 
+include e in
 /-- **Isomorphic structures of `𝕋_B` have isomorphic encodings.** -/
 theorem encB_congr : (encB N).Isomorphic (encB N') := by
   refine ⟨encCarrierIsoB e, ⟨fun f => ?_, fun R => ?_⟩, ⟨fun f => ?_, fun R => ?_⟩⟩
@@ -270,8 +274,10 @@ theorem decodeA_congr {M M' : CatStructure LA E} (h : M.IsModel TAPre) (h' : M'.
     intro f
     refine (cancel_mono (sortSubA M' f.target).arrow).1 (pow_one_ext ?_)
     simp only [Category.assoc]
+    have hf : M.funMap (f : LA.Functions 1) ≫ e.hom =
+        Limits.Pi.map (fun _ => e.hom) ≫ M'.funMap (f : LA.Functions 1) := hhom.funMap _
     rw [← arrow_funMap M' h' f, ← reassoc_of% (ha f.target), Limits.Pi.map_π,
-      ← reassoc_of% (arrow_funMap M h f), hhom.funMap, reassoc_of% (ha .part)]
+      ← reassoc_of% (arrow_funMap M h f), hf, reassoc_of% (ha .part)]
   exact ⟨isoMkA (a .part) (a .str) (a .re) (hattr .pid) (hattr .pname) (hattr .matDesig)
     (hattr .manuf) (hattr .matDensity) (hattr .mass)⟩
 
@@ -288,8 +294,10 @@ theorem decodeB_congr {M M' : CatStructure LB E} (h : M.IsModel TB) (h' : M'.IsM
     intro f
     refine (cancel_mono (sortSubB M' f.target).arrow).1 (pow_one_ext ?_)
     simp only [Category.assoc]
+    have hf : M.funMap (f : LB.Functions 1) ≫ e.hom =
+        Limits.Pi.map (fun _ => e.hom) ≫ M'.funMap (f : LB.Functions 1) := hhom.funMap _
     rw [← arrow_funMapB M' h' f, ← reassoc_of% (ha f.target), Limits.Pi.map_π,
-      ← reassoc_of% (arrow_funMapB M h f), hhom.funMap, reassoc_of% (ha f.source)]
+      ← reassoc_of% (arrow_funMapB M h f), hf, reassoc_of% (ha f.source)]
   exact ⟨isoMkB (a .part) (a .mat) (a .str) (a .re) (hattr .pid) (hattr .pname) (hattr .manuf)
     (hattr .mass) (hattr .partMat) (hattr .desig) (hattr .dens)⟩
 
