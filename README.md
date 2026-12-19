@@ -122,6 +122,35 @@ Details, divergences and the review are in [`docs/paviot-2026/`](docs/paviot-202
   (`comparator.json`) checks that they match and use only `propext`, `Quot.sound` and
   `Classical.choice`.
 - `scripts/CheckAxioms.lean`: the axiom check run by the CI.
+- `scripts/fdcheck.py`, `tests/`: the checks of the article on real files, without Lean (below).
+
+## Use it without Lean
+
+An engineer does not need to write proofs to use the method. `scripts/fdcheck.py` runs the
+article's checks on real files, with Python's standard library only, and reports each offending
+key with its rows and the theorem that justifies the check (a link to the file and line at a
+pinned commit). The exit code is 0 when every check passes and 1 otherwise, so the tool can gate a
+pipeline; `--json` gives a machine-readable report.
+
+```
+python3 -I scripts/fdcheck.py Mymodel.ifc
+python3 -I scripts/fdcheck.py requests.spdx.json requests.cdx.json
+python3 -I scripts/fdcheck.py sections.csv --key profile --value area
+```
+
+On an IFC model it checks that the profile name determines the section and the material name the
+material properties (`BimModel.exists_tables_iff`), that each bar is swept from its material
+profile, that the profiles in use have every dimension, and that the materials state a strength.
+On Dlubal's `Mymodel.ifc` the last two fail, as `RealIfc` proves. On an SPDX and a CycloneDX
+document of the same artefact it checks the package-URL dependency of each
+(`SpdxDoc.exists_componentTable_iff`) and compares their package URLs and dependency edges. On a
+CSV table it checks any functional dependency given by `--key` and `--value`. Manifests and
+lockfiles come with #12.
+
+The tool is outside the proofs, as the parsing scripts are: the Lean files prove that the checks
+are the right ones (when they pass the translation loses nothing, when they fail no translation is
+correct), not that this script runs them correctly. Tests: `python3 -I -m unittest discover -s
+tests`, with `FDCHECK_IFC` set to the IFC file for its test; the `fdcheck` workflow runs them.
 
 ## Module dependencies
 

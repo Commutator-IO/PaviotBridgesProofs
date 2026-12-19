@@ -211,14 +211,10 @@ def lean_opt(x):
     return "none" if x is None else "some %d" % x if x >= 0 else "some (%d)" % x
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("name")
-    ap.add_argument("ifc")
-    ap.add_argument("out")
-    ap.add_argument("--line", action="append", default=[])
-    a = ap.parse_args()
-    schema, ents = read_step(a.ifc)
+def read_model(path):
+    """Read an IFC file into (schema, materials, profiles, material_profiles, bars, others), the
+    lists described in the module docstring. Also used by `scripts/fdcheck.py`."""
+    schema, ents = read_step(path)
     um = length_scale(ents)
 
     # Materials and their properties.
@@ -323,6 +319,17 @@ def main():
             others.append((args[0], CAMEL.get(t, t), args[2] or "", mat_ix[m]))
         else:
             raise SystemExit("unread material association %r on #%d" % (mt, i))
+    return schema, materials, profiles, material_profiles, bars, others
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("name")
+    ap.add_argument("ifc")
+    ap.add_argument("out")
+    ap.add_argument("--line", action="append", default=[])
+    a = ap.parse_args()
+    schema, materials, profiles, material_profiles, bars, others = read_model(a.ifc)
 
     w = []
 
