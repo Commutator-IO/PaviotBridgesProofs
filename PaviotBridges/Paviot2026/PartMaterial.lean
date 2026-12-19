@@ -583,10 +583,9 @@ theorem extA_iff_extB (C : PreModelC) : C.ExtA ↔ C.ExtB := by
   refine ⟨fun h ↦ ⟨h.inj, h.surj, h.desig_partMat, h.dens_partMat⟩, fun h ↦ ⟨?_, h.inj, h.surj,
     h.desig_partMat, h.dens_partMat⟩⟩
   intro p q hpq
-  change C.matDesig p = C.matDesig q at hpq
-  change C.matDensity p = C.matDensity q
-  rw [← h.dens_partMat, ← h.dens_partMat,
-    h.inj ((h.desig_partMat p).trans (hpq.trans (h.desig_partMat q).symm))]
+  exact (h.dens_partMat p).symm.trans ((congrArg C.dens
+    (h.inj ((h.desig_partMat p).trans (hpq.trans (h.desig_partMat q).symm)))).trans
+    (h.dens_partMat q))
 
 /-- A homomorphism of structures of the common signature. -/
 structure Hom (C C' : PreModelC) extends PreModelB.Hom C.toPreModelB C'.toPreModelB where
@@ -781,7 +780,7 @@ noncomputable def extend : ModelA ⥤ ModelC where
 theorem toModelC_toModelA (N : ModelA) : N.toModelC.toModelA = N := rfl
 
 /-- `ModelA.extend` is a section of the reduct, so a quasi-inverse of `ModelC.forgetA`. -/
-def extendForgetAIso : extend ⋙ ModelC.forgetA ≅ 𝟭 ModelA :=
+noncomputable def extendForgetAIso : extend ⋙ ModelC.forgetA ≅ 𝟭 ModelA :=
   NatIso.ofComponents (fun _ ↦ Iso.refl _) fun _ ↦ rfl
 
 /-- On the `𝕋_B` reduct, the extension on the `𝕋_A` side is the granularization. -/
