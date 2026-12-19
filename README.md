@@ -89,6 +89,8 @@ Details, divergences and the review are in [`docs/paviot-2026/`](docs/paviot-202
     counts from `scripts/sbom_compare.py`.
   - `SBOM/Vex.lean`: when a component proof applies to an SBOM entry, and when a VEX statement
     may cite it (issue #3).
+  - `SBOM/Nginx2Root.lean`: what a bill of materials decides about CVE-2026-123007 (NGINX2Root):
+    version, HTTP/2 and patch status are all needed.
   - `Eurocode/`: a BIM ↔ structural-analysis bridge, EN 1993-1-1 cross-section checks and a
     steel portal frame (issue #1; see `docs/eurocode/README.md`).
 - `Challenge.lean`: the trusted statements, written with Mathlib alone and left unproved.
@@ -126,6 +128,7 @@ flowchart BT
     SV[SBOM.Vex]
     SR[SBOM.Requests]
     VB[SBOM.VexBridge]
+    NR[SBOM.Nginx2Root]
   end
   PC --> PM
   CL --> PM
@@ -135,6 +138,7 @@ flowchart BT
   EB --> PM
   ES --> EB
   EP --> ES
+  IN --> PM
   SB --> PM
   SR --> SB
   SR --> SV
@@ -144,7 +148,7 @@ flowchart BT
 
 What the graph shows:
 
-- `PartMaterial` holds `exists_normalization_iff`. Four modules reuse it as their restoring condition: `PedagogicalChecks`, `Classifying`, `Eurocode.Basic` (twice, for grade and profile) and `SBOM.Basic` (for the package URL).
+- `PartMaterial` holds `exists_normalization_iff`. Five modules reuse it: `PedagogicalChecks`, `Classifying`, `Industrial` (the engineering view as a normalised table), `Eurocode.Basic` (twice, for grade and profile) and `SBOM.Basic` (for the package URL).
 - `Categorical` (Proposition 5.1 in a category with effective-epi/mono factorisations) and `Industrial` (the solver checks of Section 6) depend on Mathlib alone. `Categorical` does not import `PartMaterial`; its `Type` instance covers the set case independently.
 - `Classifying` and `ClassifyingMorita` are the only modules that depend on lean-pool, and through lean-pool on Tau Ceti (aa3cfad). `Classifying` uses `exists_isClassifyingSite`, `IsClassifyingSite.quotient`, `quotientTopology`, `quotientTopology_le_iff`, `CatStructure.isModel_map_iff_isIso`, `isSheaf_rightAdjoint_of_isModel`, `MoritaEquivalent` and `exists_orderIso_quotients_of_moritaEquivalent`. It imports `Categorical` and lean-pool's `SheafRegular` (a sheaf topos is a regular category), so Proposition 5.1 holds for many-sorted models in every sheaf topos. `ClassifyingMorita` builds on it toward the Morita equivalence.
 - `Challenge.lean` imports Mathlib alone, so the comparator covers the statements about sets and categories. It does not cover those of `Classifying` or of `Hua/`.
