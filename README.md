@@ -79,6 +79,17 @@ Details, divergences and the review are in [`docs/paviot-2026/`](docs/paviot-202
     classifying toposes, and the FD as a subtopos.
   - `ClassifyingMorita.lean`: toward the Morita equivalence of `𝕋_A` and `𝕋_B`: the reduction
     to translations natural in the topos, and the decoding of one-sorted models in a sheaf topos.
+  - `DisjointCover.lean`: a finite family of pairwise disjoint subobjects covering an object
+    presents it as their coproduct, in an extensive balanced category with images.
+  - `ClassifyingEncode.lean`: the encoding of a many-sorted structure as a one-sorted one, the
+    coproduct of its sorts, and the proof that it is a model of `𝕋_A` (of `𝕋_B`).
+  - `ClassifyingRoundTrip.lean`: decoding an encoding, and encoding a decoding, give the model
+    back.
+  - `ClassifyingCongr.lean`: encoding and decoding respect isomorphisms.
+  - `ClassifyingNatural.lean`: the image of a many-sorted structure under a functor, and decoding
+    commutes with inverse images.
+  - `ClassifyingUnconditional.lean`: encoding commutes with inverse images, the translations
+    between `𝕋_A` and `𝕋_B` in every sheaf topos, and the Morita equivalence of `𝕋_A` and `𝕋_B`.
   - `PedagogicalChecks.lean`: Table 14.
   - `Industrial.lean`: Section 6.
 - `PaviotBridges/Hua/`: extensions that are not in the paper (they reuse its Part–Material
@@ -118,6 +129,12 @@ flowchart BT
     CT[Categorical]
     CL[Classifying]
     CM[ClassifyingMorita]
+    DC[DisjointCover]
+    CE[ClassifyingEncode]
+    CR[ClassifyingRoundTrip]
+    CC[ClassifyingCongr]
+    CN[ClassifyingNatural]
+    CU[ClassifyingUnconditional]
     IN[Industrial]
   end
   subgraph H["Hua — extensions"]
@@ -135,6 +152,11 @@ flowchart BT
   CL --> CT
   CL --> LP1 & LP2 & LP3 & LP4 & LP5
   CM --> CL
+  CE --> CM & DC
+  CR --> CE
+  CC --> CR
+  CN --> CC
+  CU --> CN
   EB --> PM
   ES --> EB
   EP --> ES
@@ -150,7 +172,7 @@ What the graph shows:
 
 - `PartMaterial` holds `exists_normalization_iff`. Five modules reuse it: `PedagogicalChecks`, `Classifying`, `Industrial` (the engineering view as a normalised table), `Eurocode.Basic` (twice, for grade and profile) and `SBOM.Basic` (for the package URL).
 - `Categorical` (Proposition 5.1 in a category with effective-epi/mono factorisations) and `Industrial` (the solver checks of Section 6) depend on Mathlib alone. `Categorical` does not import `PartMaterial`; its `Type` instance covers the set case independently.
-- `Classifying` and `ClassifyingMorita` are the only modules that depend on lean-pool, and through lean-pool on Tau Ceti (aa3cfad). `Classifying` uses `exists_isClassifyingSite`, `IsClassifyingSite.quotient`, `quotientTopology`, `quotientTopology_le_iff`, `CatStructure.isModel_map_iff_isIso`, `isSheaf_rightAdjoint_of_isModel`, `MoritaEquivalent` and `exists_orderIso_quotients_of_moritaEquivalent`. It imports `Categorical` and lean-pool's `SheafRegular` (a sheaf topos is a regular category), so Proposition 5.1 holds for many-sorted models in every sheaf topos. `ClassifyingMorita` builds on it toward the Morita equivalence.
+- `Classifying` and the `Classifying*` modules built on it are the only modules that depend on lean-pool, and through lean-pool on Tau Ceti (aa3cfad). `Classifying` uses `exists_isClassifyingSite`, `IsClassifyingSite.quotient`, `quotientTopology`, `quotientTopology_le_iff`, `CatStructure.isModel_map_iff_isIso`, `isSheaf_rightAdjoint_of_isModel`, `MoritaEquivalent` and `exists_orderIso_quotients_of_moritaEquivalent`. It imports `Categorical` and lean-pool's `SheafRegular` (a sheaf topos is a regular category), so Proposition 5.1 holds for many-sorted models in every sheaf topos. `ClassifyingMorita` builds on it toward the Morita equivalence, which the chain `ClassifyingEncode`, `ClassifyingRoundTrip`, `ClassifyingCongr`, `ClassifyingNatural`, `ClassifyingUnconditional` completes. `DisjointCover` depends on Mathlib alone.
 - `Challenge.lean` imports Mathlib alone, so the comparator covers the statements about sets and categories. It does not cover those of `Classifying` or of `Hua/`.
 
 ## Relation to other libraries

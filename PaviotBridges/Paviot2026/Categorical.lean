@@ -37,6 +37,10 @@ lean-pool's `regular_sheaf`, which this file does not import.
 * `fd_of_restoring`, `of_fd_of_flatten`: among iso-closed conditions on structures of `𝕋_{A'}`,
   the FD is the largest one all of whose models come from `𝕋_B`, and the smallest one satisfied by
   every flattening (the model-theoretic content of "minimal restoring extension").
+* `PreModelA.mapFunctor`, `PreModelB.mapFunctor`, `PreModelB.flattenMapIso`, `PreModelA.FD.map`,
+  `ModelB.map`: a functor acts on structures, flattening commutes with it, and functors
+  preserving the relevant limits and epimorphisms (such as the inverse image of a geometric
+  morphism) preserve the FD and the models of `𝕋_B`.
 -/
 
 @[expose] public section
@@ -265,6 +269,17 @@ def Hom.comp {M M' M'' : PreModelB C} (f : Hom M M') (g : Hom M' M'') : Hom M M'
   desig := by simp only [Category.assoc, g.desig, reassoc_of% f.desig]
   dens := by simp only [Category.assoc, g.dens, reassoc_of% f.dens]
 
+instance : Category.{v} (PreModelB C) where
+  Hom := Hom
+  id := Hom.id
+  comp := Hom.comp
+  id_comp _ := Hom.ext (Category.id_comp _) (Category.id_comp _) (Category.id_comp _)
+    (Category.id_comp _)
+  comp_id _ := Hom.ext (Category.comp_id _) (Category.comp_id _) (Category.comp_id _)
+    (Category.comp_id _)
+  assoc _ _ _ := Hom.ext (Category.assoc _ _ _) (Category.assoc _ _ _) (Category.assoc _ _ _)
+    (Category.assoc _ _ _)
+
 /-- The flattening of a structure of `𝕋_B` (the paper's `F` on objects): the designation and the
 density of a part are those of its material. -/
 def flatten (M : PreModelB C) : PreModelA C where
@@ -472,5 +487,166 @@ theorem of_fd_of_flatten [HasEffectiveEpiMonoFactorisations C] (P : PreModelA C 
     (hflat : ∀ M : ModelB C, P M.toPreModelB.flatten) {N : PreModelA C} (hN : N.FD) : P N := by
   obtain ⟨M, ⟨e⟩⟩ := exists_iso_flatten_of_fd hN
   exact hiso e (hflat M)
+
+/-! ## Images under a functor
+
+A functor `F : C ⥤ D` sends structures of `𝕋_{A'}` and of `𝕋_B` in `C` to structures in `D`,
+sort by sort and attribute by attribute. Flattening commutes with it. A functor preserving
+pullbacks preserves the FD; one preserving monomorphisms and epimorphisms, into a category where
+every epimorphism is regular (a topos), sends models of `𝕋_B` to models of `𝕋_B`. The inverse
+image of a geometric morphism is such a functor.
+-/
+
+section Map
+
+universe v' u'
+
+variable {D : Type u'} [Category.{v'} D] (F : C ⥤ D)
+
+/-- A functor maps commutative squares to commutative squares. -/
+theorem map_comm {W X Y Z : C} {a : W ⟶ X} {b : X ⟶ Z} {c : W ⟶ Y} {d : Y ⟶ Z}
+    (h : a ≫ b = c ≫ d) : F.map a ≫ F.map b = F.map c ≫ F.map d := by
+  rw [← F.map_comp, h, F.map_comp]
+
+namespace PreModelA
+
+/-- The image of a structure of `𝕋_{A'}` under a functor. -/
+def map (N : PreModelA C) : PreModelA D where
+  Part := F.obj N.Part
+  Str := F.obj N.Str
+  Re := F.obj N.Re
+  pid := F.map N.pid
+  pname := F.map N.pname
+  matDesig := F.map N.matDesig
+  manuf := F.map N.manuf
+  matDensity := F.map N.matDensity
+  mass := F.map N.mass
+
+/-- The image of a homomorphism under a functor. -/
+def Hom.map {N N' : PreModelA C} (f : Hom N N') : Hom (N.map F) (N'.map F) where
+  part := F.map f.part
+  str := F.map f.str
+  re := F.map f.re
+  pid := map_comm F f.pid
+  pname := map_comm F f.pname
+  matDesig := map_comm F f.matDesig
+  manuf := map_comm F f.manuf
+  matDensity := map_comm F f.matDensity
+  mass := map_comm F f.mass
+
+/-- The image under a functor, as a functor between the categories of structures. -/
+@[simps]
+def mapFunctor : PreModelA C ⥤ PreModelA D where
+  obj N := N.map F
+  map f := Hom.map F f
+  map_id _ := Hom.ext (F.map_id _) (F.map_id _) (F.map_id _)
+  map_comp _ _ := Hom.ext (F.map_comp _ _) (F.map_comp _ _) (F.map_comp _ _)
+
+/-- A functor preserving pullbacks preserves the FD. -/
+theorem FD.map [HasPullbacks C] [PreservesLimitsOfShape WalkingCospan F] {N : PreModelA C}
+    (h : N.FD) : (N.map F).FD := by
+  intro Z x y hxy
+  have hP := (IsPullback.of_hasPullback N.matDesig N.matDesig).map F
+  have hfd : pullback.fst N.matDesig N.matDesig ≫ N.matDensity =
+      pullback.snd N.matDesig N.matDesig ≫ N.matDensity :=
+    h _ _ pullback.condition
+  change x ≫ F.map N.matDensity = y ≫ F.map N.matDensity
+  obtain ⟨l, rfl, rfl⟩ : ∃ l, l ≫ F.map (pullback.fst N.matDesig N.matDesig) = x ∧
+      l ≫ F.map (pullback.snd N.matDesig N.matDesig) = y :=
+    ⟨hP.lift x y hxy, hP.lift_fst _ _ _, hP.lift_snd _ _ _⟩
+  simp only [Category.assoc, ← F.map_comp, hfd]
+
+end PreModelA
+
+/-- The image of a model of `𝕋_A` under a functor preserving pullbacks. -/
+def ModelA.map [HasPullbacks C] [PreservesLimitsOfShape WalkingCospan F] (N : ModelA C) :
+    ModelA D where
+  toPreModelA := N.toPreModelA.map F
+  fd := N.fd.map F
+
+namespace PreModelB
+
+/-- The image of a structure of `𝕋_B` under a functor. -/
+def map (M : PreModelB C) : PreModelB D where
+  Part := F.obj M.Part
+  Mat := F.obj M.Mat
+  Str := F.obj M.Str
+  Re := F.obj M.Re
+  pid := F.map M.pid
+  pname := F.map M.pname
+  manuf := F.map M.manuf
+  mass := F.map M.mass
+  partMat := F.map M.partMat
+  desig := F.map M.desig
+  dens := F.map M.dens
+
+/-- The image of a homomorphism under a functor. -/
+def Hom.map {M M' : PreModelB C} (f : Hom M M') : Hom (M.map F) (M'.map F) where
+  part := F.map f.part
+  mat := F.map f.mat
+  str := F.map f.str
+  re := F.map f.re
+  pid := map_comm F f.pid
+  pname := map_comm F f.pname
+  manuf := map_comm F f.manuf
+  mass := map_comm F f.mass
+  partMat := map_comm F f.partMat
+  desig := map_comm F f.desig
+  dens := map_comm F f.dens
+
+/-- The image under a functor, as a functor between the categories of structures. -/
+@[simps]
+def mapFunctor : PreModelB C ⥤ PreModelB D where
+  obj M := M.map F
+  map f := Hom.map F f
+  map_id _ := Hom.ext (F.map_id _) (F.map_id _) (F.map_id _) (F.map_id _)
+  map_comp _ _ := Hom.ext (F.map_comp _ _) (F.map_comp _ _) (F.map_comp _ _) (F.map_comp _ _)
+
+/-- **Flattening commutes with the image under a functor.** -/
+def flattenMapIso (M : PreModelB C) : (M.map F).flatten ≅ M.flatten.map F where
+  hom :=
+    { part := 𝟙 _
+      str := 𝟙 _
+      re := 𝟙 _
+      pid := (Category.id_comp _).trans (Category.comp_id _).symm
+      pname := (Category.id_comp _).trans (Category.comp_id _).symm
+      matDesig := (Category.id_comp _).trans ((F.map_comp _ _).trans (Category.comp_id _).symm)
+      manuf := (Category.id_comp _).trans (Category.comp_id _).symm
+      matDensity := (Category.id_comp _).trans ((F.map_comp _ _).trans (Category.comp_id _).symm)
+      mass := (Category.id_comp _).trans (Category.comp_id _).symm }
+  inv :=
+    { part := 𝟙 _
+      str := 𝟙 _
+      re := 𝟙 _
+      pid := (Category.id_comp _).trans (Category.comp_id _).symm
+      pname := (Category.id_comp _).trans (Category.comp_id _).symm
+      matDesig :=
+        (Category.id_comp _).trans ((F.map_comp _ _).symm.trans (Category.comp_id _).symm)
+      manuf := (Category.id_comp _).trans (Category.comp_id _).symm
+      matDensity :=
+        (Category.id_comp _).trans ((F.map_comp _ _).symm.trans (Category.comp_id _).symm)
+      mass := (Category.id_comp _).trans (Category.comp_id _).symm }
+  hom_inv_id := PreModelA.Hom.ext (Category.comp_id _) (Category.comp_id _) (Category.comp_id _)
+  inv_hom_id := PreModelA.Hom.ext (Category.comp_id _) (Category.comp_id _) (Category.comp_id _)
+
+end PreModelB
+
+/-- The image of a model of `𝕋_B` under a functor preserving monomorphisms and epimorphisms, into
+a category where every epimorphism is regular: `designation` stays mono and `part_mat` stays an
+effective epimorphism. -/
+def ModelB.map [F.PreservesMonomorphisms] [F.PreservesEpimorphisms] [IsRegularEpiCategory D]
+    (M : ModelB C) : ModelB D where
+  toPreModelB := M.toPreModelB.map F
+  desig_mono := by
+    have := M.desig_mono
+    change Mono (F.map M.desig)
+    infer_instance
+  partMat_effectiveEpi := by
+    have := M.partMat_effectiveEpi
+    change EffectiveEpi (F.map M.partMat)
+    have : IsRegularEpi (F.map M.partMat) := IsRegularEpiCategory.regularEpiOfEpi _
+    infer_instance
+
+end Map
 
 end PaviotBridges.Paviot2026.Categorical

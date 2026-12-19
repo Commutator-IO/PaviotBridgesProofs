@@ -139,18 +139,6 @@ def isoMkA {N N' : Categorical.PreModelA E} (ep : N.Part ≅ N'.Part) (es : N.St
   hom_inv_id := Categorical.PreModelA.Hom.ext ep.hom_inv_id es.hom_inv_id er.hom_inv_id
   inv_hom_id := Categorical.PreModelA.Hom.ext ep.inv_hom_id es.inv_hom_id er.inv_hom_id
 
-/-- The category of structures of `𝕋_B` and their homomorphisms. -/
-instance : Category.{v} (Categorical.PreModelB E) where
-  Hom := Categorical.PreModelB.Hom
-  id := Categorical.PreModelB.Hom.id
-  comp := Categorical.PreModelB.Hom.comp
-  id_comp _ := Categorical.PreModelB.Hom.ext (Category.id_comp _) (Category.id_comp _)
-    (Category.id_comp _) (Category.id_comp _)
-  comp_id _ := Categorical.PreModelB.Hom.ext (Category.comp_id _) (Category.comp_id _)
-    (Category.comp_id _) (Category.comp_id _)
-  assoc _ _ _ := Categorical.PreModelB.Hom.ext (Category.assoc _ _ _) (Category.assoc _ _ _)
-    (Category.assoc _ _ _) (Category.assoc _ _ _)
-
 /-- An isomorphism of structures of `𝕋_B` from isomorphisms of the sorts commuting with the
 attributes. -/
 def isoMkB {N N' : Categorical.PreModelB E} (ep : N.Part ≅ N'.Part) (em : N.Mat ≅ N'.Mat)

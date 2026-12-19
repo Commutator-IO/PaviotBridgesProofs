@@ -40,89 +40,91 @@ attribute [local instance high] Sheaf.instHasColimitsOfShape
 section EncMap
 
 variable {C C' : Type} [SmallCategory C] [SmallCategory C'] {J : GrothendieckTopology C}
-  {K : GrothendieckTopology C'} (F : Sheaf J Type ⥤ Sheaf K Type) [PreservesFiniteLimits F]
-  [F.IsLeftAdjoint]
+  {K : GrothendieckTopology C'} (F : Sheaf J Type ⥤ Sheaf K Type) [F.IsLeftAdjoint]
 
 section A
 
 variable (N : Categorical.PreModelA (Sheaf J Type))
 
 /-- The image of the sort `s` is the sort `s` of the image. -/
-def mapSortObjIsoA : (s : ASort) → (F.obj (sortObjA N s) ≅ sortObjA (mapA F N) s)
+def mapSortObjIsoA : (s : ASort) → (F.obj (sortObjA N s) ≅ sortObjA (N.map F) s)
   | .part => Iso.refl _
   | .str => Iso.refl _
   | .re => Iso.refl _
 
+omit [F.IsLeftAdjoint] in
 @[reassoc]
 theorem mapSortObjIsoA_attr (f : AFunc 1) :
     (mapSortObjIsoA F N .part).inv ≫ F.map (attrHomA N f) ≫ (mapSortObjIsoA F N f.target).hom =
-      attrHomA (mapA F N) f := by
+      attrHomA (N.map F) f := by
   cases f <;> exact (Category.id_comp _).trans (Category.comp_id _)
 
 /-- The image of the coproduct of the sorts is the coproduct of the images of the sorts. -/
-noncomputable def encMapIsoA : F.obj (∐ sortObjA N) ≅ ∐ sortObjA (mapA F N) :=
+noncomputable def encMapIsoA : F.obj (∐ sortObjA N) ≅ ∐ sortObjA (N.map F) :=
   (asIso (sigmaComparison F (sortObjA N))).symm ≪≫ Sigma.mapIso (mapSortObjIsoA F N)
 
 @[reassoc]
 theorem map_ι_encMapIsoA_hom (s : ASort) :
     F.map (Sigma.ι (sortObjA N) s) ≫ (encMapIsoA F N).hom =
-      (mapSortObjIsoA F N s).hom ≫ Sigma.ι (sortObjA (mapA F N)) s := by
+      (mapSortObjIsoA F N s).hom ≫ Sigma.ι (sortObjA (N.map F)) s := by
   simp [encMapIsoA]
 
 @[reassoc]
 theorem ι_encMapIsoA_inv (s : ASort) :
-    Sigma.ι (sortObjA (mapA F N)) s ≫ (encMapIsoA F N).inv =
+    Sigma.ι (sortObjA (N.map F)) s ≫ (encMapIsoA F N).inv =
       (mapSortObjIsoA F N s).inv ≫ F.map (Sigma.ι (sortObjA N) s) :=
   (Iso.comp_inv_eq _).2 (by rw [Category.assoc, map_ι_encMapIsoA_hom, Iso.inv_hom_id_assoc])
 
 theorem encFunA_encMapIsoA (f : AFunc 1) :
     F.map (encFunA N f) ≫ (encMapIsoA F N).hom =
-      (encMapIsoA F N).hom ≫ encFunA (mapA F N) f := by
+      (encMapIsoA F N).hom ≫ encFunA (N.map F) f := by
   rw [← cancel_epi (encMapIsoA F N).inv, Iso.inv_hom_id_assoc]
   refine Sigma.hom_ext _ _ fun s => ?_
   rw [ι_encMapIsoA_inv_assoc, ← F.map_comp_assoc]
   by_cases hs : s = .part
   · subst hs
-    rw [ι_encFunA_part N f, F.map_comp_assoc, map_ι_encMapIsoA_hom, ι_encFunA_part (mapA F N) f,
+    rw [ι_encFunA_part N f, F.map_comp_assoc, map_ι_encMapIsoA_hom, ι_encFunA_part (N.map F) f,
       mapSortObjIsoA_attr_assoc]
   · rw [ι_encFunA_of_ne N f hs, map_ι_encMapIsoA_hom, Iso.inv_hom_id_assoc,
-      ι_encFunA_of_ne (mapA F N) f hs]
-
-theorem encMapIsoA_funMap (f : AFunc 1) :
-    ((encA N).map F).funMap (f : LA.Functions 1) ≫ (encMapIsoA F N).hom =
-      Limits.Pi.map (fun _ => (encMapIsoA F N).hom) ≫
-        (encA (mapA F N)).funMap (f : LA.Functions 1) := by
-  change inv (piComparison F fun _ : Fin 1 => ∐ sortObjA N) ≫
-    F.map ((encA N).funMap (f : LA.Functions 1)) ≫ (encMapIsoA F N).hom = _
-  rw [encA_funMap, encA_funMap, F.map_comp_assoc, inv_piComparison_comp_map_π_assoc,
-    Limits.Pi.map_π_assoc, encFunA_encMapIsoA]
+      ι_encFunA_of_ne (N.map F) f hs]
 
 theorem map_ι_toPowOne_encMapIsoA (s : ASort) :
     F.map (Sigma.ι (sortObjA N) s ≫ toPowOne _) ≫
         (piComparison F fun _ : Fin 1 => ∐ sortObjA N) ≫
           Limits.Pi.map (fun _ => (encMapIsoA F N).hom) =
-      (mapSortObjIsoA F N s).hom ≫ Sigma.ι (sortObjA (mapA F N)) s ≫ toPowOne _ := by
+      (mapSortObjIsoA F N s).hom ≫ Sigma.ι (sortObjA (N.map F)) s ≫ toPowOne _ := by
   refine pow_one_ext ?_
   simp only [Category.assoc, Limits.Pi.map_π, piComparison_comp_π_assoc]
   rw [← F.map_comp_assoc]
   simp only [Category.assoc, toPowOne_comp_π, Category.comp_id, map_ι_encMapIsoA_hom]
 
+variable [PreservesFiniteLimits F]
+
+theorem encMapIsoA_funMap (f : AFunc 1) :
+    ((encA N).map F).funMap (f : LA.Functions 1) ≫ (encMapIsoA F N).hom =
+      Limits.Pi.map (fun _ => (encMapIsoA F N).hom) ≫
+        (encA (N.map F)).funMap (f : LA.Functions 1) := by
+  change inv (piComparison F fun _ : Fin 1 => ∐ sortObjA N) ≫
+    F.map ((encA N).funMap (f : LA.Functions 1)) ≫ (encMapIsoA F N).hom = _
+  rw [encA_funMap, encA_funMap, F.map_comp_assoc, inv_piComparison_comp_map_π_assoc,
+    Limits.Pi.map_π_assoc, encFunA_encMapIsoA]
+
 theorem encMapIsoA_sort (s : ASort) :
     sortSubA ((encA N).map F) s ≤ (Subobject.pullback
         (Limits.Pi.map fun _ : Fin 1 => (encMapIsoA F N).hom)).obj
-          (sortSubA (encA (mapA F N)) s) ∧
-      sortSubA (encA (mapA F N)) s ≤ (Subobject.pullback
+          (sortSubA (encA (N.map F)) s) ∧
+      sortSubA (encA (N.map F)) s ≤ (Subobject.pullback
         (Limits.Pi.map fun _ : Fin 1 => (encMapIsoA F N).inv)).obj (sortSubA ((encA N).map F) s) :=
   le_pullback_piMap_of_iso (encMapIsoA F N)
     (mapSortIsoA F (encA N) s ≪≫ F.mapIso (encSortIsoA N s) ≪≫ mapSortObjIsoA F N s ≪≫
-      (encSortIsoA (mapA F N) s).symm) (by
-    rw [← mapSortIsoA_hom_comp F (encA N) s, ← encSortIsoA_hom_comp (mapA F N) s]
+      (encSortIsoA (N.map F) s).symm) (by
+    rw [← mapSortIsoA_hom_comp F (encA N) s, ← encSortIsoA_hom_comp (N.map F) s]
     simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Category.assoc,
       Iso.inv_hom_id_assoc]
     rw [← encSortIsoA_hom_comp N s, F.map_comp_assoc, map_ι_toPowOne_encMapIsoA])
 
 /-- **Encoding commutes with inverse images**, for `𝕋_A`. -/
-theorem encA_map : ((encA N).map F).Isomorphic (encA (mapA F N)) := by
+theorem encA_map : ((encA N).map F).Isomorphic (encA (N.map F)) := by
   refine ⟨encMapIsoA F N, ⟨fun f => ?_, fun R => ?_⟩, ⟨fun f => ?_, fun R => ?_⟩⟩
   · cases f <;> exact encMapIsoA_funMap F N _
   · cases R with | is s => exact (encMapIsoA_sort F N s).1
@@ -136,82 +138,85 @@ section B
 variable (N : Categorical.PreModelB (Sheaf J Type))
 
 /-- The image of the sort `s` is the sort `s` of the image. -/
-def mapSortObjIsoB : (s : BSort) → (F.obj (sortObjB N s) ≅ sortObjB (mapB F N) s)
+def mapSortObjIsoB : (s : BSort) → (F.obj (sortObjB N s) ≅ sortObjB (N.map F) s)
   | .part => Iso.refl _
   | .mat => Iso.refl _
   | .str => Iso.refl _
   | .re => Iso.refl _
 
+omit [F.IsLeftAdjoint] in
 @[reassoc]
 theorem mapSortObjIsoB_attr (f : BFunc 1) :
     (mapSortObjIsoB F N f.source).inv ≫ F.map (attrHomB N f) ≫
-        (mapSortObjIsoB F N f.target).hom = attrHomB (mapB F N) f := by
+        (mapSortObjIsoB F N f.target).hom = attrHomB (N.map F) f := by
   cases f <;> exact (Category.id_comp _).trans (Category.comp_id _)
 
 /-- The image of the coproduct of the sorts is the coproduct of the images of the sorts. -/
-noncomputable def encMapIsoB : F.obj (∐ sortObjB N) ≅ ∐ sortObjB (mapB F N) :=
+noncomputable def encMapIsoB : F.obj (∐ sortObjB N) ≅ ∐ sortObjB (N.map F) :=
   (asIso (sigmaComparison F (sortObjB N))).symm ≪≫ Sigma.mapIso (mapSortObjIsoB F N)
 
 @[reassoc]
 theorem map_ι_encMapIsoB_hom (s : BSort) :
     F.map (Sigma.ι (sortObjB N) s) ≫ (encMapIsoB F N).hom =
-      (mapSortObjIsoB F N s).hom ≫ Sigma.ι (sortObjB (mapB F N)) s := by
+      (mapSortObjIsoB F N s).hom ≫ Sigma.ι (sortObjB (N.map F)) s := by
   simp [encMapIsoB]
 
 @[reassoc]
 theorem ι_encMapIsoB_inv (s : BSort) :
-    Sigma.ι (sortObjB (mapB F N)) s ≫ (encMapIsoB F N).inv =
+    Sigma.ι (sortObjB (N.map F)) s ≫ (encMapIsoB F N).inv =
       (mapSortObjIsoB F N s).inv ≫ F.map (Sigma.ι (sortObjB N) s) :=
   (Iso.comp_inv_eq _).2 (by rw [Category.assoc, map_ι_encMapIsoB_hom, Iso.inv_hom_id_assoc])
 
 theorem encFunB_encMapIsoB (f : BFunc 1) :
     F.map (encFunB N f) ≫ (encMapIsoB F N).hom =
-      (encMapIsoB F N).hom ≫ encFunB (mapB F N) f := by
+      (encMapIsoB F N).hom ≫ encFunB (N.map F) f := by
   rw [← cancel_epi (encMapIsoB F N).inv, Iso.inv_hom_id_assoc]
   refine Sigma.hom_ext _ _ fun s => ?_
   rw [ι_encMapIsoB_inv_assoc, ← F.map_comp_assoc]
   by_cases hs : s = f.source
   · subst hs
     rw [ι_encFunB_source N f, F.map_comp_assoc, map_ι_encMapIsoB_hom,
-      ι_encFunB_source (mapB F N) f, mapSortObjIsoB_attr_assoc]
+      ι_encFunB_source (N.map F) f, mapSortObjIsoB_attr_assoc]
   · rw [ι_encFunB_of_ne N f hs, map_ι_encMapIsoB_hom, Iso.inv_hom_id_assoc,
-      ι_encFunB_of_ne (mapB F N) f hs]
-
-theorem encMapIsoB_funMap (f : BFunc 1) :
-    ((encB N).map F).funMap (f : LB.Functions 1) ≫ (encMapIsoB F N).hom =
-      Limits.Pi.map (fun _ => (encMapIsoB F N).hom) ≫
-        (encB (mapB F N)).funMap (f : LB.Functions 1) := by
-  change inv (piComparison F fun _ : Fin 1 => ∐ sortObjB N) ≫
-    F.map ((encB N).funMap (f : LB.Functions 1)) ≫ (encMapIsoB F N).hom = _
-  rw [encB_funMap, encB_funMap, F.map_comp_assoc, inv_piComparison_comp_map_π_assoc,
-    Limits.Pi.map_π_assoc, encFunB_encMapIsoB]
+      ι_encFunB_of_ne (N.map F) f hs]
 
 theorem map_ι_toPowOne_encMapIsoB (s : BSort) :
     F.map (Sigma.ι (sortObjB N) s ≫ toPowOne _) ≫
         (piComparison F fun _ : Fin 1 => ∐ sortObjB N) ≫
           Limits.Pi.map (fun _ => (encMapIsoB F N).hom) =
-      (mapSortObjIsoB F N s).hom ≫ Sigma.ι (sortObjB (mapB F N)) s ≫ toPowOne _ := by
+      (mapSortObjIsoB F N s).hom ≫ Sigma.ι (sortObjB (N.map F)) s ≫ toPowOne _ := by
   refine pow_one_ext ?_
   simp only [Category.assoc, Limits.Pi.map_π, piComparison_comp_π_assoc]
   rw [← F.map_comp_assoc]
   simp only [Category.assoc, toPowOne_comp_π, Category.comp_id, map_ι_encMapIsoB_hom]
 
+variable [PreservesFiniteLimits F]
+
+theorem encMapIsoB_funMap (f : BFunc 1) :
+    ((encB N).map F).funMap (f : LB.Functions 1) ≫ (encMapIsoB F N).hom =
+      Limits.Pi.map (fun _ => (encMapIsoB F N).hom) ≫
+        (encB (N.map F)).funMap (f : LB.Functions 1) := by
+  change inv (piComparison F fun _ : Fin 1 => ∐ sortObjB N) ≫
+    F.map ((encB N).funMap (f : LB.Functions 1)) ≫ (encMapIsoB F N).hom = _
+  rw [encB_funMap, encB_funMap, F.map_comp_assoc, inv_piComparison_comp_map_π_assoc,
+    Limits.Pi.map_π_assoc, encFunB_encMapIsoB]
+
 theorem encMapIsoB_sort (s : BSort) :
     sortSubB ((encB N).map F) s ≤ (Subobject.pullback
         (Limits.Pi.map fun _ : Fin 1 => (encMapIsoB F N).hom)).obj
-          (sortSubB (encB (mapB F N)) s) ∧
-      sortSubB (encB (mapB F N)) s ≤ (Subobject.pullback
+          (sortSubB (encB (N.map F)) s) ∧
+      sortSubB (encB (N.map F)) s ≤ (Subobject.pullback
         (Limits.Pi.map fun _ : Fin 1 => (encMapIsoB F N).inv)).obj (sortSubB ((encB N).map F) s) :=
   le_pullback_piMap_of_iso (encMapIsoB F N)
     (mapSortIsoB F (encB N) s ≪≫ F.mapIso (encSortIsoB N s) ≪≫ mapSortObjIsoB F N s ≪≫
-      (encSortIsoB (mapB F N) s).symm) (by
-    rw [← mapSortIsoB_hom_comp F (encB N) s, ← encSortIsoB_hom_comp (mapB F N) s]
+      (encSortIsoB (N.map F) s).symm) (by
+    rw [← mapSortIsoB_hom_comp F (encB N) s, ← encSortIsoB_hom_comp (N.map F) s]
     simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Category.assoc,
       Iso.inv_hom_id_assoc]
     rw [← encSortIsoB_hom_comp N s, F.map_comp_assoc, map_ι_toPowOne_encMapIsoB])
 
 /-- **Encoding commutes with inverse images**, for `𝕋_B`. -/
-theorem encB_map : ((encB N).map F).Isomorphic (encB (mapB F N)) := by
+theorem encB_map : ((encB N).map F).Isomorphic (encB (N.map F)) := by
   refine ⟨encMapIsoB F N, ⟨fun f => ?_, fun R => ?_⟩, ⟨fun f => ?_, fun R => ?_⟩⟩
   · cases f <;> exact encMapIsoB_funMap F N _
   · cases R with | is s => exact (encMapIsoB_sort F N s).1
@@ -219,21 +224,6 @@ theorem encB_map : ((encB N).map F).Isomorphic (encB (mapB F N)) := by
   · cases R with | is s => exact (encMapIsoB_sort F N s).2
 
 end B
-
-/-- The image of a many-sorted model of `𝕋_B` under the inverse image of a geometric morphism:
-`F` preserves monomorphisms, and epimorphisms, which are effective in a topos of sheaves. -/
-noncomputable def mapModelB (Y : Categorical.ModelB (Sheaf J Type)) :
-    Categorical.ModelB (Sheaf K Type) where
-  toPreModelB := mapB F Y.toPreModelB
-  desig_mono := by
-    haveI := Y.desig_mono
-    show Mono (F.map Y.toPreModelB.desig)
-    infer_instance
-  partMat_effectiveEpi := by
-    haveI := Y.partMat_effectiveEpi
-    show EffectiveEpi (F.map Y.toPreModelB.partMat)
-    have : IsRegularEpi (F.map Y.toPreModelB.partMat) := IsRegularEpiCategory.regularEpiOfEpi _
-    infer_instance
 
 end EncMap
 
@@ -294,9 +284,9 @@ def trivialA {E : Type*} [Category E] (X : E) : Categorical.PreModelA E where
 
 theorem isModel_encB_modelB (Y : Categorical.ModelB (Sheaf K Type)) :
     (encB Y.toPreModelB).IsModel TB := by
-  haveI := Y.desig_mono
-  haveI := Y.partMat_effectiveEpi
-  haveI : StrongEpi Y.toPreModelB.partMat := strongEpi_of_epi _
+  have := Y.desig_mono
+  have := Y.partMat_effectiveEpi
+  have : StrongEpi Y.toPreModelB.partMat := strongEpi_of_epi _
   exact isModel_encB _
 
 /-- Decoding the encoding of a many-sorted model of `𝕋_B`. -/
@@ -314,8 +304,8 @@ noncomputable def trAB (M : CatStructure LA (Sheaf K Type)) : CatStructure LB (S
   else encB (trivialB M.carrier)
 
 theorem trAB_of_isModel {M : CatStructure LA (Sheaf K Type)} (h : M.IsModel TA) :
-    trAB K M = encB (liftB (decodeModelA M h)).toPreModelB :=
-  dif_pos h
+    trAB K M = encB (liftB (decodeModelA M h)).toPreModelB := by
+  simp [trAB, h]
 
 open Classical in
 /-- The translation from `𝕋_B` to `𝕋_A`: decode, flatten, encode. -/
@@ -324,8 +314,8 @@ noncomputable def trBA (P : CatStructure LB (Sheaf K Type)) : CatStructure LA (S
   else encA (trivialA P.carrier)
 
 theorem trBA_of_isModel {P : CatStructure LB (Sheaf K Type)} (h : P.IsModel TB) :
-    trBA K P = encA (Categorical.flatten.obj (decodeModelB P h)).toPreModelA :=
-  dif_pos h
+    trBA K P = encA (Categorical.flatten.obj (decodeModelB P h)).toPreModelA := by
+  simp [trBA, h]
 
 end Translations
 
@@ -339,14 +329,15 @@ noncomputable def transAB : SheafTranslation TA TB where
     have hN := hMN.isModel hM
     rw [trAB_of_isModel K hM, trAB_of_isModel K hN]
     obtain ⟨e⟩ := decodeA_congr (isModel_TAPre hM) (isModel_TAPre hN) hMN
-    exact encB_congr (liftBIso (liftB_flatten (decodeModelA M hM) ≪≫ e))
-  map K K' F M hM := by
+    exact encB_congr
+      (liftBIso (X := decodeModelA N hN) (liftB_flatten (decodeModelA M hM) ≪≫ e))
+  map K K' F _ _ M hM := by
     have hMF : (M.map F).IsModel TA := hM.map F
     rw [trAB_of_isModel K hM, trAB_of_isModel K' hMF]
     refine (encB_map F _).trans (encB_congr ?_)
-    exact liftBIso (Y := mapModelB F (liftB (decodeModelA M hM)))
-      (flattenMapBIso F (liftB (decodeModelA M hM)).toPreModelB ≪≫
-        mapAIso F (liftB_flatten (decodeModelA M hM)) ≪≫
+    exact liftBIso (Y := (liftB (decodeModelA M hM)).map F)
+      (Categorical.PreModelB.flattenMapIso F (liftB (decodeModelA M hM)).toPreModelB ≪≫
+        (Categorical.PreModelA.mapFunctor F).mapIso (liftB_flatten (decodeModelA M hM)) ≪≫
         (decodeA_map F M (isModel_TAPre hM)).symm)
 
 /-- **The translation from `𝕋_B` to `𝕋_A`**, natural in the topos. -/
@@ -360,11 +351,12 @@ noncomputable def transBA : SheafTranslation TB TA where
     rw [trBA_of_isModel K hP, trBA_of_isModel K hQ]
     obtain ⟨e⟩ := decodeB_congr hP hQ hPQ
     exact encA_congr (flattenIso e)
-  map K K' F P hP := by
+  map K K' F _ _ P hP := by
     have hPF : (P.map F).IsModel TB := hP.map F
     rw [trBA_of_isModel K hP, trBA_of_isModel K' hPF]
     exact (encA_map F _).trans
-      (encA_congr ((flattenMapBIso F _).symm ≪≫ flattenIso (decodeB_map F P hP).symm))
+      (encA_congr ((Categorical.PreModelB.flattenMapIso F _).symm ≪≫
+        flattenIso (decodeB_map F P hP).symm))
 
 /-- Going from `𝕋_A` to `𝕋_B` and back gives the model back. -/
 theorem transAB_isInverse : transAB.IsInverse transBA := by
