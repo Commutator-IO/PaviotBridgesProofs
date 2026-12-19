@@ -26,3 +26,4 @@ public import PaviotBridges.Hua.SBOM.RealDocs
 public import PaviotBridges.Hua.SBOM.Vex
 public import PaviotBridges.Hua.SBOM.VexBridge
 public import PaviotBridges.Hua.SBOM.Nginx2Root
+public import PaviotBridges.Hua.SBOM.Lock
