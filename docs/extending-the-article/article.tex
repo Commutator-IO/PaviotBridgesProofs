@@ -29,8 +29,8 @@ dependency of the flat schema is exactly the condition under which a flat model 
 normalised one, it is the weakest such condition, and, with the theories encoded in the
 geometric logic of the lean-pool library~\cite{leanpool}, it cuts out the largest subtopos of the
 classifying topos in which it holds. For the industrial case we formalise the axioms the article
-prints and find that its three obstructions are bridge axioms rather than consequences of the
-view theories, and that nine of its solver checks cannot be reconstructed from the text. A short
+prints and find that its three obstructions are bridge axioms, which the view theories do not
+imply, and that nine of its solver checks cannot be reconstructed from the text. A short
 section shows the restoring condition as an executable check on two public software bills of
 materials. All statements are proved in
 \url{https://github.com/Commutator-IO/PaviotBridgesProofs}; Lean names are in typewriter font.
@@ -67,8 +67,8 @@ full, faithful and essentially surjective (\lean{flatten\_isEquivalence}). The t
 the article's Appendix~A are explicit isomorphisms (\lean{flattenGranularizeIso},
 \lean{granularizeFlattenIso}).
 
-The proposition says the equivalence ``depends essentially'' on the three axioms. Each is
-needed, in a different way. Without the FD a flat model need not come from $\T_B$
+The proposition says the equivalence ``depends essentially'' on the three axioms, and
+removing each one breaks it differently. Without the FD a flat model need not come from $\T_B$
 (\lean{test4b\_no\_bridge}). Without injectivity of designations, flattening can break the FD
 (\lean{not\_fd\_flatten\_of\_not\_injective}). Without surjectivity, flattening still satisfies
 the FD and is still faithful, but two structures with different numbers of materials have the
@@ -80,7 +80,7 @@ same flattening (\lean{flatten\_eq\_of\_not\_surjective}).
 Appendix~A defines the density of a material as ``the density of any part with designation
 $d$''. This chooses an element, which is valid in sets but not as written in a topos. In an
 arbitrary category we read the axioms with generalised elements: injectivity becomes a
-monomorphism, surjectivity an effective epimorphism. The key step is then
+monomorphism, surjectivity an effective epimorphism. The main step is
 \lean{fd\_iff\_exists\_factor}: the FD holds exactly when the density factors through the image
 of the designation. If every morphism factors as an effective epimorphism followed by a
 monomorphism, flattening is an equivalence (\lean{Categorical.flatten\_isEquivalence}). Mathlib's
@@ -146,7 +146,7 @@ The two meet in tactics that bring solver techniques inside the proof assistant.
 \texttt{grind} tactic of Lean~4~\cite{grind2026} combines congruence closure, E-matching, case
 splitting and linear arithmetic, as SMT solvers do, and every success yields a kernel-checked
 proof. The \texttt{lean-smt} tactic~\cite{leansmt2025} calls an external SMT solver (cvc5) and
-reconstructs its proof in Lean. For the article studied here this suggests a division of labour.
+reconstructs its proof in Lean. For the article studied here this suggests dividing the work.
 The small industrial checks (B2, B5, C3, D5) are within reach of such tactics and would come with
 certified proofs instead of solver verdicts; we proved them by hand, and have not tried
 \texttt{grind} on them. Proposition~5.1, an equivalence of categories of models, is not a
@@ -182,15 +182,15 @@ and CycloneDX~\cite{cyclonedx}. Package attributes come from a component table k
 by package URL exactly when the package URL determines name, version and supplier
 (\lean{SpdxDoc.exists\_componentTable\_iff}); the proof instantiates the Part--Material lemma
 \lean{exists\_normalization\_iff}, with the package URL in the role of the designation. The
-mathematics is elementary; the interest is that the condition becomes a check one can run.
+mathematics is elementary; what it gives is a check one can run on real documents.
 
 We generated SPDX and CycloneDX documents with Syft for two public artefacts and compared them
 with a short script (\texttt{scripts/sbom\_compare.py}). For the Python package
 \texttt{requests}~2.34.2 the environment holds six packages; both formats list the same package
 URLs and the same four dependency edges, and the dependency holds
 (\lean{requestsDoc\_purlFD}). The nginx~1.27.3 image gives 151 Debian packages and 400 dependency
-edges, again identical in both formats, with no violation. The one finding concerns coverage,
-not consistency: \texttt{requests} makes its HTTPS connections through OpenSSL by way of
+edges, again identical in both formats, with no violation. The only discrepancy we found is
+in coverage: \texttt{requests} makes its HTTPS connections through OpenSSL by way of
 Python's \texttt{ssl} module, and no package of that name appears in its bill
 (\lean{requestsDoc\_not\_covers\_openssl}). The nginx image does list OpenSSL, as a native Debian
 build.
