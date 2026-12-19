@@ -6,6 +6,45 @@ Semantic Interoperability Across Lifecycle Bill-of-Materials Views*,
 [Mathlib](https://github.com/leanprover-community/mathlib4). The layout follows
 [mycaule/lean-verifications](https://github.com/mycaule/lean-verifications).
 
+## The idea in plain terms
+
+When two programs describe the same thing with different schemas, one can prove exactly when
+data passes from one to the other without loss. When that condition fails, the translation
+loses information silently.
+
+**For a data engineer.** Take a flat table `parts(part, material, density)` and a normalised pair
+`parts(id, material_id)`, `materials(id, density)`. Going from normalised to flat is a join and
+always works. Going from flat to normalised works only if each material has a single density:
+the functional dependency `material → density`, as in third normal form. The paper says that this
+dependency, no more and no less, makes the two schemas describe the same thing. This repository:
+
+- proves it in Lean for all data, where the paper ran Z3 on test cases;
+- shows what breaks when each assumption is dropped. Without unique designations, the join can
+  produce inconsistent rows. A material used by no part disappears from the flat view;
+- applies the same reasoning to software bills of materials. SPDX and CycloneDX are two schemas
+  of one object, and the proofs list what is lost between them, such as services or some
+  distinctions of the vulnerability (VEX) statements.
+
+**For a structural engineer.** In an IFC model each beam carries its profile (IPE 300) and
+steel grade (S355), with its area and yield strength copied onto the element. The analysis
+program has bars pointing to a section table and a material table. The model converts without
+error only if two members of the same grade have the same yield strength, and two members of the
+same profile have the same area. If one S355 beam says 355 MPa and another 345, the conversion
+must be refused, not rounded silently. The proofs show that:
+
+- this condition is sufficient and necessary;
+- once it holds, the Eurocode check (here the cross-section resistance in compression,
+  N ≤ A·f_y/γ_M0) gives the same verdict on the BIM model and on the analysis model;
+- some elements of the BIM model, such as cladding, have no analytical bar. This is not an
+  error, but it is an assumption of the conversion and has to be written down.
+
+On a portal frame in IPE 300 S355, a column at 1200 kN passes and at 2000 kN fails, in both
+models. Buckling and bending are not modelled yet.
+
+**Why it matters.** Such conversions are usually validated by tests on a few cases. Here they are
+proved correct for every input that meets the condition, and the assumptions are listed
+explicitly, in the spirit of a design calculation note that a machine has checked.
+
 ## What is checked
 
 The paper encodes data schemas as geometric theories and checks correspondences between them

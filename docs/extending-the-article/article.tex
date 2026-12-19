@@ -36,11 +36,12 @@
 \newcommand{\EB}[2]{\LL{Hua/Eurocode/Basic}{#1}{#2}}
 \newcommand{\ES}[2]{\LL{Hua/Eurocode/Steel}{#1}{#2}}
 \newcommand{\EP}[2]{\LL{Hua/Eurocode/PortalFrame}{#1}{#2}}
+\newcommand{\doi}[1]{doi:\href{https://doi.org/#1}{#1}}
 \newcommand{\T}{\mathbb{T}}
 \newcommand{\E}{\mathcal{E}}
 
-\title{Machine-checking ``Toposes as Bridges'':\\Proposition~5.1 beyond sets, the restoring
-axiom, and the solver checks}
+\title{Machine-checked interoperability between lifecycle views:\\a Lean verification of
+``Toposes as Bridges'', with applications to BIM and software bills of materials}
 \author{Michel Hua}
 \date{December 2026}
 
@@ -49,25 +50,70 @@ axiom, and the solver checks}
 \maketitle
 
 \begin{abstract}
-Paviot, Fortineau and Lamouri encode lifecycle bill-of-materials views as geometric theories and
-check the correspondences between them with Z3~\cite{paviot2026}. We machine-check the
-mathematical part of their article in Lean~4 with Mathlib~\cite{mathlib}. Their Proposition~5.1
-holds as an equivalence of categories of models in every category where morphisms factor as an
-effective epimorphism followed by a monomorphism, which covers sets and regular categories; the
-topos case reduces to the regularity of Grothendieck toposes, not yet in Mathlib. The functional
-dependency of the flat schema is exactly the condition under which a flat model comes from a
-normalised one, it is the weakest such condition, and, with the theories encoded in the
-geometric logic of the lean-pool library~\cite{leanpool}, it cuts out the largest subtopos of the
-classifying topos in which it holds. For the industrial case we formalise the axioms the article
-prints and find that its three obstructions are bridge axioms, which the view theories do not
-imply, and that nine of its solver checks cannot be reconstructed from the text. Two further
-sections carry the restoring condition to a steel portal frame, between its building information
-model and its structural analysis model with Eurocode cross-section checks, and to software bills
-of materials, between SPDX and CycloneDX and for their vulnerability statements. All statements are proved in
-\url{https://github.com/Commutator-IO/PaviotBridgesProofs}; Lean names are in typewriter font.
+Engineering, manufacturing and service teams describe the same product with different schemas,
+and the translations between them are usually validated by tests on a few examples. Paviot,
+Fortineau and Lamouri propose to describe each schema as a geometric theory and to check the
+translations with the Z3 solver~\cite{paviot2026}. We verify the mathematical part of their
+article with the Lean~4 proof assistant and the Mathlib library~\cite{mathlib}, so that each
+correspondence is proved for every possible dataset instead of tested on some. The central result
+is a data-quality condition: a flat parts table can be normalised into parts and materials
+without loss exactly when each material designation determines a single density, a functional
+dependency (FD). We prove that this condition is necessary and sufficient, that it is the weakest
+one that works, and that it remains valid in every regular category, which includes sets; the
+statement for classifying toposes is reduced to a standard fact. For the industrial case study we
+find that the three obstructions reported by the solver are assumptions of the encoding rather
+than consequences of the views, and that nine of the solver checks cannot be reconstructed from
+the text. We then apply the same condition to two other pairs of views: the building information
+model and the structural analysis model of a steel portal frame, where Eurocode cross-section
+checks give the same verdict on both sides, and the SPDX and CycloneDX formats of software bills
+of materials, including their vulnerability (VEX) statements. All statements are proved in a
+public repository, \url{https://github.com/Commutator-IO/PaviotBridgesProofs}.
 \end{abstract}
 
-\section{The article and what is checked}
+\noindent\textbf{Keywords:} semantic interoperability; bill of materials; building information
+modelling; software bill of materials; formal verification; proof assistant; Lean
+
+\section{Introduction}
+
+A product is described several times over its lifecycle: by the design office, by manufacturing,
+by maintenance, and in construction by the building information model and by the structural
+analysis program. Each description has its own schema, and data passes from one to the other
+through translations that are checked on examples. When a translation silently loses or
+contradicts information, the error appears downstream: a wrong material in a purchase order, a
+wrong yield strength in a design check, a missing component in a vulnerability report.
+
+Paviot, Fortineau and Lamouri~\cite{paviot2026} propose to state each schema as a logical theory
+and to verify the translations once and for all. Their checks are run with the Z3 solver on
+encodings that are not public. This article verifies their mathematical claims with a proof
+assistant, Lean~4, and applies the same method to two other engineering settings.
+
+\hua{The set-level core of the question is classical. In the relational model~\cite{codd1970}, a
+relation satisfying a functional dependency $X\to Y$ is the join of its projections on $XY$ and
+on $X$ with the remaining attributes~\cite{heath1971}, and lossless decompositions were
+characterised soon after~\cite{rissanen1977,aho1979}. A flat parts table normalises into parts
+and materials exactly in this way. Treating schemas as categories and translations between them
+as functors, with data migration that is correct by construction, is the programme of
+Spivak~\cite{spivak2012} and of the CQL tool~\cite{schultz2017}. What this article adds is a
+machine-checked verification of the claims of Paviot, Fortineau and Lamouri, including their
+categorical and topos-theoretic form, an analysis of their solver checks, and the transfer of the
+same condition to engineering checks on BIM and software bills of materials.} Its contributions
+are:
+\begin{enumerate}
+\item a machine-checked proof that the functional dependency of the flat schema is necessary and
+  sufficient for normalisation, the classical decomposition theorem in this setting, and that it
+  is the weakest such condition (Sections~\ref{sec:set} and~\ref{sec:cat});
+\item an extension of the main result from sets to regular categories, and its reduction for
+  classifying toposes (Sections~\ref{sec:cat} and~\ref{sec:topos});
+\item a reconstruction of the solver checks as theorems, which shows which ones follow from the
+  views and which ones are assumptions of the encoding (Sections~\ref{sec:solver}
+  and~\ref{sec:review});
+\item two applications: BIM to structural analysis for a steel portal frame with Eurocode checks
+  (Section~\ref{sec:eurocode}), and SPDX to CycloneDX for software bills of materials
+  (Section~\ref{sec:data}).
+\end{enumerate}
+Readers interested mainly in the applications can read Sections~\ref{sec:set},
+\ref{sec:eurocode} and~\ref{sec:data}; Sections~\ref{sec:cat} and~\ref{sec:topos} contain the
+category-theoretic extension and can be skipped.
 
 The central example of the article compares two schemas for the same parts. In the flat schema
 $\T_A$ every part carries a material designation and a density, subject to one axiom, the
@@ -139,7 +185,15 @@ module it imports. Green: the article's theories (\texttt{Paviot2026}); blue: th
 \section{Models in sets}
 \label{sec:set}
 
-Models of $\T_A$ and $\T_B$ in \texttt{Type} are many-sorted Lean structures; homomorphisms are
+\hua{Concretely, the flat schema is one table of parts, each row carrying its material
+designation and the material's density; the normalised schema splits it into a table of parts
+and a table of materials. A question about one schema, such as ``does every designation have a
+single density?'', has an answer on the other, ``is the material table well defined?''. The
+sections below check that this translation is exact: first for tables of sets, then in any
+category, then for the toposes of the article.}
+
+\hua{In database terms the result of this section is Heath's decomposition
+theorem~\cite{heath1971} for the schemas of the article.} Models of $\T_A$ and $\T_B$ in \texttt{Type} are many-sorted Lean structures; homomorphisms are
 families of maps commuting with every function symbol. Flattening a normalised model (composing
 the material map with designation and density) is a functor \PM{266}{flatten}, and
 \paviot{Lean proves it full, faithful and essentially surjective
@@ -234,7 +288,7 @@ certified proofs instead of solver verdicts; we proved them by hand, and have no
 \texttt{grind} on them. Proposition~5.1, an equivalence of categories of models, is not a
 statement a solver can take as input: it needs a proof assistant.
 
-\section{What the formalisation says about the text}
+\section{Findings on the original article}
 \label{sec:review}
 
 \begin{itemize}
@@ -368,6 +422,17 @@ cross-section checks only. A real column of this frame would be governed by flex
 are not derived from the frame's geometry. The example shows how a check moves from one view to
 the other, not that the frame is safe.
 
+\hua{\emph{Relation to practice.} In current tools the condition usually holds by construction.
+IFC attaches materials and profiles to members through relationships to shared definitions, and
+analysis programs reference a library of grades and sections instead of copying $f_y$ or $A$ onto
+each bar, so two members of the same grade cannot disagree. Rule-based model checking, studied
+since Eastman et al.~\cite{eastman2009} and classified by Solihin and Eastman~\cite{solihin2015},
+can test such consistency rules on a given model. The proof of this section is of a different
+kind: it shows, for every model, that when the rule passes the Eurocode check gives the same
+verdict on the BIM model and on the analysis model. It matters where attributes are copied onto
+members, as in a model exported and then edited by hand, or exchanged between tools that do not
+share a library.}
+
 \section{Software bills of materials}
 \label{sec:data}
 
@@ -454,9 +519,28 @@ in the other direction the four SPDX statuses come back without loss
 (\VB{172}{statusOf\_fromSpdx}).} The translation of states is a choice of this note; neither
 specification fixes one.
 
-\section{Perspectives}
+\section{Discussion and limitations}
 
-Several directions came up while doing this work; none of them is a result here. The declaration
+\hua{The two applications are elementary as mathematics. Both use the same lemma, the FD read on
+a new pair of views, together with arithmetic or finite case analysis. What the formalisation
+adds is that each assumption of an encoding is stated explicitly: services dropped by SPDX,
+cladding with no analytical bar, a translation of VEX states that neither standard fixes. Each
+such assumption can then be argued with, and checked again when a standard changes.}
+
+\hua{\emph{Practical use.} For an engineer the result reduces to a check that can run before
+any conversion: group the rows by designation and verify that the dependent attributes agree.
+The proofs then guarantee that the converted model carries the same information and that checks
+such as the Eurocode cross-section resistance give the same verdict on both sides. What they
+cannot guarantee is that the encoding matches the standard: the encodings of IFC, SPDX and
+CycloneDX used here cover a few attributes each, chosen by hand, and the loads of the portal frame
+are illustrative.}
+
+\hua{\emph{Cost.} Writing the proofs requires familiarity with Lean and Mathlib. The proofs of
+the applications are short, because they reuse one lemma; the category-theoretic extension is the
+expensive part, and the equivalence of the classifying toposes is not yet proved.}
+
+\emph{Future work.} Several directions came up while doing this work; none of them is a result
+here. The declaration
 of performance of construction products (Regulation (EU) No~305/2011, Annex~III~\cite{cpr2011})
 plays the role for components that a component proof plays for software, and the portal frame
 calls for the member checks that are missing (buckling, bending, combined actions).
@@ -465,12 +549,50 @@ verified in Lean, and bond graphs have been formalised in HOL Light~\cite{qasim2
 natural places to ask the transfer question of the article. These are tracked as open issues in
 the repository.
 
-\paragraph{Acknowledgement.} The Lean code and this note were written with the help of a language
-model (Claude, Anthropic); the author has read and checked them.
+\section{Conclusion}
+
+\hua{The condition that makes two lifecycle views interchangeable can be stated in a sentence and
+proved once for all data. For the parts and materials of Paviot, Fortineau and Lamouri it is a
+functional dependency; the same dependency governs the exchange between a BIM model and a
+structural analysis model, and between two formats of software bills of materials. A proof
+assistant makes that condition, and every assumption of the encoding, explicit and checkable.}
+
+\paragraph{Code availability.} The Lean sources, the statements checked by the comparator and the
+build instructions are at \url{https://github.com/Commutator-IO/PaviotBridgesProofs}, under the
+Apache~2.0 licence.
+
+\paragraph{Acknowledgements.} The author thanks Vasily Ilin for the resources made available in
+the lean-pool project~\cite{leanpool}, on which Section~\ref{sec:topos} builds, and Olivia Caramello for her time and for the
+discussions about her CSG project.
+
+\paragraph{Declaration of generative AI use.} During the preparation of this work the author used
+Claude (Anthropic) to write Lean code and to draft parts of the text. After using this tool, the
+author reviewed and edited the content as needed, checked every proof with the Lean kernel, and
+takes full responsibility for the content of the publication.
 
 \begin{thebibliography}{99}
 \bibitem{paviot2026} T.~Paviot, V.~Fortineau, S.~Lamouri, \emph{Toposes as Bridges for Verifying
 Semantic Interoperability Across Lifecycle Bill-of-Materials Views}, arXiv:2612.25357v1, 2026.
+\bibitem{codd1970} E.~F.~Codd, \emph{A relational model of data for large shared data banks},
+Communications of the ACM 13(6) (1970) 377--387, \doi{10.1145/362384.362685}.
+\bibitem{heath1971} I.~J.~Heath, \emph{Unacceptable file operations in a relational data base},
+Proceedings of the 1971 ACM SIGFIDET Workshop on Data Description, Access and Control, 1971,
+\doi{10.1145/1734714.1734717}.
+\bibitem{rissanen1977} J.~Rissanen, \emph{Independent components of relations}, ACM Transactions
+on Database Systems 2(4) (1977) 317--325, \doi{10.1145/320576.320580}.
+\bibitem{aho1979} A.~V.~Aho, C.~Beeri, J.~D.~Ullman, \emph{The theory of joins in relational
+databases}, ACM Transactions on Database Systems 4(3) (1979) 297--314,
+\doi{10.1145/320083.320091}.
+\bibitem{spivak2012} D.~I.~Spivak, \emph{Functorial data migration}, Information and Computation
+217 (2012) 31--51, \doi{10.1016/j.ic.2012.05.001}.
+\bibitem{schultz2017} P.~Schultz, R.~Wisnesky, \emph{Algebraic data integration}, Journal of
+Functional Programming 27 (2017), \doi{10.1017/S0956796817000168}.
+\bibitem{eastman2009} C.~Eastman, J.-M.~Lee, Y.-S.~Jeong, J.-K.~Lee, \emph{Automatic rule-based
+checking of building designs}, Automation in Construction 18(8) (2009) 1011--1033,
+\doi{10.1016/j.autcon.2009.07.002}.
+\bibitem{solihin2015} W.~Solihin, C.~Eastman, \emph{Classification of rules for automated BIM rule
+checking development}, Automation in Construction 53 (2015) 69--82,
+\doi{10.1016/j.autcon.2015.03.003}.
 \bibitem{mathlib} The mathlib Community, \emph{The Lean mathematical library}, CPP 2020,
 doi:10.1145/3372885.3373824.
 \bibitem{leanpool} LeanPool, \emph{Topos-theoretic bridges for presheaf topoi} and
