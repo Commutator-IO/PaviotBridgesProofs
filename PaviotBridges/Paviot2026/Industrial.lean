@@ -147,8 +147,7 @@ variable (C : BridgeMS M S)
 /-- **C3 (unsat), the repairable obstruction.** No manufactured item is bridged to a
 non-repairable unit. It is axiom C5. -/
 theorem suIsRepairable_ne_false (mi : M.ManufItem) : S.suIsRepairable (C.α mi) ≠ false := by
-  rw [C.c5]
-  exact Bool.true_ne_false
+  simp [C.c5]
 
 /-- Every bridged unit has a maintenance task, as (2) requires. -/
 theorem exists_maintTask (mi : M.ManufItem) : ∃ mt, S.mtSuRef mt = C.α mi :=

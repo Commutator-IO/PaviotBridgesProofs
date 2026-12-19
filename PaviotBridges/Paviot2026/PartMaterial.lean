@@ -243,13 +243,9 @@ def Hom.flatten {M M' : PreModelB} (f : Hom M M') : PreModelA.Hom M.flatten M'.f
   re := f.re
   pid := f.pid
   pname := f.pname
-  matDesig := fun p ↦ by
-    change M'.desig (M'.partMat (f.part p)) = f.str (M.desig (M.partMat p))
-    rw [f.partMat, f.desig]
+  matDesig := fun p ↦ (congrArg M'.desig (f.partMat p)).trans (f.desig (M.partMat p))
   manuf := f.manuf
-  matDensity := fun p ↦ by
-    change M'.dens (M'.partMat (f.part p)) = f.re (M.dens (M.partMat p))
-    rw [f.partMat, f.dens]
+  matDensity := fun p ↦ (congrArg M'.dens (f.partMat p)).trans (f.dens (M.partMat p))
   mass := f.mass
 
 end PreModelB
@@ -270,6 +266,8 @@ def ModelB.flattenObj (M : ModelB) : ModelA where
 def flatten : ModelB ⥤ ModelA where
   obj := ModelB.flattenObj
   map f := PreModelB.Hom.flatten f
+  map_id _ := rfl
+  map_comp _ _ := rfl
 
 namespace ModelA
 
@@ -476,7 +474,8 @@ theorem exists_iso_flatten_iff (N : PreModelA) :
     exact PreModelA.FD.of_iso e.symm (M.toPreModelB.fd_flatten M.inj)
   · intro h
     let N₀ : ModelA := ⟨N, h⟩
-    exact ⟨N₀.granularize, ⟨flattenGranularizeIso N₀⟩⟩
+    let e := flattenGranularizeIso N₀
+    exact ⟨N₀.granularize, ⟨⟨e.hom, e.inv, e.hom_inv_id, e.inv_hom_id⟩⟩⟩
 
 /-- The paper's example of an FD violation (Section 5.2.2, Test 4a): two parts with the same
 designation and different densities. -/
@@ -559,9 +558,11 @@ theorem flatten_eq_of_not_surjective :
       Function.Surjective surjCounterexample₀.partMat ∧
       surjCounterexample.flatten = surjCounterexample₀.flatten ∧
       IsEmpty (surjCounterexample.Mat ≃ surjCounterexample₀.Mat) :=
-  ⟨fun _ _ h ↦ h, fun h ↦ by simpa using (h true).choose_spec,
+  ⟨fun _ _ h ↦ h, fun h ↦ by
+    obtain ⟨_, hp⟩ := h true
+    exact Bool.false_ne_true hp,
     fun _ _ _ ↦ rfl, fun _ ↦ ⟨(), rfl⟩, rfl,
-    ⟨fun e ↦ Bool.false_ne_true (e.injective (Subsingleton.elim _ _))⟩⟩
+    ⟨fun e ↦ Bool.false_ne_true (e.injective (@Subsingleton.elim Unit _ _ _))⟩⟩
 
 /-! ## Proposition 5.1 for one part sort, without structures -/
 
