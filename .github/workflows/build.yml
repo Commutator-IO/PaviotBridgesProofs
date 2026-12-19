@@ -1,0 +1,37 @@
+# Build on a GitHub-hosted runner. The library needs Mathlib alone, whose compiled cache
+# `lean-action` fetches, so a run takes minutes.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    concurrency:
+      group: build-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      # Installs elan and the toolchain of lean-toolchain and fetches Mathlib's cache.
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+      - name: Build
+        run: lake build --log-level=warning
+      - name: Check axioms
+        run: lake env lean --run scripts/CheckAxioms.lean PaviotBridges PaviotBridges
+      - name: Build Challenge and Solution
+        run: lake build Challenge Solution
+      - name: Comparator (Challenge against Solution)
+        run: |
+          sudo apt-get install -y -q bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          lake comparator

@@ -1,0 +1,10 @@
+/-
+Copyright (c) 2026 Michel Hua. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Michel Hua
+-/
+module
+
+public import PaviotBridges.Paviot2026.PartMaterial
+public import PaviotBridges.Paviot2026.PedagogicalChecks
+public import PaviotBridges.Paviot2026.Industrial
