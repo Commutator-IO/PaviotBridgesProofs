@@ -208,11 +208,13 @@ comparator checks (\texttt{Challenge.lean}) import Mathlib alone.
 \node[hu] (ep) at (0.4,5.4) {\texttt{Eurocode.PortalFrame}};
 \node[hu] (sr) at (3.4,4.4) {\texttt{SBOM.Requests}};
 \node[hu] (vb) at (5.8,5.4) {\texttt{SBOM.VexBridge}};
+\node[hu] (pa) at (-2.4,4.7) {\texttt{Process.Alkylation}};
 \draw[->] (cl) -- (pm); \draw[->] (cl) -- (lp); \draw[->] (cm) -- (cl);
 \draw[->] (cl.north east) .. controls (-3.0,3.65) and (2.0,3.65) .. (ct.north);
 \draw[->] (pc) -- (pm); \draw[->] (eb) -- (pm); \draw[->] (sb) -- (pm);
 \draw[->] (es) -- (eb); \draw[->] (ep) -- (es);
 \draw[->] (sr) -- (sb); \draw[->] (sr) -- (sv); \draw[->] (vb) -- (sv);
+\draw[->] (pa.south) .. controls (-2.2,3.6) and (-1.9,2.4) .. (pm.north);
 \end{tikzpicture}
 \caption{Lean modules of the repository and their imports, an arrow going from a module to a
 module it imports. Green: the article's theories (\texttt{Paviot2026}); blue: the extensions
@@ -637,7 +639,7 @@ apart therefore has no formula-keyed table. Here it is the tertiary carbon of is
 carbon bonded to three others where the reaction takes place: in a stream with an isobutane line
 and an n-butane line, no table keyed injectively by formula carries
 it.\footnote{\AK{145}{not\_exists\_formulaTable\_tertiary}.} A bill of materials merged by formula
-keeps the material balance and loses the distinction between the reactant and the diluent.
+(Figure~\ref{fig:alkylation}) keeps the material balance and loses the distinction between the reactant and the diluent.
 Process simulators avoid the problem by construction: in the CAPE-OPEN interface standard a
 compound is keyed by an identifier of its own, and its CAS registry number and chemical formula
 are constant properties of it~\cite[\S7.5.2]{capeopen}, so the dependency component~$\to$~formula
@@ -647,6 +649,41 @@ point~\cite[p.~453]{plazas2012}; such a representation can carry a material bala
 isomers. The
 same key works for one attribute and fails for another, so a check names the attribute along
 with the key.}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=stealth,
+  t/.style={draw=penHua,rounded corners,inner sep=3pt,fill=white,text=black}]
+\node[t] (bom) at (-0.6,0) {\begin{tabular}{@{}lll@{}}
+\multicolumn{3}{@{}l}{\textbf{feed}}\\
+component & formula & role\\\hline
+isobutane & C$_4$H$_{10}$ & reactant\\
+n-butane & C$_4$H$_{10}$ & inert\\
+1-butene & C$_4$H$_8$ & reactant
+\end{tabular}};
+\node[t] (byc) at (7.6,1.3) {\begin{tabular}{@{}llll@{}}
+\multicolumn{4}{@{}l}{\textbf{keyed by component}}\\
+component & formula & $M$ & tertiary C\\\hline
+isobutane & C$_4$H$_{10}$ & 58.12 & yes\\
+n-butane & C$_4$H$_{10}$ & 58.12 & no\\
+1-butene & C$_4$H$_8$ & 56.11 & no
+\end{tabular}};
+\node[t] (byf) at (7.6,-1.5) {\begin{tabular}{@{}lll@{}}
+\multicolumn{3}{@{}l}{\textbf{keyed by formula}}\\
+formula & $M$ & tertiary C\\\hline
+C$_4$H$_{10}$ & 58.12 & \textcolor{red}{yes \emph{and} no}\\
+C$_4$H$_8$ & 56.11 & no
+\end{tabular}};
+\draw[->,penHua] ([yshift=4pt]bom.east) -- node[above,sloped,pos=0.45,text=black] {every attribute} (byc.west);
+\draw[->,penHua] ([yshift=-4pt]bom.east) -- node[below,sloped,pos=0.45,text=black] {$M$ only} (byf.west);
+\end{tikzpicture}
+\caption{The alkylation feed normalised in two ways. Keyed by component, every attribute has a
+table. Keyed by formula, the molar mass $M$ (g/mol) still does, since it depends on the formula
+alone; the tertiary carbon does not, because the two butanes share
+$\mathrm{C_4H_{10}}$ (\texttt{exists\_formulaTable\_molarMass},
+\texttt{not\_exists\_formulaTable\_tertiary}).}
+\label{fig:alkylation}
+\end{figure}
 
 \hua{\texttt{fdcheck} runs both checks on a CSV bill with a \texttt{formula} column: with
 \texttt{-{}-balance} it sums the stoichiometric coefficients times the atoms of each element, and the
