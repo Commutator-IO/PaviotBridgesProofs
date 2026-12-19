@@ -171,7 +171,8 @@ theorem elements_conserved {S E : Type} [Fintype S] (n : S → E → ℕ) (ν : 
     have h1 : HasDerivAt (fun t ↦ ∑ s, c t s * (n s e : ℝ))
         (∑ s, (ν s : ℝ) * r t * (n s e : ℝ)) t :=
       (HasDerivAt.sum (u := Finset.univ) fun s _ ↦ (hc s t).mul_const (n s e : ℝ))
-        |>.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x ↦ (Finset.sum_apply x _ _).symm)
+        |>.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x ↦
+          (Finset.sum_apply x Finset.univ fun s y ↦ c y s * (n s e : ℝ)).symm)
     have he := congrArg (fun z : ℤ ↦ (z : ℝ)) (h e)
     push_cast at he
     have h2 : ∑ s, (ν s : ℝ) * r t * (n s e : ℝ) = 0 := by
