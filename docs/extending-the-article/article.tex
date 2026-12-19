@@ -533,41 +533,58 @@ same value in the other.}
 \section{A refinery stream}
 \label{sec:process}
 
-\hua{The same condition appears in process engineering, where a stream is described by a bill of
-materials whose lines are components with their fractions. Alkylation units of oil refineries
-combine isobutane with butenes into a branched octane for gasoline; with 1-butene and
-2,2,4-trimethylpentane (isooctane) the overall reaction is
+\hua{In process engineering a stream is a bill of materials whose lines are components with
+their fractions. Alkylation units of oil refineries combine isobutane with butenes into a
+branched octane for gasoline; with 1-butene and isooctane the reaction is
 \[
   \mathrm{i\text{-}C_4H_{10}} + \mathrm{C_4H_8} \longrightarrow \mathrm{C_8H_{18}},
 \]
-and the feed also carries n-butane, which does not react. A material balance needs the molecular
-formula of each line; the process needs to know which component it is.}
+and the feed also carries n-butane, which does not react. In the process of Prescott and
+Lewis~\cite{texaco1980} the reactor effluent goes to a deisobutanizer whose overhead isobutane
+returns to the reactor, then to a debutanizer whose overhead n-butane leaves the unit and whose
+bottoms are the alkylate (Figure~\ref{fig:unit}).}
 
-\hua{Two facts are proved in \texttt{Hua/Process/Alkylation}. The reaction balances carbon and
-hydrogen,\footnote{\AK{95}{alkylation\_balanced}.} and an element balance gives the mass balance
-for any atomic masses, by exchanging the two sums of $\sum_s \nu_s \sum_e n_{s,e}\, m_e$; the
-masses used are the conventional values of IUPAC, and nothing depends on
-them.\footnote{\AK{100}{mass\_balanced\_of\_balanced}, \AK{123}{alkylation\_mass\_balanced}.}}
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=stealth,
+  u/.style={draw=penHua,rounded corners,inner sep=4pt,fill=white,align=center,minimum height=1cm},
+  s/.style={->,penHua,thick}]
+\node[align=center] (feed) at (0,0) {feed\\i-C$_4$H$_{10}$, n-C$_4$H$_{10}$, C$_4$H$_8$};
+\node[u] (r) at (3.6,0) {reactor\\(acid)};
+\node[u] (dib) at (6.9,0) {deiso-\\butanizer};
+\node[u] (db) at (10.2,0) {debutanizer};
+\node (nb) at (10.2,1.6) {n-C$_4$H$_{10}$ out};
+\node (alk) at (12.9,0) {alkylate};
+\draw[s] (feed) -- (r);
+\draw[s] (r) -- (dib);
+\draw[s] (dib) -- node[above] {bottoms} (db);
+\draw[s] (db) -- (nb);
+\draw[s] (db) -- (alk);
+\draw[s] (dib.north) -- ++(0,0.8) -| node[pos=0.25,above] {i-C$_4$H$_{10}$ recycle} (r.north);
+\end{tikzpicture}
+\caption{The stages of an alkylation unit, after~\cite{texaco1980}. Only the reactor changes the
+composition; the deisobutanizer separates the two butanes, which share the formula
+$\mathrm{C_4H_{10}}$.}
+\label{fig:unit}
+\end{figure}
 
-\hua{The bridge is again the functional dependency, with the formula in the role of the material
-designation. The molar mass of a line depends on its formula alone, so it comes from a table keyed
-injectively by formula.\footnote{\AK{136}{exists\_formulaTable\_molarMass}.} The formula does not
-determine the component: isobutane and n-butane are both
-$\mathrm{C_4H_{10}}$.\footnote{\AK{132}{formula\_not\_injective}.} A property that tells isomers
-apart therefore has no formula-keyed table. Here it is the tertiary carbon of isobutane, the
-carbon bonded to three others where the reaction takes place: in a stream with an isobutane line
-and an n-butane line, no table keyed injectively by formula carries
-it.\footnote{\AK{145}{not\_exists\_formulaTable\_tertiary}.} A bill of materials merged by formula
-(Figure~\ref{fig:alkylation}) keeps the material balance and loses the distinction between the reactant and the diluent.
-Process simulators avoid the problem by construction: in the CAPE-OPEN interface standard a
-compound is keyed by an identifier of its own, and its CAS registry number and chemical formula
-are constant properties of it~\cite[\S7.5.2]{capeopen}, so the dependency component~$\to$~formula
-holds and the formula is never a key. The loss comes back where species are lumped: petroleum
-fractions are broken down into pseudo-components, each defined mainly by a normal boiling
-point~\cite[p.~453]{plazas2012}; such a representation can carry a material balance, not the
-isomers. The
-same key works for one attribute and fails for another, so a check names the attribute along
-with the key.}
+\hua{\emph{Balances.} The reaction balances carbon and hydrogen,\footnote{\AK{95}{alkylation\_balanced}.}
+and an element balance gives the mass balance for any atomic masses, by exchanging the sums of
+$\sum_s \nu_s \sum_e n_{s,e}\, m_e$.\footnote{\AK{100}{mass\_balanced\_of\_balanced}, \AK{123}{alkylation\_mass\_balanced}.}
+Only the reactor changes the composition, so the balance of the unit is the sum of those of its
+stages and the recycle cancels.\footnote{\AK{242}{flowsheet\_balanced}, \AK{268}{alkylation\_unit\_balanced}.}}
+
+\hua{\emph{Keys.} The bridge is again the functional dependency, with the formula as the
+designation. The molar mass depends on the formula alone, so it has a table keyed by
+formula;\footnote{\AK{136}{exists\_formulaTable\_molarMass}.} but isobutane and n-butane are both
+$\mathrm{C_4H_{10}}$,\footnote{\AK{132}{formula\_not\_injective}.} so no attribute that tells them
+apart has one: neither the tertiary carbon where the reaction takes place nor the stream the
+deisobutanizer sends them to\footnote{\AK{145}{not\_exists\_formulaTable\_tertiary}, \AK{277}{not\_exists\_formulaTable\_of\_ne}.}
+(Figure~\ref{fig:alkylation}). A bill merged by formula keeps the balance and cannot feed the
+unit. Simulators avoid this by construction: in CAPE-OPEN a compound has an identifier of its
+own, of which formula and CAS number are properties~\cite[\S7.5.2]{capeopen}. The loss returns
+where species are lumped, as petroleum fractions are into pseudo-components defined mainly by a
+boiling point~\cite[p.~453]{plazas2012}.}
 
 \begin{figure}[ht]
 \centering
@@ -604,61 +621,16 @@ $\mathrm{C_4H_{10}}$ (\texttt{exists\_formulaTable\_molarMass},
 \label{fig:alkylation}
 \end{figure}
 
-\hua{\texttt{fdcheck} runs both checks on a CSV bill with a \texttt{formula} column: with
-\texttt{-{}-balance} it sums the stoichiometric coefficients times the atoms of each element, and the
-functional dependency \texttt{formula}~$\to$~\texttt{component} reports the two butanes. On the
-feed of the repository the balance passes and the dependency fails, as the theorems say.}
-
-\hua{\emph{The unit.} An alkylation unit has several stages, each doing part of the work. In the
-process of Prescott and Lewis~\cite{texaco1980}, the hydrocarbon from the acid reactor goes to a
-deisobutanizer whose overhead isobutane returns to the reactor; its bottoms go to a debutanizer,
-whose overhead n-butane leaves the process and whose bottoms are the alkylate
-(Figure~\ref{fig:unit}). Only the reactor changes the composition, the columns split streams, so
-the element balance of the unit is the sum of those of its stages and the recycle
-cancels.\footnote{\AK{242}{flowsheet\_balanced}, \AK{268}{alkylation\_unit\_balanced}.} The
-columns, on the other hand, need what the formula forgets: the deisobutanizer sends isobutane up
-and n-butane down. Any attribute that tells the two butanes apart, the tertiary carbon or the
-stream a column sends them to, has no table keyed by formula.\footnote{\AK{277}{not\_exists\_formulaTable\_of\_ne}.}
-A model of the stream entering the unit that lumps its butanes by formula cannot feed this
-flowsheet.}
-
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}[font=\footnotesize,>=stealth,
-  u/.style={draw=penHua,rounded corners,inner sep=4pt,fill=white,align=center,minimum height=1cm},
-  s/.style={->,penHua,thick}]
-\node[align=center] (feed) at (0,0) {feed\\i-C$_4$H$_{10}$, n-C$_4$H$_{10}$, C$_4$H$_8$};
-\node[u] (r) at (3.6,0) {reactor\\(acid)};
-\node[u] (dib) at (6.9,0) {deiso-\\butanizer};
-\node[u] (db) at (10.2,0) {debutanizer};
-\node (nb) at (10.2,1.6) {n-C$_4$H$_{10}$ out};
-\node (alk) at (12.9,0) {alkylate};
-\draw[s] (feed) -- (r);
-\draw[s] (r) -- (dib);
-\draw[s] (dib) -- node[above] {bottoms} (db);
-\draw[s] (db) -- (nb);
-\draw[s] (db) -- (alk);
-\draw[s] (dib.north) -- ++(0,0.8) -| node[pos=0.25,above] {i-C$_4$H$_{10}$ recycle} (r.north);
-\end{tikzpicture}
-\caption{The stages of an alkylation unit, after~\cite{texaco1980}. Only the reactor changes the
-composition; the deisobutanizer separates the two butanes, which share the formula
-$\mathrm{C_4H_{10}}$.}
-\label{fig:unit}
-\end{figure}
-
-\hua{\emph{Kinetics.} In a reactor the concentrations follow a first-order system
-$c' = \nu\, r(c)$, the rate $r$ depending on the state; for the alkylation, by mass action,
-$r = k\,[\mathrm{i\text{-}C_4H_{10}}][\mathrm{C_4H_8}]$. Balancing every element makes the amount of
-each element constant along every trajectory, whatever the rate law.\footnote{\AK{165}{elements\_conserved}, \AK{189}{alkylation\_elements\_conserved}.}
-Lumping species into groups, as process models do, gives an exact model of the groups when the
-velocity of the groups depends on the groups alone, the exactly lumpable systems of Wei and
-Kuo~\cite{weikuo1969} in the first-order case. That condition is the functional dependency once
-more, now on a vector field: a model on the groups exists exactly when two states with the same
-groups have the same group velocity,\footnote{\AK{196}{exists\_lumped\_iff}; for a linear lumping,
-every solution then gives a solution of the lumped model, \AK{206}{hasDerivAt\_lumped}.} and
-lumping the alkylation by formula fails it: a feed of isobutane and butene reacts, the same feed
-with n-butane in place of isobutane does not, and both have the same
-groups.\footnote{\AK{223}{not\_exists\_lumped\_byFormula}.}}
+\hua{\emph{Kinetics.} In the reactor the concentrations follow $c' = \nu\, r(c)$, with
+$r = k\,[\mathrm{i\text{-}C_4H_{10}}][\mathrm{C_4H_8}]$ by mass action. A balanced reaction keeps
+the amount of each element constant along every trajectory, whatever the rate
+law.\footnote{\AK{165}{elements\_conserved}, \AK{189}{alkylation\_elements\_conserved}.} Lumping
+species into groups gives an exact model of the groups, the exactly lumpable systems of Wei and
+Kuo~\cite{weikuo1969}, exactly when two states with the same groups have the same group velocity:
+the functional dependency on a vector field.\footnote{\AK{196}{exists\_lumped\_iff}; for a linear
+lumping, solutions map to solutions, \AK{206}{hasDerivAt\_lumped}.} Lumping by formula fails it:
+a feed of isobutane and butene reacts, the same feed with n-butane instead does not, and both
+have the same groups.\footnote{\AK{223}{not\_exists\_lumped\_byFormula}.}}
 
 \section{Software bills of materials}
 \label{sec:data}
@@ -772,7 +744,11 @@ and dependency edges only one of them lists; on any table, a functional dependen
 columns. Each failure lists the offending rows and names the theorem that justifies the check,
 and the exit code can stop a pipeline. On Dlubal's model of Section~\ref{sec:eurocode} it reports
 the \texttt{UU} profile without two of its dimensions, used by bar~39, and the four materials
-without a strength; on the two bills of \texttt{requests} every check passes.}
+without a strength; on the two bills of \texttt{requests} every check passes. On a CSV bill with a
+\texttt{formula} column, \texttt{-{}-balance} sums the atoms of each element weighted by the
+stoichiometric coefficients; on the alkylation feed of the repository the balance passes and the
+dependency \texttt{formula}~$\to$~\texttt{component} fails, as the theorems of
+Section~\ref{sec:process} say.}
 
 \hua{\emph{A corpus.} One model and one package say little about the files engineers exchange, so
 we ran the same checks on public files (Table~\ref{tab:corpus}). The script
