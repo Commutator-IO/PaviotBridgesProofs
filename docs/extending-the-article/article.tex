@@ -653,7 +653,11 @@ takes full responsibility for the content of the publication.
 \hua{This appendix writes out, in words, the proofs of Section~\ref{sec:cat}: the FD is exactly
 the condition under which a flat table comes from a normalised one, in any category where every
 morphism factors as an effective epimorphism followed by a monomorphism. In sets these are a
-surjection followed by an injection, and the reader may keep that case in mind throughout.}
+surjection followed by an injection, and the reader may keep that case in mind throughout.
+None of this is new. In sets the theorem is Heath's decomposition theorem~\cite{heath1971}, and
+the argument in a regular category is the usual one: an effective epimorphism is the quotient by
+its kernel pair, so a map factors through it when it agrees on that pair~\cite{johnstone2002}.
+The appendix records the proof the Lean files carry out, step by step.}
 
 \paragraph{The objects.} \hua{A flat structure $N$ in a category $\mathcal{C}$ has objects
 $\mathrm{Part}$, $\mathrm{Str}$, $\mathrm{Re}$ and maps from $\mathrm{Part}$, among them the
@@ -726,7 +730,12 @@ factorisations, the last through lean-pool's \texttt{regular\_sheaf}.}
 \hua{This appendix writes out the proof of the theorem of Section~\ref{sec:topos}, that $\T_A$
 and $\T_B$ have equivalent classifying toposes, as the Lean modules carry it out. ``Topos'' means
 a topos of sheaves $\mathrm{Sh}(D,K)$ on a small site, and a geometric morphism is given by its
-inverse image, a functor that preserves finite limits and has a right adjoint.}
+inverse image, a functor that preserves finite limits and has a right adjoint. The result is
+Proposition~5.1 of the original article~\cite{paviot2026}, and it also follows from known
+theory: $\T_A+\mathrm{FD}$ and $\T_B$ have a common definitional extension (Appendix~A of the
+original article), and a definitional extension does not change the classifying
+topos~\cite{caramello2018}. The proof below is a direct one, chosen because it could be
+formalised with the tools lean-pool provides; it is not a new result.}
 
 \paragraph{The setting.} \hua{The theories are encoded with one sort, as in
 Section~\ref{sec:topos}: a predicate $\mathrm{isA}_s$ for each sort $s$, axioms saying that every
