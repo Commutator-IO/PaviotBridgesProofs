@@ -1,5 +1,6 @@
-# Build on a GitHub-hosted runner. The library needs Mathlib alone, whose compiled cache
-# `lean-action` fetches, so a run takes minutes.
+# Build on a GitHub-hosted runner. `lean-action` fetches Mathlib's compiled cache; the modules of
+# lean-pool and Tau Ceti that the library imports have no public cache, so `.lake` is kept between
+# runs with actions/cache: the first run compiles them, later runs reuse them.
 name: Build
 
 on:
@@ -17,12 +18,19 @@ jobs:
       group: build-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
+      - name: Restore .lake
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake
+          key: lake-${{ runner.os }}-${{ hashFiles('lake-manifest.json', 'lean-toolchain') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: lake-${{ runner.os }}-${{ hashFiles('lake-manifest.json', 'lean-toolchain') }}-
       # Installs elan and the toolchain of lean-toolchain and fetches Mathlib's cache.
       - uses: leanprover/lean-action@v1
         with:
+          use-github-cache: false
           build: false
       - name: Build
         run: lake build --log-level=warning
@@ -35,3 +43,10 @@ jobs:
           sudo apt-get install -y -q bubblewrap
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
           lake comparator
+      # Saved even when a step fails, so that the compiled lean-pool modules are not lost.
+      - name: Save .lake
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .lake
+          key: lake-${{ runner.os }}-${{ hashFiles('lake-manifest.json', 'lean-toolchain') }}-${{ github.run_id }}-${{ github.run_attempt }}

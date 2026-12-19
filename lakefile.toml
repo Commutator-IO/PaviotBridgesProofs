@@ -6,7 +6,24 @@ defaultTargets = ["PaviotBridges"]
 [leanOptions]
 warningAsError = true
 
+# TauCetiProject/TauCeti (Apache-2.0), pinned to the commit lean-pool below requires, so that the
+# workspace has a single Tau Ceti.
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "aa3cfad1274c06cff25f2b58848498b3c3f68d0f"
+
+# LeanPool/lean-pool (Apache-2.0): the classifying topoi of geometric theories
+# (`LeanPool.ToposTheoreticBridges.ClassifyingTopoi`), used by `Paviot2026.Classifying`. Only the
+# modules imported here are compiled, with lean-pool's own options; there is no public cache, so the
+# CI keeps `.lake` between runs.
+[[require]]
+name = "lean-pool"
+git = "https://github.com/LeanPool/lean-pool"
+rev = "27074af0d88e92e3b516080ae28117298f7d9b9e"
+
 # Mathlib v4.36.0 (fc4f59e), the pin of lean-pool and of Commutator-IO/GrothendieckArchivesProofs.
+# Declared last, so that this pin is the workspace's.
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"

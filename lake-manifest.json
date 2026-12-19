@@ -15,6 +15,30 @@
    "configFile": "lakefile.lean"
   },
   {
+   "url": "https://github.com/LeanPool/lean-pool",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "27074af0d88e92e3b516080ae28117298f7d9b9e",
+   "name": "«lean-pool»",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "27074af0d88e92e3b516080ae28117298f7d9b9e",
+   "inherited": false,
+   "configFile": "lakefile.toml"
+  },
+  {
+   "url": "https://github.com/TauCetiProject/TauCeti",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "aa3cfad1274c06cff25f2b58848498b3c3f68d0f",
+   "name": "TauCeti",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "aa3cfad1274c06cff25f2b58848498b3c3f68d0f",
+   "inherited": false,
+   "configFile": "lakefile.toml"
+  },
+  {
    "url": "https://github.com/leanprover-community/plausible",
    "type": "git",
    "subDir": null,
