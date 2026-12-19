@@ -89,6 +89,8 @@ Details, divergences and the review are in [`docs/paviot-2026/`](docs/paviot-202
     counts from `scripts/sbom_compare.py`.
   - `SBOM/Vex.lean`: when a component proof applies to an SBOM entry, and when a VEX statement
     may cite it (issue #3).
+  - `SBOM/Nginx2Root.lean`: what a bill of materials decides about CVE-2026-123007 (NGINX2Root):
+    version, HTTP/2 and patch status are all needed.
   - `Eurocode/`: a BIM ↔ structural-analysis bridge, EN 1993-1-1 cross-section checks and a
     steel portal frame (issue #1; see `docs/eurocode/README.md`).
 - `Challenge.lean`: the trusted statements, written with Mathlib alone and left unproved.
@@ -126,6 +128,7 @@ flowchart BT
     SV[SBOM.Vex]
     SR[SBOM.Requests]
     VB[SBOM.VexBridge]
+    NR[SBOM.Nginx2Root]
   end
   PC --> PM
   CL --> PM
