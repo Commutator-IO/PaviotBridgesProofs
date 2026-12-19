@@ -285,4 +285,38 @@ theorem not_exists_formulaTable_of_ne {L α : Type} (comp : L → Species) (f : 
     (fun l ↦ f (comp l))).1 hT a b (by simp only [ha, hb, formula_isobutane_eq_nButane])
   exact hne (by simpa only [ha, hb] using h)
 
+/-! ## Exact lumping of a linear system (Wei and Kuo)
+
+For a first-order linear system `c' = A c`, a linear lumping `L` onto the groups gives an exact
+lumped system `ĉ' = B ĉ` with `B ∘ L = L ∘ A` exactly when the kernel of `L` is stable by `A`,
+and then `B` is unique. Stability of the kernel is the functional dependency again, linearised:
+two states with the same groups have velocities with the same groups. -/
+
+/-- **Wei–Kuo.** A linear system has an exact linear lumping by a surjective `L` if and only if
+the kernel of `L` is stable by `A`. -/
+theorem exists_linear_lumped_iff {K V W : Type*} [Field K] [AddCommGroup V] [Module K V]
+    [AddCommGroup W] [Module K W] (A : V →ₗ[K] V) (L : V →ₗ[K] W)
+    (hL : LinearMap.range L = ⊤) :
+    (∃ B : W →ₗ[K] W, B ∘ₗ L = L ∘ₗ A) ↔ ∀ x, L x = 0 → L (A x) = 0 := by
+  constructor
+  · rintro ⟨B, hB⟩ x hx
+    have h := LinearMap.congr_fun hB x
+    simp only [LinearMap.comp_apply, hx, map_zero] at h
+    exact h.symm
+  · intro h
+    obtain ⟨g, hg⟩ := L.exists_rightInverse_of_surjective hL
+    refine ⟨L ∘ₗ A ∘ₗ g, LinearMap.ext fun x ↦ ?_⟩
+    have hgx : L (g (L x)) = L x := LinearMap.congr_fun hg (L x)
+    have hk : L (g (L x) - x) = 0 := by rw [map_sub, hgx, sub_self]
+    have h' := h _ hk
+    rw [map_sub, map_sub, sub_eq_zero] at h'
+    simpa only [LinearMap.comp_apply] using h'
+
+/-- The lumped matrix of an exact lumping is unique. -/
+theorem linear_lumped_unique {K V W : Type*} [Field K] [AddCommGroup V] [Module K V]
+    [AddCommGroup W] [Module K W] {A : V →ₗ[K] V} {L : V →ₗ[K] W}
+    (hL : LinearMap.range L = ⊤) {B₁ B₂ : W →ₗ[K] W} (h₁ : B₁ ∘ₗ L = L ∘ₗ A)
+    (h₂ : B₂ ∘ₗ L = L ∘ₗ A) : B₁ = B₂ :=
+  (LinearMap.cancel_right (LinearMap.range_eq_top.1 hL)).1 (h₁.trans h₂.symm)
+
 end PaviotBridges.Hua.Process
