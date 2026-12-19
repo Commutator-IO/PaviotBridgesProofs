@@ -147,7 +147,7 @@ theorem epi_of_le_imageSubobject [HasImages E] [HasEqualizers E] {A X : E} {T : 
   have hsplit : Subobject.ofLE _ _ hT ≫ Subobject.ofLE _ _ hI = 𝟙 _ := by
     rw [← cancel_mono T.arrow, Category.assoc, Subobject.ofLE_arrow, Subobject.ofLE_arrow,
       Category.id_comp]
-  haveI : IsSplitEpi (Subobject.ofLE _ _ hI) := IsSplitEpi.mk' ⟨_, hsplit⟩
+  have : IsSplitEpi (Subobject.ofLE _ _ hI) := IsSplitEpi.mk' ⟨_, hsplit⟩
   rw [← hfac]
   infer_instance
 
@@ -467,8 +467,8 @@ theorem decodeB_partMat_epi (h : M.IsModel TB) : Epi (decodeB M h).partMat := by
     simp only [Category.assoc]
     exact Subobject.ofLE _ _ hSE ≫= equalizerSubobject_arrow_comp _ _
   have hπ : (Pi.lift fun i : Fin 1 => Pi.π (fun _ : Fin 2 => M.carrier) i.castSucc) ≫
-      Pi.π (fun _ : Fin 1 => M.carrier) 0 = Pi.π (fun _ : Fin 2 => M.carrier) 0 :=
-    Pi.lift_π _ _
+      Pi.π (fun _ : Fin 1 => M.carrier) 0 = Pi.π (fun _ : Fin 2 => M.carrier) 0 := by
+    simp <;> rfl
   have hcomp : (a ≫ attrB M h .partMat) ≫ (sortSubB M BFunc.partMat.target).arrow =
       S.arrow ≫ Pi.lift fun i : Fin 1 => Pi.π (fun _ : Fin 2 => M.carrier) i.castSucc := by
     refine pow_one_ext ?_
@@ -487,7 +487,7 @@ theorem decodeB_partMat_epi (h : M.IsModel TB) : Epi (decodeB M h).partMat := by
       imageSubobject ((a ≫ attrB M h .partMat) ≫ (sortSubB M BFunc.partMat.target).arrow) := by
     rw [hcomp]
     exact hle
-  haveI := epi_of_le_imageSubobject _ hT
+  have := epi_of_le_imageSubobject _ hT
   exact epi_of_epi a (attrB M h .partMat)
 
 end DecodeB
@@ -501,8 +501,8 @@ noncomputable def decodeModelB {C : Type} [SmallCategory C] {J : GrothendieckTop
   toPreModelB := decodeB M h
   desig_mono := decodeB_desig_mono M h
   partMat_effectiveEpi := by
-    haveI := decodeB_partMat_epi M h
-    haveI : IsRegularEpi (decodeB M h).partMat := IsRegularEpiCategory.regularEpiOfEpi _
+    have := decodeB_partMat_epi M h
+    have : IsRegularEpi (decodeB M h).partMat := IsRegularEpiCategory.regularEpiOfEpi _
     infer_instance
 
 /-- **Levels (a) and (b).** A one-sorted model of `𝕋_A` in a topos of sheaves gives a
