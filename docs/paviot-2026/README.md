@@ -37,9 +37,14 @@ $$\mathsf{mat\\_desig}(p_1) = \mathsf{mat\\_desig}(p_2) \vdash_{p_1,p_2} \mathsf
 | App. A, step 2 | granularization is a model of `𝕋_B` | `ModelA.granularize` | proved |
 | App. A, step 3(a) | $F \circ G \cong \mathrm{Id}$ | `flattenGranularizeIso` | proved |
 | App. A, step 3(b) | $G \circ F \cong \mathrm{Id}$ | `granularizeFlattenIso`, `exists_equiv_range` | proved |
+| Prop. 5.1 in a category | $\mathbb T_B\text{-Mod}(\mathcal C) \simeq \mathbb T_A\text{-Mod}(\mathcal C)$ | `Categorical.flatten_isEquivalence`, `Categorical.nonempty_equivalence` | proved when every morphism of $\mathcal C$ factors as an effective epi followed by a mono (every regular category, `Type`) |
+| App. A, step 2 in a category | FD ⇔ the density factors through the image of the designation | `Categorical.PreModelA.fd_iff_exists_factor` | proved |
+| §5.2.4 in a category | FD is the restoring axiom | `Categorical.exists_iso_flatten_iff` | proved |
+| Prop. 5.1 in a Grothendieck topos | | | follows from the above once Mathlib proves that a topos is regular |
 | App. A, topos part | definitional extensions preserve classifying toposes | | not formalised |
 | §5.2.4 | FD is the restoring axiom | `exists_iso_flatten_iff`, `exists_normalization_iff` | proved |
 | Prop. 5.1, "depends essentially" | each of the three axioms is needed | `not_exists_iso_flatten_fdCounterexample`, `not_fd_flatten_of_not_injective`, `flatten_eq_of_not_surjective` | proved |
+| §4.5, §5.2.4 | FD is the minimal restoring condition, for classes of models | `Categorical.fd_of_restoring`, `Categorical.of_fd_of_flatten` | proved |
 | §5.2.4 | $\mathcal E_{\mathbb T_A}$ is the largest subtopos of $\mathcal E_{\mathbb T_{A'}}$ equivalent to $\mathcal E_{\mathbb T_B}$ | | not formalised (see review, M2) |
 
 ## Table 14: the pedagogical checks
@@ -71,7 +76,9 @@ public.
 | D2 | unsat | `dpId_eq_suId` | proved |
 | D4 | unsat | `emDesignation_eq_skKitName` | proved |
 | D5, Table 15 row 3 | unsat | `composed_conditions` | proved, immediate from B9 and C5 |
-| B1, B3, B4a, B4b, B6, B8, C1, C2, C4–C7, D1, D3, D6, D7 | | | not formalised: content not printed, or `sat` on unpublished data |
+| C6 | unsat | `rmRawMatDensity_eq_of_skKitName` | proved on raw materials of engineering materials (the FD of `𝕋_M` it uses is not printed) |
+| D1, D7 | sat | `mixed_model` | model given: a "buy" item and a non-repairable unit outside the bridges |
+| B1, B3, B4a, B4b, B6, B8, C1, C2, C4, C7, D3, D6 | | | not formalised: content not printed, or `sat` on unpublished data |
 
 Also proved: `φ_injective`, `αφ_injective`, `βψ_injective`, `exists_routingStep`,
 `exists_maintTask`.
@@ -82,5 +89,6 @@ See [`review/peer-review.md`](review/peer-review.md).
 
 ## Challenge statements
 
-`Challenge.Paviot2026.exists_normalization_iff` and `Challenge.Paviot2026.exists_equiv_range`,
-both Mathlib-only.
+`Challenge.Paviot2026.exists_normalization_iff`, `Challenge.Paviot2026.exists_equiv_range` and
+`Challenge.Paviot2026.factor_iff_of_effectiveEpi_mono` (the FD as a factorisation condition in any
+category), all Mathlib-only.

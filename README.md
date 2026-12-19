@@ -15,12 +15,15 @@ interpretations the paper prints, as theorems about all structures in `Type` (mo
 | Paper | Lean | Status |
 |---|---|---|
 | Proposition 5.1, `𝕋_B`-Mod ≃ `𝕋_A`-Mod | `flatten_isEquivalence`, `nonempty_equivalence` | proved in `Set` |
+| Proposition 5.1 in a category | `Categorical.flatten_isEquivalence`, `Categorical.nonempty_equivalence` | proved in every category with effective-epi/mono factorisations (every regular category, `Type`) |
+| "Minimal restoring extension" | `Categorical.fd_of_restoring`, `Categorical.of_fd_of_flatten` | proved for classes of models; the subtopos statement is not |
 | Appendix A, steps 1–3 | `fd_flatten`, `granularize`, `flattenGranularizeIso`, `granularizeFlattenIso` | proved in `Set` |
 | Section 5.2.4, the FD as restoring axiom | `exists_iso_flatten_iff`, `exists_normalization_iff` | proved |
 | "Depends essentially" on FD, injectivity, surjectivity | `not_exists_iso_flatten_fdCounterexample`, `not_fd_flatten_of_not_injective`, `flatten_eq_of_not_surjective` | proved |
 | Table 14, pedagogical Tests 1–7 | `test1_consistent` … `test7_density_coherence` | proved |
-| Tables 8, 9, 15, industrial B2, B5, B7, C3, D2, D4, D5 | `Industrial.*` | proved from the printed axioms |
-| Proposition 5.1 in every Grothendieck topos, classifying toposes, Appendix A's definitional extension | | not formalised |
+| Tables 8, 9, 15, industrial B2, B5, B7, C3, C6, D1, D2, D4, D5, D7 | `Industrial.*` | proved from the printed axioms (C6 on the bridged fragment) |
+| Proposition 5.1 in every Grothendieck topos | | follows once Mathlib proves that a topos is regular (listed there as future work) |
+| Classifying toposes, subtopos lattice, Appendix A's definitional extension | | not formalised |
 | Section 7, NIST coverage study | | not formalised (data study) |
 
 Details, divergences and the review are in [`docs/paviot-2026/`](docs/paviot-2026/README.md).
@@ -28,7 +31,8 @@ Details, divergences and the review are in [`docs/paviot-2026/`](docs/paviot-202
 ## Layout
 
 - `PaviotBridges/Paviot2026/`: the library.
-  - `PartMaterial.lean`: Section 5 and Appendix A.
+  - `PartMaterial.lean`: Section 5 and Appendix A, in `Set`.
+  - `Categorical.lean`: Section 5 and Appendix A in a category.
   - `PedagogicalChecks.lean`: Table 14.
   - `Industrial.lean`: Section 6.
 - `Challenge.lean`: the trusted statements, written with Mathlib alone and left unproved.

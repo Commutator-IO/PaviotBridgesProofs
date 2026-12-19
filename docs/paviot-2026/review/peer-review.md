@@ -12,8 +12,9 @@ so the solver checks were restated from the printed interpretations, not rerun.
 
 ## Limits
 
-- Models in `Set` only. The topos-level claims (every Grothendieck topos, classifying toposes,
-  definitional extensions, subtopos lattice) are not formalised.
+- Models in `Set`, and in any category with effective-epi/mono factorisations (every regular
+  category). The Grothendieck-topos case waits for Mathlib to prove that a topos is regular;
+  classifying toposes, definitional extensions and the subtopos lattice are not formalised.
 - Section 6 is formalised only through the axioms the paper prints (about a fifth of them).
 - Section 7 (NIST coverage) was not examined.
 
@@ -22,29 +23,39 @@ so the solver checks were restated from the printed interpretations, not rerun.
 | Claim | Where | Verdict |
 |---|---|---|
 | Prop. 5.1 in `Set` | §5.2.2, App. A | holds (`flatten_isEquivalence`) |
-| Prop. 5.1 in every Grothendieck topos | §5.2.2, App. A | not checked |
+| Prop. 5.1 in a regular category | §5.2.2, App. A | holds (`Categorical.flatten_isEquivalence`) |
+| Prop. 5.1 in every Grothendieck topos | §5.2.2, App. A | reduced to "a topos is regular", not in Mathlib |
+| FD minimal restoring condition | §4.5, §5.2.4 | holds for classes of models (M2) |
 | FD necessary and sufficient | §5.2.4 | holds (`exists_iso_flatten_iff`) |
 | Each axiom of 5.1 needed | §5.2.2 | holds, in the sense of M3 |
 | Table 14 | §8.2 | holds (`PedagogicalChecks`) |
-| B2, B5, B7, C3, D2, D4, D5 | §6, Tables 8, 9, 15 | hold from the printed axioms (`Industrial`) |
+| B2, B5, B7, C3, C6, D1, D2, D4, D5, D7 | §6, Tables 8, 9, 15 | hold from the printed axioms (`Industrial`; C6 on the bridged fragment) |
 
 ## Comments
 
 **M1. Proposition 5.1 beyond `Set`.** Appendix A, step 2, defines the density of a material as
-"the density of any part with designation $d$", which is an argument about elements. In a
-Grothendieck topos the statement is still true, but the density must be defined by factoring
-`mat_density` through the coequaliser of the kernel pair of `mat_desig`, whose image is that
-coequaliser because epimorphisms in a topos are regular; the FD is exactly the condition for
-this factorisation. Saying so would make the appendix cover the general case it states. *Reported,
-not formalised.*
+"the density of any part with designation $d$", which is an argument about elements. The
+statement is still true in a topos, and more generally in any category where every morphism
+factors as an effective epimorphism followed by a monomorphism: the density must be defined by
+factoring `mat_density` through the image of `mat_desig`, and the FD, read with generalised
+elements, is exactly the condition for this factorisation (`Categorical.PreModelA.fd_iff_exists_factor`).
+With surjectivity of `part_mat` read as "`part_mat` is an effective epimorphism" (a cover) and
+injectivity of `designation` as "mono", flattening is an equivalence
+(`Categorical.flatten_isEquivalence`). The hypothesis holds in every regular category (Mathlib's
+`Regular`) and in `Type`. Mathlib does not yet prove that a Grothendieck topos is regular, so the
+topos case is reduced to that missing fact, not checked. Saying in the appendix how the density is
+defined without elements would make it cover the case it states.
 
-**M2. "Maximal subtopos" and "minimal restoring extension" (§4.5, §5.2.4).** What the argument
-of the paper establishes, and what Lean proves (`exists_iso_flatten_iff`), is that a model of
-`𝕋_{A'}` is isomorphic to a flattened model of `𝕋_B` if and only if it satisfies the FD. The
-statement that $\mathcal E_{\mathbb T_A}$ is the *largest* subtopos of $\mathcal E_{\mathbb T_{A'}}$
-equivalent to $\mathcal E_{\mathbb T_B}$ is stronger: it concerns every quotient of `𝕋_{A'}` and
-every equivalence, not only this flattening. The paper gives no argument for it. *Not refuted;
-unproved in the paper.*
+**M2. "Maximal subtopos" and "minimal restoring extension" (§4.5, §5.2.4).** What can be stated
+about models is proved in any category as above: a condition on structures of `𝕋_{A'}` whose
+models all come from `𝕋_B` implies the FD (`Categorical.fd_of_restoring`), and an iso-closed
+condition satisfied by every flattening follows from the FD (`Categorical.of_fd_of_flatten`). So
+the FD-models are exactly the structures that come from `𝕋_B`, in every such category, and the FD
+is the weakest condition with that property. The paper's statement is stronger: it concerns
+subtoposes of $\mathcal E_{\mathbb T_{A'}}$, that is, quotient theories up to provable equivalence.
+Passing from models to quotients needs the completeness of geometric logic for models in all
+toposes and the correspondence between quotients and subtoposes; neither is in Mathlib, and the
+paper gives no argument. *Proved for classes of models; the subtopos statement stays unproved.*
 
 **M3. "Depends essentially" on the three axioms (Prop. 5.1).** Each axiom is needed, but in
 different ways, which the proposition could say:

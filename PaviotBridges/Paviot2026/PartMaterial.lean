@@ -35,8 +35,8 @@ statement for models in `Set` (here `Type`), with homomorphisms of many-sorted s
   surjectivity two structures with different numbers of materials have the same flattening
   (`flatten_eq_of_not_surjective`).
 
-Models in an arbitrary Grothendieck topos, classifying toposes and the definitional-extension
-argument of Appendix A are not formalised here.
+Models in other categories are in `PaviotBridges.Paviot2026.Categorical`; classifying toposes
+and the definitional-extension argument of Appendix A are not formalised.
 -/
 
 @[expose] public section
