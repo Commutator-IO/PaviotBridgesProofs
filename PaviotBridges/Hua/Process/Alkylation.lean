@@ -225,4 +225,60 @@ theorem not_exists_lumped_byFormula {k : ℝ} (hk : k ≠ 0) :
     (fun s ↦ if s = isobutane ∨ s = isooctane then (0 : ℝ) else 1) (by simp [lumpByFormula])
   simp [lumpByFormula, rateField, nu, hk] at this
 
+/-! ## The unit
+
+An alkylation unit has several stages: the reactor, then a deisobutanizer whose overhead
+isobutane is recycled to the reactor, then a debutanizer whose overhead n-butane leaves the unit
+and whose bottoms are the alkylate. Only the reactor changes the composition; the columns split
+streams. Element balances add up over the stages, recycle included, and the columns need what
+the formula forgets: the deisobutanizer sends isobutane up and n-butane down. -/
+
+/-- A flowsheet balances every element when each of its stages does: only the net productions
+of the stages add up, so recycles cancel. -/
+theorem flowsheet_balanced {U S E : Type} [Fintype U] [Fintype S] (n : S → E → ℕ)
+    (p : U → S → ℤ) (h : ∀ u e, ∑ s, p u s * (n s e : ℤ) = 0) (e : E) :
+    ∑ s, (∑ u, p u s) * (n s e : ℤ) = 0 := by
+  simp_rw [Finset.sum_mul]
+  rw [Finset.sum_comm]
+  exact Finset.sum_eq_zero fun u _ ↦ h u e
+
+/-- The stages of the unit. -/
+inductive Stage
+  | reactor
+  | deisobutanizer
+  | debutanizer
+  deriving DecidableEq, Repr
+
+open Stage
+
+instance : Fintype Stage :=
+  ⟨{reactor, deisobutanizer, debutanizer}, fun x ↦ by cases x <;> simp⟩
+
+/-- Net production of each stage, `ξ` the extent of reaction: the columns only split streams. -/
+def netProduction (ξ : ℤ) : Stage → Species → ℤ
+  | reactor, s => ξ * nu s
+  | deisobutanizer, _ => 0
+  | debutanizer, _ => 0
+
+/-- The whole unit balances carbon and hydrogen, whatever the extent of reaction. -/
+theorem alkylation_unit_balanced (ξ : ℤ) (e : Element) :
+    ∑ s, (∑ u, netProduction ξ u s) * (formula s e : ℤ) = 0 :=
+  flowsheet_balanced formula (netProduction ξ) (fun u e ↦ by
+    cases u
+    · simp only [netProduction, mul_assoc, ← Finset.mul_sum, alkylation_balanced, mul_zero]
+    all_goals simp [netProduction]) e
+
+/-- **The obstruction, for any attribute that tells the two butanes apart**, such as the stream
+the deisobutanizer sends them to: no table keyed injectively by formula carries it. -/
+theorem not_exists_formulaTable_of_ne {L α : Type} (comp : L → Species) (f : Species → α)
+    (hne : f isobutane ≠ f nButane) (a b : L) (ha : comp a = isobutane)
+    (hb : comp b = nButane) :
+    ¬ ∃ (T : Type) (row : L → T) (key : T → Element → ℕ) (attr : T → α),
+      Function.Injective key ∧ Function.Surjective row ∧
+      (∀ l, key (row l) = formula (comp l)) ∧ ∀ l, attr (row l) = f (comp l) := by
+  intro hT
+  have h := (Paviot2026.exists_normalization_iff (fun l ↦ formula (comp l))
+    (fun l ↦ f (comp l))).1 hT a b (by simp only [ha, hb, formula_isobutane_eq_nButane])
+  exact hne (by simpa only [ha, hb] using h)
+
 end PaviotBridges.Hua.Process
