@@ -512,13 +512,16 @@ theorem isModel_encB [Mono N.desig] [StrongEpi N.partMat] : (encB N).IsModel TB 
     refine mk_le_imageSubobject_of_strongEpi N.partMat
       (Sigma.ι (sortObjB N) .mat ≫ toPowOne _) hm _ _ ⟨Subobject.factorThru _ p ?_, ?_⟩
     · refine (Subobject.inf_factors _).2 ⟨(factors_interp_isB_encB N .part _ p).2
-        ⟨𝟙 _, by rw [termMap_vB, hp1, Category.id_comp]⟩,
+        ⟨𝟙 _, by rw [termMap_vB, hp1]; exact Category.id_comp _⟩,
           (equalizerSubobject_factors_iff _ _ _).2 ?_⟩
       rw [comp_termMap_apB_encB N .partMat 1 p (𝟙 _) (by rw [hp1]; exact Category.id_comp _),
-        termMap_vB, hp0, Category.id_comp]
-      rfl
-    · rw [Subobject.factorThru_arrow_assoc]
-      exact pow_one_ext (by simp [hp0])
+        termMap_vB, hp0]
+      exact Category.id_comp _
+    · have hT : (Sigma.ι (sortObjB N) BSort.mat ≫ toPowOne (∐ sortObjB N)) ≫
+          Pi.π (fun _ : Fin 1 => ∐ sortObjB N) 0 = Sigma.ι (sortObjB N) BSort.mat := by
+        rw [Category.assoc, toPowOne_comp_π, Category.comp_id]
+      rw [Subobject.factorThru_arrow_assoc]
+      exact pow_one_ext (by simp [hp0, hT])
 
 end EncodeB
 
