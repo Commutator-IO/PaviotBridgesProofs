@@ -148,6 +148,6 @@ theorem not_admissible_timing (a : Artefact) (st : Status) :
     ¬ (VexStatement.mk a .timing st
         (some (wasmProof (· = FaultClass.functional)))).Admissible := by
   intro h
-  exact absurd (h _ rfl).2 (by decide)
+  exact FaultClass.noConfusion ((h _ rfl).2 : FaultClass.timing = FaultClass.functional)
 
 end PaviotBridges.SBOM.Vex
