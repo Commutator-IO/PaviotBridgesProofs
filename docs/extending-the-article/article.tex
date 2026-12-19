@@ -10,6 +10,12 @@
 \renewcommand{\footnotelayout}{\RaggedRight}
 \usepackage{hyperref}
 \usepackage{tikz}
+\usepackage{tikz-cd}
+\theoremstyle{plain}
+\newtheorem{alemma}{Lemma}
+\newtheorem*{atheorem}{Theorem}
+\newtheorem*{acorollary}{Corollary}
+\newtheorem*{aproposition}{Proposition}
 \hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
 
 % Pen colours, one per author of an idea: a claim of Paviot, Fortineau and Lamouri is in their
@@ -260,7 +266,7 @@ and the restoring condition and the minimality of the FD hold there too.\footnot
 The same setting gives the model-theoretic content of Section~5.2.4. \paviot{A structure of the flat
 signature is isomorphic to a flattened model if and only if it satisfies the FD.\footnote{\CT{437}{exists\_iso\_flatten\_iff}.}}{\S5.2.4} \hua{Among isomorphism-closed conditions, the FD is
 the largest whose models all come from $\T_B$\footnote{\CT{460}{fd\_of\_restoring}.} and the smallest
-satisfied by every flattening.\footnote{\CT{469}{of\_fd\_of\_flatten}.}} Appendix~1 gives these proofs in words.
+satisfied by every flattening.\footnote{\CT{469}{of\_fd\_of\_flatten}.}} Appendix~1 gives these proofs in full.
 
 \section{Classifying toposes}
 \label{sec:topos}
@@ -291,7 +297,7 @@ functor: flattening commutes with it,\footnote{\CTp{613}{flattenMapIso}.} and it
 when it preserves the relevant limits and epimorphisms.\footnote{\CTp{569}{ModelA.map},
 \CTp{644}{ModelB.map}.} As a consequence the quotients of $\T_A$ and of $\T_B$ correspond.\footnote{\CU{393}{exists\_orderIso\_quotients\_TA\_TB}.}}
 
-Appendix~2 gives the proof in words.
+Appendix~2 gives the proof in full.
 
 \hua{One convention is needed. The one-sorted encoding makes each attribute a total function on
 the whole carrier, and the typing axioms constrain it only on its source sort; off that sort it
@@ -644,8 +650,9 @@ assistant makes that condition, and every assumption of the encoding, explicit a
 build instructions are at \url{https://github.com/Commutator-IO/PaviotBridgesProofs}, under the
 Apache~2.0 licence.
 
-\paragraph{Acknowledgements.} The author thanks Vasily Ilin for the resources made available in
-the lean-pool project~\cite{leanpool}, on which Section~\ref{sec:topos} builds, and Olivia Caramello for her time and for the
+\paragraph{Acknowledgements.} The author thanks T.~Paviot for the messages exchanged on LinkedIn
+that started the reflections of this article, V.~Ilin for the resources made available in
+the lean-pool project~\cite{leanpool}, on which Section~\ref{sec:topos} builds, and O.~Caramello for her time and for the
 discussions about the Istituto Grothendieck and its Centre for Grothendieckian Studies (CSG).
 
 \paragraph{Declaration of generative AI use.} During the preparation of this work the author used
@@ -655,197 +662,307 @@ takes full responsibility for the content of the publication.
 
 \section*{Appendix 1. Proof of the characterisation by the functional dependency}
 \label{app:fd}
+\begingroup\color{penHua}
 
-\hua{This appendix writes out, in words, the proofs of Section~\ref{sec:cat}: the FD is exactly
-the condition under which a flat table comes from a normalised one, in any category where every
+This appendix writes out the proofs of Section~\ref{sec:cat}: the FD is exactly the condition
+under which a flat table comes from a normalised one, in any category $\mathcal{C}$ where every
 morphism factors as an effective epimorphism followed by a monomorphism. In sets these are a
 surjection followed by an injection, and the reader may keep that case in mind throughout.
 None of this is new. In sets the theorem is Heath's decomposition theorem~\cite{heath1971}, and
-the argument in a regular category is the usual one: an effective epimorphism is the quotient by
-its kernel pair, so a map factors through it when it agrees on that pair~\cite{johnstone2002}.
-The appendix records the proof the Lean files carry out, step by step.}
+the argument in a regular category is the usual one: an effective epimorphism is the
+coequaliser of its kernel pair~\cite{johnstone2002}. The appendix records the proof the Lean
+files carry out, step by step.
 
-\paragraph{The objects.} \hua{A flat structure $N$ in a category $\mathcal{C}$ has objects
-$\mathrm{Part}$, $\mathrm{Str}$, $\mathrm{Re}$ and maps from $\mathrm{Part}$, among them the
-designation $\delta\colon\mathrm{Part}\to\mathrm{Str}$ and the density
-$\rho\colon\mathrm{Part}\to\mathrm{Re}$. It satisfies the FD when, for every object $Z$ and every
-pair $x,y\colon Z\to\mathrm{Part}$, $x\delta=y\delta$ implies $x\rho=y\rho$ (we compose from left
-to right). With $Z$ a point this is the FD of databases: two parts with the same designation have
-the same density; general $Z$ is needed in a topos, which may have too few points. A normalised
-structure $M$ has in addition an object $\mathrm{Mat}$, a map $\pi\colon\mathrm{Part}\to\mathrm{Mat}$
-giving each part its material, and maps $\delta_B,\rho_B$ from $\mathrm{Mat}$. It is a model of
-$\T_B$ when $\delta_B$ is a monomorphism (two materials never share a designation) and $\pi$ is
-an effective epimorphism (every material is used by some part). Its flattening is the flat
-structure with the same parts and $\delta=\pi\delta_B$, $\rho=\pi\rho_B$.}
+\paragraph{Notation.} Morphisms are composed from left to right: $x\delta$ is $x$ followed by
+$\delta$. A \emph{flat structure} $N$ in $\mathcal{C}$ has objects $\mathrm{Part}$,
+$\mathrm{Str}$, $\mathrm{Re}$ and maps from $\mathrm{Part}$, among them the designation
+$\delta\colon\mathrm{Part}\to\mathrm{Str}$ and the density $\rho\colon\mathrm{Part}\to\mathrm{Re}$.
+It satisfies the FD when, for every object $Z$,
+\begin{equation}\label{eq:fd}\tag{FD}
+\forall\, x,y\colon Z\to\mathrm{Part},\qquad x\delta=y\delta\ \Longrightarrow\ x\rho=y\rho .
+\end{equation}
+With $Z$ a point this is the FD of databases: two parts with the same designation have the
+same density. General $Z$ is needed in a topos, which may have too few points; taking for $Z$
+the kernel pair $p_1,p_2\colon\mathrm{Part}\times_{\mathrm{Str}}\mathrm{Part}\rightrightarrows
+\mathrm{Part}$ of $\delta$ shows that \eqref{eq:fd} says $p_1\rho=p_2\rho$.
 
-\paragraph{Lemma 1 (a flattening satisfies the FD).} \hua{If $x\pi\delta_B=y\pi\delta_B$, then
-$x\pi=y\pi$ because $\delta_B$ is a monomorphism, hence $x\pi\rho_B=y\pi\rho_B$. The FD is
-also invariant under isomorphism of flat structures, since an isomorphism commutes with $\delta$
-and $\rho$ and can be cancelled.\footnote{\CTp{313}{fd\_flatten}, \CTp{156}{FD.of\_iso}.}}
+A \emph{normalised structure} $M$ has in addition an object $\mathrm{Mat}$, a map
+$\pi\colon\mathrm{Part}\to\mathrm{Mat}$ giving each part its material, and maps
+$\delta_B,\rho_B$ from $\mathrm{Mat}$. It is a model of $\T_B$ when $\delta_B$ is a
+monomorphism (two materials never share a designation) and $\pi$ is an effective epimorphism
+(every material is used by some part). Its \emph{flattening} $\mathrm{flat}(M)$ is the flat
+structure with the same parts and
+\[
+\begin{tikzcd}[column sep=large,row sep=large]
+& \mathrm{Part} \arrow[d, two heads, "\pi"] \arrow[dl, "\delta"'] \arrow[dr, "\rho"] & \\
+\mathrm{Str} & \mathrm{Mat} \arrow[l, hook', "\delta_B"] \arrow[r, "\rho_B"'] & \mathrm{Re}
+\end{tikzcd}
+\qquad \delta=\pi\delta_B,\quad \rho=\pi\rho_B .
+\]
 
-\paragraph{Lemma 2 (the FD says the density is well defined).} \hua{Suppose $\delta=em$ with $e$
-an effective epimorphism onto an object $I$ (the image, the set of designations actually used)
-and $m$ a monomorphism. Then $N$ satisfies the FD if and only if $\rho=ed$ for some
-$d\colon I\to\mathrm{Re}$. If the FD holds, take $x,y$ with $xe=ye$; then $x\delta=y\delta$, so
-$x\rho=y\rho$: $\rho$ agrees on every pair that $e$ identifies, and since $e$ is an effective
-epimorphism, a quotient map, $\rho$ factors through it. Conversely, if $\rho=ed$ and
-$x\delta=y\delta$, then $xem=yem$, so $xe=ye$ because $m$ is a monomorphism, and
-$x\rho=xed=yed=y\rho$.\footnote{\CTp{168}{fd\_iff\_exists\_factor}.} The map $d$ is the density
-of a material, defined as ``the density of any part with that designation'' without choosing a
-part, which is the form Appendix~A of the original article needs in a topos.}
+\begin{alemma}[a flattening satisfies the FD]\label{lem:flat}
+If $M$ is a model of $\T_B$, then $\mathrm{flat}(M)$ satisfies \eqref{eq:fd}. A flat structure
+isomorphic to one satisfying \eqref{eq:fd} satisfies it too.
+\end{alemma}
 
-\paragraph{Theorem (the restoring condition).} \hua{A flat structure $N$ is isomorphic to the
-flattening of a model of $\T_B$ if and only if it satisfies the FD. One direction is Lemma~1.
-For the other, factor $\delta=em$ as above and take $d$ from Lemma~2. Let $M$ have the parts of
-$N$, the materials $\mathrm{Mat}=I$, $\pi=e$, $\delta_B=m$ and $\rho_B=d$, and the other
-attributes of $N$. It is a model of $\T_B$, since $m$ is a monomorphism and $e$ an effective
-epimorphism, and its flattening has $\pi\delta_B=em=\delta$ and $\pi\rho_B=ed=\rho$: it is $N$
-itself, and the identity maps form the isomorphism.\footnote{\CTp{404}{exists\_iso\_flatten\_of\_fd},
-\CTp{453}{exists\_iso\_flatten\_iff}.} In sets the construction is the familiar normalisation:
-the materials are the designations that occur, and each gets the density its parts share.}
+\begin{proof}
+If $x\pi\delta_B=y\pi\delta_B$, then $x\pi=y\pi$ because $\delta_B$ is a monomorphism, hence
+$x\pi\rho_B=y\pi\rho_B$. For the second claim, let $\varphi\colon N\to N'$ be an isomorphism,
+so that $\varphi_{\mathrm{Part}}\delta'=\delta\varphi_{\mathrm{Str}}$ and
+$\varphi_{\mathrm{Part}}\rho'=\rho\varphi_{\mathrm{Re}}$. Given $x,y\colon Z\to\mathrm{Part}'$
+with $x\delta'=y\delta'$, put $\bar x=x\varphi_{\mathrm{Part}}^{-1}$ and
+$\bar y=y\varphi_{\mathrm{Part}}^{-1}$. Then $\bar x\delta\varphi_{\mathrm{Str}}=x\delta'
+=y\delta'=\bar y\delta\varphi_{\mathrm{Str}}$, so $\bar x\delta=\bar y\delta$, so
+$\bar x\rho=\bar y\rho$ by \eqref{eq:fd} in $N$, and $x\rho'=\bar x\rho\varphi_{\mathrm{Re}}
+=\bar y\rho\varphi_{\mathrm{Re}}=y\rho'$.\footnote{\CTp{313}{fd\_flatten},
+\CTp{156}{FD.of\_iso}.}
+\end{proof}
 
-\paragraph{Corollary (equivalence of the categories of models).} \hua{Flattening is a functor
-from models of $\T_B$ to models of $\T_A$; the theorem says that every model of $\T_A$ is
-isomorphic to a flattening. It is also faithful and full. Faithful: a homomorphism of normalised
-models is determined by its maps on parts, strings and reals, because its map $f_{\mathrm{Mat}}$
-on materials satisfies $\pi f_{\mathrm{Mat}}=f_{\mathrm{Part}}\pi'$ and $\pi$ is an epimorphism.
-Full: given a homomorphism $g$ of the flattenings, define the map on materials by factoring
-$g_{\mathrm{Part}}\pi'$ through $\pi$. This is possible because, if $x\pi=y\pi$, then
-$xg_{\mathrm{Part}}\pi'\delta'_B = x\pi\delta_B g_{\mathrm{Str}} = y\pi\delta_B g_{\mathrm{Str}}
-= yg_{\mathrm{Part}}\pi'\delta'_B$, and $\delta'_B$ is a monomorphism; the compatibilities with
-designation and density then follow by cancelling the epimorphism $\pi$. A functor that is full,
-faithful and essentially surjective is an equivalence.\footnote{\CTp{465}{flatten\_isEquivalence}.}}
+\begin{alemma}[the FD says the density is well defined]\label{lem:factor}
+Let $\delta=em$ with $e\colon\mathrm{Part}\twoheadrightarrow I$ an effective epimorphism and
+$m\colon I\hookrightarrow\mathrm{Str}$ a monomorphism. Then $N$ satisfies \eqref{eq:fd} if and
+only if there is $d\colon I\to\mathrm{Re}$ with $\rho=ed$:
+\[
+\begin{tikzcd}[column sep=large]
+\mathrm{Part} \arrow[r, two heads, "e"] \arrow[dr, "\rho"'] & I \arrow[r, hook, "m"]
+\arrow[d, dashed, "d"] & \mathrm{Str} \\
+& \mathrm{Re} &
+\end{tikzcd}
+\]
+\end{alemma}
 
-\paragraph{Minimality.} \hua{Let $P$ be any condition on flat structures. If every structure
-satisfying $P$ is isomorphic to a flattening, then by Lemma~1 every such structure satisfies the
-FD: the FD is the weakest condition that restores the normalised view.\footnote{\CTp{476}{fd\_of\_restoring}.}
-If $P$ is invariant under isomorphism and holds for every flattening, then by the theorem it
-holds for every structure satisfying the FD: no further condition can be imposed without losing
-some flattened model.\footnote{\CTp{485}{of\_fd\_of\_flatten}.} So among conditions invariant under
-isomorphism, the FD is the only one whose models are exactly the structures that come from
-$\T_B$.}
+\begin{proof}
+($\Rightarrow$) Let $q_1,q_2\colon\mathrm{Part}\times_I\mathrm{Part}\rightrightarrows
+\mathrm{Part}$ be the kernel pair of $e$. From $q_1e=q_2e$ we get $q_1\delta=q_1em=q_2em
+=q_2\delta$, so $q_1\rho=q_2\rho$ by \eqref{eq:fd}. Since $e$ is the coequaliser of $q_1,q_2$,
+$\rho$ factors uniquely as $\rho=ed$.
+($\Leftarrow$) If $x\delta=y\delta$, then $xem=yem$, so $xe=ye$ because $m$ is a
+monomorphism, and $x\rho=xed=yed=y\rho$.\footnote{\CTp{168}{fd\_iff\_exists\_factor}.}
+\end{proof}
 
-\paragraph{Where the hypothesis on $\mathcal{C}$ is used.} \hua{Only in the converse direction of
-the theorem, to obtain the image factorisation of $\delta$. Lemmas~1 and~2 and the minimality
-argument hold in any category. Sets, every regular category and every topos of sheaves have such
-factorisations, the last through lean-pool's \texttt{regular\_sheaf}.}
+In sets, $I=\delta(\mathrm{Part})$ is the set of designations in use and $d$ gives each the
+density its parts share. The map $d$ is defined without choosing a part, which is the form
+Appendix~A of the original article needs in a topos.
+
+\begin{atheorem}[the restoring condition]
+A flat structure $N$ is isomorphic to $\mathrm{flat}(M)$ for some model $M$ of $\T_B$ if and
+only if it satisfies \eqref{eq:fd}.
+\end{atheorem}
+
+\begin{proof}
+One direction is Lemma~\ref{lem:flat}. For the other, factor $\delta=em$ as in
+Lemma~\ref{lem:factor} and take $d$ with $\rho=ed$. Let $M$ have the parts of $N$, the other
+attributes of $N$, and
+\[
+\mathrm{Mat}=I,\qquad \pi=e,\qquad \delta_B=m,\qquad \rho_B=d .
+\]
+It is a model of $\T_B$, since $m$ is a monomorphism and $e$ an effective epimorphism, and
+$\pi\delta_B=em=\delta$, $\pi\rho_B=ed=\rho$: the flattening of $M$ is $N$ itself, and the
+identities form the isomorphism.\footnote{\CTp{404}{exists\_iso\_flatten\_of\_fd},
+\CTp{453}{exists\_iso\_flatten\_iff}.}
+\end{proof}
+
+\begin{acorollary}[equivalence of the categories of models]
+Flattening is an equivalence $\mathrm{flat}\colon\mathrm{Mod}(\T_B)\to\mathrm{Mod}(\T_A)$.
+\end{acorollary}
+
+\begin{proof}
+The theorem gives essential surjectivity. A homomorphism $f\colon M\to M'$ of normalised
+models has components $f_{\mathrm{Part}},f_{\mathrm{Mat}},f_{\mathrm{Str}},f_{\mathrm{Re}}$
+commuting with the structure maps; flattening keeps all of them but $f_{\mathrm{Mat}}$.
+\emph{Faithful:} $\pi f_{\mathrm{Mat}}=f_{\mathrm{Part}}\pi'$ and $\pi$ is an epimorphism, so
+$f_{\mathrm{Mat}}$ is determined by $f_{\mathrm{Part}}$. \emph{Full:} let
+$g\colon\mathrm{flat}(M)\to\mathrm{flat}(M')$; we look for the dashed arrow in
+\[
+\begin{tikzcd}[column sep=large]
+\mathrm{Part} \arrow[r, "g_{\mathrm{Part}}"] \arrow[d, two heads, "\pi"'] &
+\mathrm{Part}' \arrow[d, two heads, "\pi'"] \\
+\mathrm{Mat} \arrow[r, dashed, "f_{\mathrm{Mat}}"] \arrow[d, hook, "\delta_B"'] &
+\mathrm{Mat}' \arrow[d, hook, "\delta'_B"] \\
+\mathrm{Str} \arrow[r, "g_{\mathrm{Str}}"'] & \mathrm{Str}'
+\end{tikzcd}
+\]
+The outer rectangle commutes: $\pi\delta_B g_{\mathrm{Str}}=\delta g_{\mathrm{Str}}
+=g_{\mathrm{Part}}\delta'=g_{\mathrm{Part}}\pi'\delta'_B$. With $q_1,q_2$ the kernel pair of
+$\pi$, this gives $q_1g_{\mathrm{Part}}\pi'\delta'_B=q_1\pi\delta_Bg_{\mathrm{Str}}
+=q_2\pi\delta_Bg_{\mathrm{Str}}=q_2g_{\mathrm{Part}}\pi'\delta'_B$, hence
+$q_1g_{\mathrm{Part}}\pi'=q_2g_{\mathrm{Part}}\pi'$ because $\delta'_B$ is a monomorphism. So
+$g_{\mathrm{Part}}\pi'$ factors through the coequaliser $\pi$, as $\pi f_{\mathrm{Mat}}$. Both
+squares commute: $\pi f_{\mathrm{Mat}}\delta'_B=\pi\delta_Bg_{\mathrm{Str}}$ by the rectangle,
+and $\pi$ cancels; the square for $\rho_B$ is the same computation. A functor that is full,
+faithful and essentially surjective is an equivalence.\footnote{\CTp{465}{flatten\_isEquivalence}.}
+\end{proof}
+
+\begin{aproposition}[minimality]
+Let $P$ be a property of flat structures, invariant under isomorphism.
+\begin{enumerate}
+\item If every $N$ with $P$ is isomorphic to a flattening, then $P\Rightarrow\mathrm{FD}$.
+\item If every flattening has $P$, then $\mathrm{FD}\Rightarrow P$.
+\end{enumerate}
+So the FD is the only such property whose models are exactly the structures that come
+from $\T_B$.
+\end{aproposition}
+
+\begin{proof}
+(1) is Lemma~\ref{lem:flat}.\footnote{\CTp{476}{fd\_of\_restoring}.} (2): an $N$ with
+\eqref{eq:fd} is isomorphic to a flattening by the theorem, and $P$ is invariant under
+isomorphism.\footnote{\CTp{485}{of\_fd\_of\_flatten}.}
+\end{proof}
+
+\paragraph{Where the hypothesis on $\mathcal{C}$ is used.} Only in the converse direction of
+the theorem, to factor $\delta=em$. Lemmas~\ref{lem:flat} and~\ref{lem:factor} and the
+proposition hold in any category. Sets, every regular category and every topos of sheaves have
+such factorisations, the last through lean-pool's \texttt{regular\_sheaf}.
+
+\endgroup
 
 \section*{Appendix 2. Proof of the Morita equivalence}
 \label{app:morita}
+\begingroup\color{penHua}
 
-\hua{This appendix writes out the proof of the theorem of Section~\ref{sec:topos}, that $\T_A$
-and $\T_B$ have equivalent classifying toposes, as the Lean modules carry it out. ``Topos'' means
-a topos of sheaves $\mathrm{Sh}(D,K)$ on a small site, and a geometric morphism is given by its
-inverse image, a functor that preserves finite limits and has a right adjoint. The result is
+This appendix writes out the proof of the theorem of Section~\ref{sec:topos}, as the Lean
+modules carry it out. ``Topos'' means a topos of sheaves $\mathrm{Sh}(D,K)$ on a small site, a
+geometric morphism is given by its inverse image, a functor that preserves finite limits and
+has a right adjoint, and $\mathbf{Set}[\T]$ is a classifying topos of $\T$. The result is
 Proposition~5.1 of the original article~\cite{paviot2026}, and it also follows from known
 theory: $\T_A+\mathrm{FD}$ and $\T_B$ have a common definitional extension (Appendix~A of the
 original article), and a definitional extension does not change the classifying
 topos~\cite{caramello2018}. The proof below is a direct one, chosen because it could be
-formalised with the tools lean-pool provides; it is not a new result.}
+formalised with the tools lean-pool provides; it is not a new result. Morphisms are composed
+from left to right, as in Appendix~1; functors are written on the left.
 
-\paragraph{The setting.} \hua{The theories are encoded with one sort, as in
-Section~\ref{sec:topos}: a predicate $\mathrm{isA}_s$ for each sort $s$, axioms saying that every
-element has exactly one sort (exhaustion and disjointness), typing axioms for the attributes, and
-the identity axioms ($\mathrm{idt}$) saying that an attribute is the identity outside its source
-sort. A model of a theory $T$ in a topos $\mathcal{F}$ is an object of $\mathcal{F}$ with the
-interpretations of the symbols, the formulas being read as subobjects. A classifying site of $T$
-is a site $(C,J)$ with a model $U$ of $T$ in $\mathrm{Sh}(C,J)$ that is universal: every model of
-$T$ in a topos $\mathcal{F}$ is isomorphic to the image of $U$ under the inverse image of some
-geometric morphism $\mathcal{F}\to\mathrm{Sh}(C,J)$, and two geometric morphisms whose inverse
-images send $U$ to isomorphic models are isomorphic. lean-pool constructs a classifying site for
-every geometric theory, and calls two theories Morita equivalent when their classifying toposes
-are equivalent~\cite{leanpool,caramello2018}.}
+\begin{atheorem}
+$\mathbf{Set}[\T_A+\mathrm{FD}]\simeq\mathbf{Set}[\T_B]$, and the lattices of quotients of the
+two theories are isomorphic.
+\end{atheorem}
 
-\paragraph{Step 1: translations suffice.} \hua{Suppose that in every topos we have a translation
+\paragraph{The setting.} The theories are encoded with one sort, as in
+Section~\ref{sec:topos}: a predicate $\mathrm{isA}_s$ for each sort $s$, axioms saying that
+every element has exactly one sort (exhaustion and disjointness), typing axioms for the
+attributes, and the identity axioms ($\mathrm{idt}$) saying that an attribute is the identity
+outside its source sort. A model of $T$ in a topos $\mathcal{F}$ is an object of $\mathcal{F}$
+with the interpretations of the symbols, the formulas being read as subobjects. A
+\emph{classifying site} of $T$ is a site $(C,J)$ with a model $U$ of $T$ in $\mathrm{Sh}(C,J)$
+that is universal: every model of $T$ in a topos $\mathcal{F}$ is isomorphic to $F(U)$ for the
+inverse image $F$ of some geometric morphism $\mathcal{F}\to\mathrm{Sh}(C,J)$, and two
+geometric morphisms whose inverse images send $U$ to isomorphic models are isomorphic.
+lean-pool constructs a classifying site for every geometric theory, and calls two theories
+Morita equivalent when their classifying toposes are equivalent~\cite{leanpool,caramello2018}.
+
+\paragraph{Step 1: translations suffice.} Suppose that in every topos we have a translation
 $t$ of one-sorted structures of the language of $T$ into those of $T'$, and a translation $t'$
-back, such that: each sends models to models; each sends isomorphic models to isomorphic
-structures; each commutes, up to isomorphism, with the inverse image of every geometric
-morphism; and each undoes the other on models, up to isomorphism. Let $(C,J,U)$ and $(D,K,V)$ be
-classifying sites of $T$ and $T'$. Since $t(U)$ is a model of $T'$ in $\mathrm{Sh}(C,J)$, the
-universal property of $V$ gives a functor $F$, the inverse image of a geometric morphism
-$\mathrm{Sh}(C,J)\to\mathrm{Sh}(D,K)$, with $F(V)\cong t(U)$; likewise a functor $G$ in the other
-direction with $G(U)\cong t'(V)$. Then
+back, such that each sends models to models, sends isomorphic models to isomorphic structures,
+commutes up to isomorphism with every inverse image functor, and undoes the other on models up
+to isomorphism. Let $(C,J,U)$ and $(D,K,V)$ be classifying sites of $T$ and $T'$. The
+universal properties of $V$ and $U$ give inverse image functors
+\[
+\begin{tikzcd}[column sep=huge]
+\mathrm{Sh}(C,J) \arrow[r, bend left=20, "G"] &
+\mathrm{Sh}(D,K) \arrow[l, bend left=20, "F"]
+\end{tikzcd}
+\qquad F(V)\cong t(U),\qquad G(U)\cong t'(V),
+\]
+and then
 \[
 (F\circ G)(U)\cong F(t'(V))\cong t'(F(V))\cong t'(t(U))\cong U ,
 \]
 using successively the choice of $G$, the naturality of $t'$, the choice of $F$ with the
 invariance of $t'$ under isomorphism, and the fact that $t'$ undoes $t$. By the uniqueness part
-of the universal property of $U$, $F\circ G$ is isomorphic to the identity; symmetrically,
-$G\circ F$ is too. So $\mathrm{Sh}(C,J)$ and $\mathrm{Sh}(D,K)$ are
-equivalent.\footnote{\CM{129}{moritaEquivalent\_of\_translations}; the argument is lean-pool's
-proof that two classifying toposes of the same theory are equivalent, the case $t=t'=\mathrm{id}$.}
-It remains to build $t$ and $t'$ for $\T_A$ and $\T_B$.}
+of the universal property of $U$, $F\circ G\cong\mathrm{id}$; symmetrically,
+$G\circ F\cong\mathrm{id}$, and $\mathrm{Sh}(C,J)\simeq\mathrm{Sh}(D,K)$.\footnote{\CM{129}{moritaEquivalent\_of\_translations};
+the argument is lean-pool's proof that two classifying toposes of the same theory are
+equivalent, the case $t=t'=\mathrm{id}$.} It remains to build $t$ and $t'$ for $\T_A$ and
+$\T_B$; they are composites of decoding, encoding and flattening.
 
-\paragraph{Step 2: decoding a one-sorted model.} \hua{Let $M$ be a one-sorted model of $\T_A$ in a
-topos. For each sort $s$, let $M_s$ be the subobject of $M$ interpreting $\mathrm{isA}_s(x)$. The
-typing axiom of an attribute $f$ says that $f$ sends $M_{\mathrm{part}}$ into the subobject of
-its target sort, so $f$ restricts to a morphism between the two. This gives a many-sorted
-structure, the decoding of $M$, and the FD axiom of $\T_A$ becomes the FD of that structure. For
-$\T_B$ the same construction applies; the injectivity axiom makes the designation a monomorphism,
-and the axiom ``every material is the material of some part'', an existential, is read as an
-image: the image of the material map is all of $\mathrm{Material}$, so the material map is an
-epimorphism, and in a topos every epimorphism is effective.\footnote{\CM{322}{decodeModelA},
-\CM{521}{decodeModelB}, \CM{465}{decodeB\_partMat\_epi}.}}
-
-\paragraph{Step 3: encoding a many-sorted model.} \hua{Conversely, let $N$ be a many-sorted
-structure in a topos. Its encoding has the coproduct $\coprod_s N_s$ of the sorts as carrier;
-$\mathrm{isA}_s$ is the coproduct injection of $N_s$; an attribute is the attribute of $N$ on its
-source sort and the identity on the other summands. In a topos finite coproducts are disjoint and
-the injections cover the coproduct, which gives the axioms of exhaustion and disjointness; the
-typing and identity axioms hold by construction, and the FD passes from $N$ to the encoding. For
-$\T_B$ the existential axiom holds because the image of a strong epimorphism followed by a
-monomorphism is that monomorphism.\footnote{\CE{288}{isModel\_encA}, \CE{431}{isModel\_encB}.}}
-
-\paragraph{Step 4: the round trips.} \hua{Decoding an encoding gives $N$ back, since the sort
-predicates of the encoding are the coproduct injections. Encoding a decoding gives $M$ back, up to
-isomorphism. The subobjects $M_s$ are pairwise disjoint and together cover $M$; in a topos, the
-canonical map $\coprod_s M_s\to M$ is then a monomorphism, because the summands are disjoint, and
-an epimorphism, because they cover, hence an isomorphism. The attributes agree with those of $M$
-on their source sort by construction, and on the other sorts both are the identity, by the axiom
-$\mathrm{idt}$. This is the only place where the identity axioms are used: without them an
-attribute of $M$ could act arbitrarily outside its source sort, and the encoding of the decoding
-would forget that action.\footnote{\CR{349}{encA\_decodeA\_isomorphic},
-\CR{465}{encB\_decodeB\_isomorphic}; the coproduct step is
-\texttt{DisjointCover.isIso\_sigmaDesc}.}}
-
-\paragraph{Step 5: isomorphisms and inverse images.} \hua{An isomorphism of one-sorted models
-maps each $M_s$ onto the corresponding subobject, so it restricts to isomorphisms of the sorts
-that commute with the attributes; encoding clearly respects isomorphisms. An inverse image
-functor preserves finite limits and, as a left adjoint, colimits; so it preserves images,
-pullbacks and coproducts, which are all that decoding and encoding use. Hence both commute with
-inverse images up to isomorphism.\footnote{The modules \texttt{ClassifyingCongr} and
-\texttt{ClassifyingNatural}; for encoding, \CU{220}{encB\_map} and its analogue for $\T_A$.}}
-
-\paragraph{Step 6: the translations.} \hua{In a topos, flattening is an equivalence between
-many-sorted models of $\T_B$ and many-sorted models of $\T_A$ (Section~\ref{sec:cat}, through the
-regularity of toposes of sheaves); call $\mathrm{lift}$ a quasi-inverse, which sends a model with
-the FD to a normalised model whose flattening is isomorphic to it. Define
+\paragraph{Step 2: decoding a one-sorted model.} Let $M$ be a one-sorted model of $\T_A$ in a
+topos, and $M_s\hookrightarrow M$ the subobject interpreting $\mathrm{isA}_s(x)$. The typing
+axiom of an attribute $f$ with source sort $\sigma$ and target sort $\tau$ says that $f$ sends
+$M_\sigma$ into $M_\tau$, so $f$ restricts:
 \[
-t(M)=\mathrm{enc}\bigl(\mathrm{lift}(\mathrm{dec}(M))\bigr),\qquad
-t'(P)=\mathrm{enc}\bigl(\mathrm{flat}(\mathrm{dec}(P))\bigr).
+\begin{tikzcd}[column sep=large]
+M_\sigma \arrow[r, dashed, "f_{\sigma\tau}"] \arrow[d, hook] & M_\tau \arrow[d, hook] \\
+M \arrow[r, "f"'] & M
+\end{tikzcd}
+\]
+The sorts $M_s$ and the maps $f_{\sigma\tau}$ form a many-sorted structure
+$\mathrm{dec}(M)$, and the FD axiom of $\T_A$ becomes \eqref{eq:fd} for it. For $\T_B$ the
+same construction applies; the injectivity axiom makes the designation a monomorphism, and the
+axiom ``every material is the material of some part'', an existential, says that the image of
+the material map is all of $M_{\mathrm{Material}}$: the material map is an epimorphism, and in
+a topos every epimorphism is effective.\footnote{\CM{322}{decodeModelA}, \CM{521}{decodeModelB},
+\CM{465}{decodeB\_partMat\_epi}.}
+
+\paragraph{Step 3: encoding a many-sorted model.} Conversely, a many-sorted structure $N$ in a
+topos is encoded on the coproduct of its sorts, with $\mathrm{isA}_s$ the injection $\iota_s$
+and each attribute $f\colon N_\sigma\to N_\tau$ extended by the identity:
+\[
+\mathrm{enc}(N)=\coprod_s N_s,\qquad
+\iota_\sigma\tilde f=f\iota_\tau,\qquad \iota_s\tilde f=\iota_s\ (s\neq\sigma).
+\]
+In a topos finite coproducts are disjoint and the injections cover the coproduct, which gives
+exhaustion and disjointness; the typing and identity axioms hold by construction, and the FD
+passes from $N$ to $\mathrm{enc}(N)$. For $\T_B$ the existential axiom holds because the image
+of an epimorphism followed by a monomorphism is that monomorphism.\footnote{\CE{288}{isModel\_encA},
+\CE{431}{isModel\_encB}.}
+
+\paragraph{Step 4: the round trips.} $\mathrm{dec}(\mathrm{enc}(N))=N$, since the sort
+predicates of the encoding are the injections. In the other direction, the inclusions
+$j_s\colon M_s\hookrightarrow M$ induce
+\[
+[\,j_s\,]_s\colon\coprod_s M_s\longrightarrow M ,
+\]
+a monomorphism because the $M_s$ are pairwise disjoint, and an epimorphism because they cover
+$M$; in a topos it is therefore an isomorphism $\mathrm{enc}(\mathrm{dec}(M))\cong M$. It
+commutes with the attributes: on $M_\sigma$ by construction, and on the other summands both
+sides are the identity, by the axiom $\mathrm{idt}$. This is the only place where the identity
+axioms are used: without them an attribute of $M$ could act arbitrarily outside its source
+sort, and $\mathrm{enc}(\mathrm{dec}(M))$ would forget that action.\footnote{\CR{349}{encA\_decodeA\_isomorphic},
+\CR{465}{encB\_decodeB\_isomorphic}; the coproduct step is
+\texttt{DisjointCover.isIso\_sigmaDesc}.}
+
+\paragraph{Step 5: isomorphisms and inverse images.} An isomorphism of one-sorted models maps
+each $M_s$ onto the corresponding subobject, so it restricts to isomorphisms of the sorts that
+commute with the attributes; encoding clearly respects isomorphisms. An inverse image functor
+$F$ preserves finite limits and, as a left adjoint, colimits; so it preserves images,
+pullbacks and coproducts, which are all that decoding and encoding use,\footnote{The modules
+\texttt{ClassifyingCongr} and \texttt{ClassifyingNatural}; for encoding, \CU{220}{encB\_map}
+and its analogue for $\T_A$.} and
+\[
+F(\mathrm{dec}\,M)\cong\mathrm{dec}(F M),\qquad F(\mathrm{enc}\,N)\cong\mathrm{enc}(F N).
+\]
+
+\paragraph{Step 6: the translations.} In a topos, flattening is an equivalence between
+many-sorted models of $\T_B$ and of $\T_A$ (Appendix~1, through the regularity of toposes of
+sheaves); let $\mathrm{lift}$ be a quasi-inverse, so that
+$\mathrm{flat}(\mathrm{lift}\,N)\cong N$. Define
+\[
+t=\mathrm{enc}\circ\mathrm{lift}\circ\mathrm{dec},\qquad
+t'=\mathrm{enc}\circ\mathrm{flat}\circ\mathrm{dec}.
 \]
 Each sends models to models (Steps 2 and~3), respects isomorphisms and commutes with inverse
-images (Step~5, together with the fact that flattening commutes with every functor and that
-inverse images send models to models\footnote{\CTp{613}{flattenMapIso}, \CTp{569}{ModelA.map},
+images (Step~5, with the facts that flattening commutes with every functor and that inverse
+images send models to models\footnote{\CTp{613}{flattenMapIso}, \CTp{569}{ModelA.map},
 \CTp{644}{ModelB.map}.}). They undo each other: for a model $M$ of $\T_A$,
 \[
-t'(t(M))=\mathrm{enc}\bigl(\mathrm{flat}(\mathrm{dec}(\mathrm{enc}(\mathrm{lift}(\mathrm{dec}M))))\bigr)
-\cong \mathrm{enc}\bigl(\mathrm{flat}(\mathrm{lift}(\mathrm{dec}M))\bigr)
-\cong \mathrm{enc}(\mathrm{dec}M)\cong M
+t'(t(M))=\mathrm{enc}\,\mathrm{flat}\,\mathrm{dec}\,\mathrm{enc}\,\mathrm{lift}\,\mathrm{dec}(M)
+\cong \mathrm{enc}\,\mathrm{flat}\,\mathrm{lift}\,\mathrm{dec}(M)
+\cong \mathrm{enc}\,\mathrm{dec}(M)\cong M
 \]
 by Step~4, the choice of $\mathrm{lift}$, and Step~4 again; the other composite is
-similar.\footnote{\CU{324}{transAB}, \CU{345}{transBA}.}}
+similar.\footnote{\CU{324}{transAB}, \CU{345}{transBA}.}
 
-\paragraph{Conclusion.} \hua{Step~1 applies to the classifying sites that lean-pool constructs for
-$\T_A$ and $\T_B$, so their classifying toposes are equivalent.\footnote{\CU{388}{moritaEquivalent\_TA\_TB}.}
-Since Morita equivalent theories have isomorphic lattices of quotients, corresponding to the
-subtoposes of the common classifying topos~\cite{caramello2018}, every quotient of $\T_A$
-corresponds to a Morita equivalent quotient of $\T_B$.\footnote{\CU{393}{exists\_orderIso\_quotients\_TA\_TB}.}
-The proof uses about the toposes only that finite coproducts are disjoint and stable, that
-epimorphisms are effective, that a morphism which is both a monomorphism and an epimorphism is
-an isomorphism, and that every morphism factors as an effective epimorphism followed
-by a monomorphism; these are the properties for which lean-pool's \texttt{regular\_sheaf} and
-Mathlib's extensive categories are needed.}
+\paragraph{Conclusion.} Step~1 applies to the classifying sites that lean-pool constructs for
+$\T_A$ and $\T_B$, so $\mathbf{Set}[\T_A+\mathrm{FD}]\simeq\mathbf{Set}[\T_B]$.\footnote{\CU{388}{moritaEquivalent\_TA\_TB}.}
+Quotients of a theory correspond to subtoposes of its classifying topos~\cite{caramello2018},
+so every quotient of $\T_A$ corresponds to a Morita equivalent quotient of
+$\T_B$.\footnote{\CU{393}{exists\_orderIso\_quotients\_TA\_TB}.} The proof uses about the
+toposes only that finite coproducts are disjoint and stable, that epimorphisms are effective,
+that a morphism which is both a monomorphism and an epimorphism is an isomorphism, and that
+every morphism factors as an effective epimorphism followed by a monomorphism; these are the
+properties for which lean-pool's \texttt{regular\_sheaf} and Mathlib's extensive categories
+are needed.
+
+\endgroup
 
 \begin{thebibliography}{99}
 \bibitem{paviot2026} T.~Paviot, V.~Fortineau, S.~Lamouri, \emph{Toposes as Bridges for Verifying
