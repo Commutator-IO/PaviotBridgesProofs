@@ -199,8 +199,7 @@ comparator checks (\texttt{Challenge.lean}) import Mathlib alone.
   hu/.style={m,draw=penHua,text=penHua},
   ext/.style={m,fill=black!5}]
 \node[ext,minimum width=14.0cm] (ml) at (-0.9,0) {Mathlib v4.36.0 (imported by every module)};
-\node[ext,align=center] (lp) at (-7.25,1.5) {lean-pool \texttt{14aa6ad}\\\texttt{ClassifyingTopoi}};
-\node[pv] (vs) at (-4.2,1.5) {\texttt{Vendor.SheafRegular}};
+\node[ext,align=center] (lp) at (-7.25,1.5) {lean-pool \texttt{d4247c1}\\\texttt{ClassifyingTopoi},\\\texttt{SheafRegular}};
 \node[pv] (pm) at (-1.3,1.5) {\texttt{PartMaterial}};
 \node[pv] (ct) at (2.0,1.5) {\texttt{Categorical}};
 \node[pv] (in) at (4.8,1.5) {\texttt{Industrial}};
@@ -217,7 +216,7 @@ comparator checks (\texttt{Challenge.lean}) import Mathlib alone.
 \node[hu] (rd) at (3.4,5.6) {\texttt{SBOM.RealDocs}};
 \node[hu] (tp) at (3.4,6.8) {\texttt{SBOM.ToolPair}};
 \node[hu] (pa) at (-2.4,4.7) {\texttt{Process.Alkylation}};
-\draw[->] (cl) -- (pm); \draw[->] (cl) -- (lp); \draw[->] (cl) -- (vs); \draw[->] (cm) -- (cl);
+\draw[->] (cl) -- (pm); \draw[->] (cl) -- (lp); \draw[->] (cm) -- (cl);
 \draw[->] (cl.north east) .. controls (-3.0,3.65) and (2.0,3.65) .. (ct.north);
 \draw[->] (pc) -- (pm); \draw[->] (eb) -- (pm); \draw[->] (sb) -- (pm);
 \draw[->] (es) -- (eb); \draw[->] (ep) -- (es);

@@ -12,7 +12,7 @@ public import LeanPool.ToposTheoreticBridges.ClassifyingTopoi.TypeSemantics
 public import LeanPool.ToposTheoreticBridges.ClassifyingTopoi.Quotients
 public import LeanPool.ToposTheoreticBridges.ClassifyingTopoi.Bridges
 public import LeanPool.ToposTheoreticBridges.ClassifyingTopoi.Unconditional
-public import PaviotBridges.Vendor.SheafRegular
+public import LeanPool.ToposTheoreticBridges.SheafRegular
 
 /-!
 # The theories of Section 5 as geometric theories, and their classifying topoi
@@ -681,10 +681,8 @@ theorem fd_largestSubtopos :
         (U.map F).IsModel TA → ∀ Y : Sheaf K Type,
           Presheaf.IsSheaf (quotientTopology U TA) (F.rightAdjoint.obj Y).obj := by
   obtain ⟨C, _, J, U, hU⟩ := exists_isClassifyingSite (L := LA) TAPre
-  refine ⟨C, inferInstance, J, U, hU, hU.quotient TAPre_subset_TA, fun J₁ h => ?_,
+  exact ⟨C, inferInstance, J, U, hU, hU.quotient TAPre_subset_TA,
+    fun _ h => isModel_sheafify_iff_quotientTopology_le U TA h,
     fun D _ K F _ _ hF Y => isSheaf_rightAdjoint_of_isModel U TA F hF Y⟩
-  have := isLeftAdjoint_sheafify h
-  rw [U.isModel_map_iff_isIso (sheafToPresheaf J Type ⋙ presheafToSheaf J₁ Type) TA,
-    quotientTopology_le_iff U TA h]
 
 end PaviotBridges.Paviot2026.Classifying

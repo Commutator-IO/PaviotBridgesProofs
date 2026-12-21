@@ -17,12 +17,12 @@ rev = "aa3cfad1274c06cff25f2b58848498b3c3f68d0f"
 # (`LeanPool.ToposTheoreticBridges.ClassifyingTopoi`), used by `Paviot2026.Classifying`. Only the
 # modules imported here are compiled, with lean-pool's own options; there is no public cache, so the
 # CI keeps `.lake` between runs.
-# Pinned to the main branch after PR #1432 (same Mathlib fc4f59e and Tau Ceti aa3cfad, checked).
-# `regular_sheaf` (PR #1429, not merged yet) is copied in `PaviotBridges/Vendor/SheafRegular.lean`.
+# Pinned to the main branch after PR #1429, which adds `regular_sheaf` (same Mathlib fc4f59e and
+# Tau Ceti aa3cfad, checked).
 [[require]]
 name = "lean-pool"
 git = "https://github.com/LeanPool/lean-pool"
-rev = "14aa6ad3f20a345dfcd308390a80279ed7679ca4"
+rev = "d4247c173ad495b72cbf004d0794719331ca0fa4"
 
 # Mathlib v4.36.0 (fc4f59e), the pin of lean-pool and of Commutator-IO/GrothendieckArchivesProofs.
 # Declared last, so that this pin is the workspace's.
