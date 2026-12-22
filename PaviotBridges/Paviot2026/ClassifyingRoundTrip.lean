@@ -22,8 +22,8 @@ isomorphism, in a finitary extensive balanced category (every topos of sheaves).
   model gives it back. The sorts of the model are pairwise disjoint (axiom `disj`) and cover it
   (axiom `exh`), so they present the carrier as their coproduct
   (`LeanPool.ToposTheoreticBridges.DisjointCover.isIso_sigmaDesc`, from lean-pool); the attributes
-  agree with the encoded ones on their source sort by construction, and elsewhere because they are the identity there
-  (axiom `idt`).
+  agree with the encoded ones on their source sort by construction, and elsewhere because they are
+  the identity there (axiom `idt`).
 -/
 
 @[expose] public section
