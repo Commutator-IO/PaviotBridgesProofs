@@ -21,8 +21,8 @@ isomorphism, in a finitary extensive balanced category (every topos of sheaves).
 * `encA_decodeA_isomorphic`, `encB_decodeB_isomorphic`: encoding the decoding of a one-sorted
   model gives it back. The sorts of the model are pairwise disjoint (axiom `disj`) and cover it
   (axiom `exh`), so they present the carrier as their coproduct
-  (`LeanPool.ToposTheoreticBridges.DisjointCover.isIso_sigmaDesc`, from lean-pool); the attributes agree with the encoded ones on
-  their source sort by construction, and elsewhere because they are the identity there
+  (`LeanPool.ToposTheoreticBridges.DisjointCover.isIso_sigmaDesc`, from lean-pool); the attributes
+  agree with the encoded ones on their source sort by construction, and elsewhere because they are the identity there
   (axiom `idt`).
 -/
 
