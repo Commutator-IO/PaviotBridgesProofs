@@ -199,7 +199,7 @@ comparator checks (\texttt{Challenge.lean}) import Mathlib alone.
   hu/.style={m,draw=penHua,text=penHua},
   ext/.style={m,fill=black!5}]
 \node[ext,minimum width=14.0cm] (ml) at (-0.9,0) {Mathlib v4.36.0 (imported by every module)};
-\node[ext,align=center] (lp) at (-7.25,1.5) {lean-pool \texttt{d4247c1}\\\texttt{ClassifyingTopoi},\\\texttt{SheafRegular}};
+\node[ext,align=center] (lp) at (-7.25,1.5) {lean-pool \texttt{42356de}\\\texttt{ClassifyingTopoi},\\\texttt{SheafRegular},\\\texttt{DisjointCover}};
 \node[pv] (pm) at (-1.3,1.5) {\texttt{PartMaterial}};
 \node[pv] (ct) at (2.0,1.5) {\texttt{Categorical}};
 \node[pv] (in) at (4.8,1.5) {\texttt{Industrial}};
@@ -228,7 +228,7 @@ comparator checks (\texttt{Challenge.lean}) import Mathlib alone.
 \caption{Lean modules of the repository and their imports, an arrow going from a module to a
 module it imports. Green: the article's theories (\texttt{Paviot2026}); blue: the extensions
 (\texttt{Hua}). Every module also imports Mathlib. Left out: imports implied by others, the generated data modules
-(\texttt{Data.*}), \texttt{Eurocode.RealIfc}, \texttt{SBOM.Nginx2Root} and \texttt{DisjointCover}.}
+(\texttt{Data.*}), \texttt{Eurocode.RealIfc} and \texttt{SBOM.Nginx2Root}.}
 \label{fig:deps}
 \end{figure}
 
@@ -1146,7 +1146,7 @@ sides are the identity, by the axiom $\mathrm{idt}$. This is the only place wher
 axioms are used: without them an attribute of $M$ could act arbitrarily outside its source
 sort, and $\mathrm{enc}(\mathrm{dec}(M))$ would forget that action.\footnote{\CR{349}{encA\_decodeA\_isomorphic},
 \CR{465}{encB\_decodeB\_isomorphic}; the coproduct step is
-\texttt{DisjointCover.isIso\_sigmaDesc}.}
+\texttt{DisjointCover.isIso\_sigmaDesc}, in lean-pool.}
 
 \paragraph{Step 5: isomorphisms and inverse images.} An isomorphism of one-sorted models maps
 each $M_s$ onto the corresponding subobject, so it restricts to isomorphisms of the sorts that

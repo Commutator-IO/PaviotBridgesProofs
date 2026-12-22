@@ -49,7 +49,7 @@ pullbacks of images, equalizers, images along projections):
 
 The translations `SheafTranslation TA TB` and `SheafTranslation TB TA` are built downstream:
 the encoding of a many-sorted model as a one-sorted structure (`Paviot2026.ClassifyingEncode`),
-the round trips (`Paviot2026.ClassifyingRoundTrip`, through `Paviot2026.DisjointCover`), the
+the round trips (`Paviot2026.ClassifyingRoundTrip`, through lean-pool's `ToposTheoreticBridges.DisjointCover`), the
 invariance under isomorphism (`Paviot2026.ClassifyingCongr`), the naturality of decoding
 (`Paviot2026.ClassifyingNatural`) and the assembly into `moritaEquivalent_TA_TB`
 (`Paviot2026.ClassifyingUnconditional`).

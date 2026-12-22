@@ -6,7 +6,7 @@ Authors: Michel Hua
 module
 
 public import PaviotBridges.Paviot2026.ClassifyingMorita
-public import PaviotBridges.Paviot2026.DisjointCover
+public import LeanPool.ToposTheoreticBridges.DisjointCover
 
 /-!
 # The one-sorted encoding of a many-sorted model, in an extensive category

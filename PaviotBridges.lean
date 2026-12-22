@@ -8,7 +8,6 @@ module
 public import PaviotBridges.Paviot2026.Categorical
 public import PaviotBridges.Paviot2026.Classifying
 public import PaviotBridges.Paviot2026.ClassifyingMorita
-public import PaviotBridges.Paviot2026.DisjointCover
 public import PaviotBridges.Paviot2026.ClassifyingEncode
 public import PaviotBridges.Paviot2026.ClassifyingRoundTrip
 public import PaviotBridges.Paviot2026.ClassifyingCongr

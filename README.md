@@ -78,8 +78,6 @@ Details, divergences and the review are in [`docs/paviot-2026/`](docs/paviot-202
     classifying toposes, and the FD as a subtopos.
   - `ClassifyingMorita.lean`: toward the Morita equivalence of `𝕋_A` and `𝕋_B`: the reduction
     to translations natural in the topos, and the decoding of one-sorted models in a sheaf topos.
-  - `DisjointCover.lean`: a finite family of pairwise disjoint subobjects covering an object
-    presents it as their coproduct, in an extensive balanced category with images.
   - `ClassifyingEncode.lean`: the encoding of a many-sorted structure as a one-sorted one, the
     coproduct of its sorts, and the proof that it is a model of `𝕋_A` (of `𝕋_B`).
   - `ClassifyingRoundTrip.lean`: decoding an encoding, and encoding a decoding, give the model
@@ -182,14 +180,13 @@ Arrows go from a module to the modules it imports. Every module imports Mathlib 
 
 ```mermaid
 flowchart BT
-  LP["lean-pool @ d4247c1<br/>ClassifyingTopoi: TypeSemantics,<br/>Quotients, Bridges, Unconditional;<br/>SheafRegular"]
+  LP["lean-pool @ 42356de<br/>ClassifyingTopoi: TypeSemantics,<br/>Quotients, Bridges, Unconditional;<br/>SheafRegular;<br/>DisjointCover"]
   subgraph P["Paviot2026 — the paper"]
     PM[PartMaterial]
     PC[PedagogicalChecks]
     CT[Categorical]
     CL[Classifying]
     CM[ClassifyingMorita]
-    DC[DisjointCover]
     CE[ClassifyingEncode]
     CR[ClassifyingRoundTrip]
     CC[ClassifyingCongr]
@@ -220,7 +217,7 @@ flowchart BT
   CL --> CT
   CL --> LP
   CM --> CL
-  CE --> CM & DC
+  CE --> CM & LP
   CR --> CE
   CC --> CR
   CN --> CC
