@@ -12,7 +12,7 @@ public import PaviotBridges.Paviot2026.ClassifyingEncode
 
 The one-sorted encodings `encA`, `encB` of `Paviot2026.ClassifyingEncode` and the decodings
 `decodeA`, `decodeB` of `Paviot2026.ClassifyingMorita` are inverse to each other, up to
-isomorphism, in a finitary extensive balanced category (every topos of sheaves).
+isomorphism, in a finitary extensive category with images (every topos of sheaves).
 
 ## Main results
 
@@ -303,8 +303,6 @@ theorem attrHomA_decSortIsoA (f : AFunc 1) :
       (decSortIsoA M h .part).hom ≫ attrA M h f := by
   cases f <;> exact (Category.comp_id _).trans (Category.id_comp _).symm
 
-variable [Balanced E]
-
 /-- The carrier of the encoding of the decoding is the carrier: the sorts present it as their
 coproduct. -/
 noncomputable def recoverIsoA : (encA (decodeA M h)).carrier ≅ M.carrier :=
@@ -418,8 +416,6 @@ theorem attrHomB_decSortIsoB (f : BFunc 1) :
     attrHomB (decodeB M h) f ≫ (decSortIsoB M h f.target).hom =
       (decSortIsoB M h f.source).hom ≫ attrB M h f := by
   cases f <;> exact (Category.comp_id _).trans (Category.id_comp _).symm
-
-variable [Balanced E]
 
 /-- The carrier of the encoding of the decoding is the carrier: the sorts present it as their
 coproduct. -/
