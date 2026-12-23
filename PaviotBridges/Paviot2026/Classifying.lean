@@ -358,7 +358,7 @@ theorem isSetModel_typingA (h : TAPre.IsSetModel M) : SA.typing.IsSetModel M := 
     cases f with
     | attr g =>
       intro (x : Fin 1 → M) hx
-      have hx := (ManySorted.realize_typed _ x).1 hx 0
+      have hx := (ManySorted.realize_typed (S := SA) (fun _ : Fin 1 => ASort.part) x).1 hx 0
       obtain ⟨a, rfl⟩ := hc x
       exact h _ (Set.mem_range_self (f := axA) (AAx.ty g)) (fun _ => a) hx
   | junk dom cod f i s hs =>
@@ -596,7 +596,8 @@ theorem isSetModel_encB (M : ModelB) : TB.IsSetModel (EncB M.toPreModelB) := by
   | idt f s hs =>
     exact fun (x : Fin 1 → EncB M.toPreModelB) (hx : (x 0).1 = s) =>
       (appB_eq M.toPreModelB f (x 0)).trans (ManySorted.Structure.encFunMap_junk
-        (M := structB M.toPreModelB) (SBFunc.attr f) (fun _ => x 0) 0 fun h' => hs (hx.symm.trans h'))
+        (M := structB M.toPreModelB) (SBFunc.attr f) (fun _ => x 0) 0
+        fun h' => hs (hx.symm.trans h'))
   | inj =>
     have e := appB_encB M.toPreModelB .desig
     have key : ∀ a b : EncB M.toPreModelB, a.1 = BSort.mat ∧ b.1 = BSort.mat ∧
@@ -662,7 +663,7 @@ theorem isSetModel_typingB (h : TB.IsSetModel M) : SB.typing.IsSetModel M := by
     cases f with
     | attr g =>
       intro (x : Fin 1 → M) hx
-      have hx := (ManySorted.realize_typed _ x).1 hx 0
+      have hx := (ManySorted.realize_typed (S := SB) (fun _ : Fin 1 => g.source) x).1 hx 0
       obtain ⟨a, rfl⟩ := hc x
       exact h _ (Set.mem_range_self (f := axB) (BAx.ty g)) (fun _ => a) hx
   | junk dom cod f i s hs =>
