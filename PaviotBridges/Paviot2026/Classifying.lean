@@ -8,6 +8,7 @@ module
 public import Mathlib
 public import PaviotBridges.Paviot2026.PartMaterial
 public import PaviotBridges.Paviot2026.Categorical
+public import LeanPool.ToposTheoreticBridges.ClassifyingTopoi.ManySorted
 public import LeanPool.ToposTheoreticBridges.ClassifyingTopoi.TypeSemantics
 public import LeanPool.ToposTheoreticBridges.ClassifyingTopoi.Quotients
 public import LeanPool.ToposTheoreticBridges.ClassifyingTopoi.Bridges
@@ -34,8 +35,14 @@ which the many-sorted models do not have).
   `𝕋_A = 𝕋_{A'} + FD`;
 * `LB`, `TB`: the language and the theory of `𝕋_B` (typing, `designation` injective, `part_mat`
   surjective);
+* `SA`, `SB`: the many-sorted signatures, in the sense of lean-pool's `ManySorted`;
 * `EncA`, `EncB`: the one-sorted structure of a many-sorted structure (the disjoint union of its
-  sorts); `decA`, `decModelA`, `decB`, `decModelB`: the many-sorted structure of a model.
+  sorts), lean-pool's `ManySorted.Structure.Enc`; `decA`, `decModelA`, `decB`, `decModelB`: the
+  many-sorted structure of a model, lean-pool's `ManySorted.decode`.
+
+The typing axioms of `TAPre` and `TB` are those of lean-pool's `ManySorted.Signature.typing`, in the
+languages `LA` and `LB`, whose symbols are kept as plain enumerations: the categorical encoding of
+`Paviot2026.ClassifyingEncode` is by cases on them.
 
 ## Main results
 
@@ -169,111 +176,140 @@ def TA : GeometricTheory.{0} LA := insert fdSeq TAPre
 /-- `𝕋_A` is a quotient of `𝕋_{A'}`. -/
 theorem TAPre_subset_TA : TAPre ⊆ TA := Set.subset_insert _ _
 
-/-! ## The encoding of a structure of the signature of `𝕋_A` -/
+/-! ## The many-sorted signature of `𝕋_A`, and the encoding of its structures -/
+
+/-- The function symbols of the many-sorted signature of `𝕋_A`: the attributes, with their
+sorts. -/
+inductive SAFunc : (n : ℕ) → (Fin n → ASort) → ASort → Type
+  /-- An attribute, from its sort of parts to its target sort. -/
+  | attr (f : AFunc 1) : SAFunc 1 (fun _ => .part) f.target
+
+/-- The many-sorted signature of `𝕋_A` (lean-pool, `ManySorted.Signature`): no relation symbol. -/
+def SA : ManySorted.Signature.{0} where
+  sort := ASort
+  func := SAFunc
+  rel _ _ := Empty
+
+/-- The sorts of a structure of the signature of `𝕋_A`. -/
+def carrierA (N : PreModelA) : ASort → Type
+  | .part => N.Part
+  | .str => N.Str
+  | .re => N.Re
+
+/-- The attributes of a structure of the signature of `𝕋_A`. -/
+def attrFunA (N : PreModelA) : (f : AFunc 1) → carrierA N ASort.part → carrierA N f.target
+  | .pid => N.pid
+  | .pname => N.pname
+  | .matDesig => N.matDesig
+  | .manuf => N.manuf
+  | .matDensity => N.matDensity
+  | .mass => N.mass
+
+/-- The interpretation of the function symbols of `SA`. -/
+def funMapSA (N : PreModelA) : {n : ℕ} → {dom : Fin n → ASort} → {cod : ASort} →
+    SAFunc n dom cod → ((i : Fin n) → carrierA N (dom i)) → carrierA N cod
+  | _, _, _, .attr f, y => attrFunA N f (y 0)
+
+/-- A structure of the signature of `𝕋_A` as a many-sorted structure of lean-pool. -/
+def structA (N : PreModelA) : ManySorted.Structure.{0, 0} SA where
+  carrier := carrierA N
+  funMap := funMapSA N
+  relMap := fun R _ => Empty.elim R
+
+/-- The structure of the signature of `𝕋_A` of a many-sorted structure of lean-pool. -/
+def ofStructA (P : ManySorted.Structure.{0, 0} SA) : PreModelA where
+  Part := P.carrier ASort.part
+  Str := P.carrier ASort.str
+  Re := P.carrier ASort.re
+  pid p := P.funMap (SAFunc.attr .pid) fun _ => p
+  pname p := P.funMap (SAFunc.attr .pname) fun _ => p
+  matDesig p := P.funMap (SAFunc.attr .matDesig) fun _ => p
+  manuf p := P.funMap (SAFunc.attr .manuf) fun _ => p
+  matDensity p := P.funMap (SAFunc.attr .matDensity) fun _ => p
+  mass p := P.funMap (SAFunc.attr .mass) fun _ => p
+
+/-- An attribute as a function symbol of lean-pool's encoding of `SA`. -/
+def symA (f : AFunc 1) : ManySorted.EncFunc SA 1 :=
+  .mk (S := SA) (fun _ => ASort.part) f.target (SAFunc.attr f)
+
+/-- The function symbols of `LA`, in lean-pool's encoding of `SA`. -/
+def funSA : {n : ℕ} → AFunc n → ManySorted.EncFunc SA n
+  | _, .pid => symA .pid
+  | _, .pname => symA .pname
+  | _, .matDesig => symA .matDesig
+  | _, .manuf => symA .manuf
+  | _, .matDensity => symA .matDensity
+  | _, .mass => symA .mass
+
+/-- The relation symbols of `LA`, in lean-pool's encoding of `SA`. -/
+def relSA : {n : ℕ} → ARel n → ManySorted.EncRel SA n
+  | _, .is s => .is (S := SA) s
 
 /-- The one-sorted carrier of a structure of the signature of `𝕋_A`: the disjoint union of its
-sorts. -/
-abbrev EncA (N : PreModelA) : Type := N.Part ⊕ N.Str ⊕ N.Re
+sorts (lean-pool, `ManySorted.Structure.Enc`). -/
+abbrev EncA (N : PreModelA) : Type := (structA N).Enc
 
-namespace EncA
+/-- The encoding as an `LA`-structure: lean-pool's, read through `funSA` and `relSA`. -/
+noncomputable instance (N : PreModelA) : LA.Structure (EncA N) where
+  funMap f x := (structA N).encFunMap (funSA f) x
+  RelMap r x := (structA N).encRelMap (relSA r) x
 
-variable (N : PreModelA)
+/-- An attribute applied to an element of a structure of `LA`. -/
+def appA {M : Type} [LA.Structure M] (f : AFunc 1) (x : M) : M :=
+  FirstOrder.Language.Structure.funMap (L := LA) f fun _ : Fin 1 => x
 
-/-- The sort of an element of the encoding. -/
-def sortOf : EncA N → ASort
-  | .inl _ => .part
-  | .inr (.inl _) => .str
-  | .inr (.inr _) => .re
+theorem appA_eq (N : PreModelA) (f : AFunc 1) (a : EncA N) :
+    appA f a = (structA N).encFunMap (symA f) fun _ => a := by
+  cases f <;> rfl
 
-/-- Extends a function on parts by the identity on the other sorts. -/
-def onPart (g : N.Part → EncA N) : EncA N → EncA N
-  | .inl p => g p
-  | a => a
-
-/-- The interpretation of the attributes. -/
-def funMap : {n : ℕ} → AFunc n → (Fin n → EncA N) → EncA N
-  | _, .pid, xs => onPart N (fun p => .inr (.inl (N.pid p))) (xs 0)
-  | _, .pname, xs => onPart N (fun p => .inr (.inl (N.pname p))) (xs 0)
-  | _, .matDesig, xs => onPart N (fun p => .inr (.inl (N.matDesig p))) (xs 0)
-  | _, .manuf, xs => onPart N (fun p => .inr (.inl (N.manuf p))) (xs 0)
-  | _, .matDensity, xs => onPart N (fun p => .inr (.inr (N.matDensity p))) (xs 0)
-  | _, .mass, xs => onPart N (fun p => .inr (.inr (N.mass p))) (xs 0)
-
-/-- The interpretation of the sort predicates. -/
-def relMap : {n : ℕ} → ARel n → (Fin n → EncA N) → Prop
-  | _, .is s, xs => sortOf N (xs 0) = s
-
-end EncA
-
-/-- The encoding as an `LA`-structure. -/
-instance (N : PreModelA) : LA.Structure (EncA N) where
-  funMap := EncA.funMap N
-  RelMap := EncA.relMap N
-
-namespace EncA
-
-variable (N : PreModelA)
-
-/-- The attributes map parts to their target sort. -/
-theorem sortOf_funMap (f : AFunc 1) (a : EncA N) (h : sortOf N a = .part) :
-    sortOf N (funMap N f fun _ => a) = f.target := by
-  rcases a with _ | _ | _ <;> cases f <;> first | rfl | cases h
-
-/-- The attributes are the identity outside the sort of parts. -/
-theorem funMap_eq_self (f : AFunc 1) (a : EncA N) (h : sortOf N a ≠ .part) :
-    funMap N f (fun _ => a) = a := by
-  rcases a with _ | _ | _ <;> cases f <;> first | rfl | exact absurd rfl h
-
-/-- Every element has a sort. -/
-theorem exists_sortOf (a : EncA N) : ∃ s, sortOf N a = s :=
-  ⟨_, rfl⟩
-
-/-- No element has two different sorts. -/
-theorem not_sortOf_and (s t : ASort) (hst : s ≠ t) (a : EncA N)
-    (h : sortOf N a = s ∧ sortOf N a = t) : False :=
-  hst (h.1.symm.trans h.2)
-
-/-- The FD of `N` gives the FD sequent in the encoding. -/
-theorem funMap_matDensity_eq (hfd : N.FD) (a b : EncA N)
-    (h : sortOf N a = .part ∧ sortOf N b = .part ∧
-      funMap N .matDesig (fun _ => a) = funMap N .matDesig (fun _ => b)) :
-    funMap N .matDensity (fun _ => a) = funMap N .matDensity (fun _ => b) := by
-  obtain ⟨ha, hb, hab⟩ := h
-  rcases a with p | _ | _
-  · rcases b with q | _ | _
-    · exact congrArg (fun x => (Sum.inr (Sum.inr x) : EncA N))
-        (hfd p q (Sum.inl_injective (Sum.inr_injective hab)))
-    · cases hb
-    · cases hb
-  · cases ha
-  · cases ha
-
-end EncA
+/-- The attributes of the encoding are those of the structure. -/
+theorem appA_encA (N : PreModelA) (f : AFunc 1) (p : carrierA N ASort.part) :
+    appA f (⟨ASort.part, p⟩ : EncA N) = ⟨f.target, attrFunA N f p⟩ :=
+  (appA_eq N f _).trans
+    (ManySorted.Structure.encFunMap_mk (M := structA N) (SAFunc.attr f) fun _ => p)
 
 /-- The encoding of a structure of the signature of `𝕋_A` is a set-model of `𝕋_{A'}`. -/
 theorem isSetModel_encA (N : PreModelA) : TAPre.IsSetModel (EncA N) := by
+  have h := ManySorted.isSetModel_enc (structA N)
   intro σ hσ
   obtain ⟨a, rfl⟩ := Set.mem_range.1 hσ
   cases a with
-  | ty f => exact fun (x : Fin 1 → EncA N) hx => EncA.sortOf_funMap N f (x 0) hx
-  | exh => exact fun (x : Fin 1 → EncA N) _ => EncA.exists_sortOf N (x 0)
+  | ty f =>
+    intro (x : Fin 1 → EncA N) (hx : (x 0).1 = ASort.part)
+    have h' := ManySorted.hasSort_mapF h (SAFunc.attr f) (fun _ => x 0) fun _ => hx
+    exact (congrArg Sigma.fst (appA_eq N f (x 0))).trans h'
+  | exh => exact fun (x : Fin 1 → EncA N) _ => ⟨(x 0).1, rfl⟩
   | disj s t hst =>
-    exact fun (x : Fin 1 → EncA N) hx => (EncA.not_sortOf_and N s t hst (x 0) hx).elim
+    exact fun (x : Fin 1 → EncA N) (hx : (x 0).1 = s ∧ (x 0).1 = t) =>
+      (hst (hx.1.symm.trans hx.2)).elim
   | idt f s hs =>
-    exact fun (x : Fin 1 → EncA N) hx =>
-      EncA.funMap_eq_self N f (x 0) fun h => hs ((show _ = s from hx).symm.trans h)
+    exact fun (x : Fin 1 → EncA N) (hx : (x 0).1 = s) =>
+      (appA_eq N f (x 0)).trans (ManySorted.Structure.encFunMap_junk (M := structA N)
+        (SAFunc.attr f) (fun _ => x 0) 0 fun h' => hs (hx.symm.trans h'))
 
 /-- The encoding of a structure of the signature of `𝕋_A` is a set-model of `𝕋_A` iff the
 structure satisfies the FD. -/
 theorem isSetModel_encA_iff (N : PreModelA) : TA.IsSetModel (EncA N) ↔ N.FD := by
+  have e₁ := appA_encA N .matDesig
+  have e₂ := appA_encA N .matDensity
   constructor
   · intro h p q hpq
-    have := h fdSeq (Set.mem_insert _ _) ![(Sum.inl p : EncA N), Sum.inl q]
-      (And.intro rfl (And.intro rfl (congrArg (fun s => (Sum.inr (Sum.inl s) : EncA N)) hpq)))
-    exact Sum.inr_injective (Sum.inr_injective this)
+    have h' : appA .matDensity (⟨ASort.part, p⟩ : EncA N) = appA .matDensity ⟨ASort.part, q⟩ :=
+      h fdSeq (Set.mem_insert _ _) ![(⟨ASort.part, p⟩ : EncA N), ⟨ASort.part, q⟩]
+        (And.intro rfl (And.intro rfl ((e₁ p).trans
+          ((congrArg (fun s => (⟨ASort.str, s⟩ : EncA N)) hpq).trans (e₁ q).symm))))
+    exact eq_of_heq (Sigma.mk.inj ((e₂ p).symm.trans (h'.trans (e₂ q)))).2
   · intro hfd σ hσ
     rcases Set.mem_insert_iff.1 hσ with rfl | hσ
-    · exact fun (x : Fin 2 → EncA N) hx => EncA.funMap_matDensity_eq N hfd (x 0) (x 1) hx
+    · have key : ∀ a b : EncA N, a.1 = ASort.part ∧ b.1 = ASort.part ∧
+          appA .matDesig a = appA .matDesig b → appA .matDensity a = appA .matDensity b := by
+        rintro ⟨s, p⟩ ⟨t, q⟩ ⟨hs, ht, hpq⟩
+        obtain rfl : s = ASort.part := hs
+        obtain rfl : t = ASort.part := ht
+        have hd := hfd p q (eq_of_heq (Sigma.mk.inj ((e₁ p).symm.trans (hpq.trans (e₁ q)))).2)
+        exact (e₂ p).trans
+          ((congrArg (fun r => (⟨ASort.re, r⟩ : EncA N)) hd).trans (e₂ q).symm)
+      exact fun (x : Fin 2 → EncA N) hx => key (x 0) (x 1) hx
     · exact isSetModel_encA N σ hσ
 
 /-- In the categorical semantics of lean-pool, in the topos `Type`: the encoding of a structure
@@ -288,31 +324,55 @@ section DecodeA
 
 variable {M : Type} [LA.Structure M]
 
-/-- An element of `M` has sort `s`. -/
-def HasA (s : ASort) (x : M) : Prop :=
-  FirstOrder.Language.Structure.RelMap (L := LA) (ARel.is s) fun _ : Fin 1 => x
+/-- The function symbols of lean-pool's encoding of `SA`, in `LA`. -/
+def funLA : {n : ℕ} → ManySorted.EncFunc SA n → AFunc n
+  | _, .mk _ _ (SAFunc.attr f) => f
 
-/-- An attribute applied to an element of `M`. -/
-def appA (f : AFunc 1) (x : M) : M :=
-  FirstOrder.Language.Structure.funMap (L := LA) f fun _ : Fin 1 => x
+/-- The relation symbols of lean-pool's encoding of `SA`, in `LA`. -/
+def relLA : {n : ℕ} → ManySorted.EncRel SA n → ARel n
+  | _, .is s => .is s
+  | _, .rel _ R => Empty.elim R
 
-/-- In a set-model of `𝕋_{A'}`, the attributes map parts to their target sort. -/
-theorem hasA_appA (h : TAPre.IsSetModel M) (f : AFunc 1) (x : M) (hx : HasA .part x) :
-    HasA f.target (appA f x) :=
-  h _ (Set.mem_range_self (f := axA) (AAx.ty f)) (fun _ => x) hx
+/-- A structure of `LA` as a structure of lean-pool's encoding of `SA`. -/
+@[reducible]
+def encStructA (M : Type) [LA.Structure M] : SA.language.Structure M where
+  funMap f x := FirstOrder.Language.Structure.funMap (L := LA) (funLA f) x
+  RelMap r x := FirstOrder.Language.Structure.RelMap (L := LA) (relLA r) x
 
-/-- The many-sorted structure of a set-model of `𝕋_{A'}`: each sort is the subtype of the
-elements of that sort. -/
-def decA (h : TAPre.IsSetModel M) : PreModelA where
-  Part := {x : M // HasA .part x}
-  Str := {x : M // HasA .str x}
-  Re := {x : M // HasA .re x}
-  pid p := ⟨appA .pid p.1, hasA_appA h .pid p.1 p.2⟩
-  pname p := ⟨appA .pname p.1, hasA_appA h .pname p.1 p.2⟩
-  matDesig p := ⟨appA .matDesig p.1, hasA_appA h .matDesig p.1 p.2⟩
-  manuf p := ⟨appA .manuf p.1, hasA_appA h .manuf p.1 p.2⟩
-  matDensity p := ⟨appA .matDensity p.1, hasA_appA h .matDensity p.1 p.2⟩
-  mass p := ⟨appA .mass p.1, hasA_appA h .mass p.1 p.2⟩
+attribute [local instance] encStructA
+
+/-- A set-model of `𝕋_{A'}` is a set-model of lean-pool's typing theory of `SA`. -/
+theorem isSetModel_typingA (h : TAPre.IsSetModel M) : SA.typing.IsSetModel M := by
+  have hc (x : Fin 1 → M) : ∃ a, x = fun _ => a :=
+    ⟨x 0, funext fun i => congrArg x (Subsingleton.elim i 0)⟩
+  rintro _ ⟨a, rfl⟩
+  cases a with
+  | exh =>
+    intro (x : Fin 1 → M) _
+    obtain ⟨s, hs⟩ := h _ (Set.mem_range_self (f := axA) AAx.exh) x trivial
+    exact ⟨s, hs⟩
+  | disj s t hst =>
+    exact fun (x : Fin 1 → M) hx => (GeometricFormula.realize_bot _
+      (h _ (Set.mem_range_self (f := axA) (AAx.disj s t hst)) x (And.intro hx.1 hx.2))).elim
+  | func dom cod f =>
+    cases f with
+    | attr g =>
+      intro (x : Fin 1 → M) hx
+      have hx := (ManySorted.realize_typed _ x).1 hx 0
+      obtain ⟨a, rfl⟩ := hc x
+      exact h _ (Set.mem_range_self (f := axA) (AAx.ty g)) (fun _ => a) hx
+  | junk dom cod f i s hs =>
+    cases f with
+    | attr g =>
+      intro (x : Fin 1 → M) hx
+      obtain ⟨a, rfl⟩ := hc x
+      exact h _ (Set.mem_range_self (f := axA) (AAx.idt g s hs)) (fun _ => a) hx
+  | rel dom R => exact Empty.elim R
+
+/-- The many-sorted structure of a set-model of `𝕋_{A'}` (lean-pool, `ManySorted.decode`): each sort
+is the subtype of the elements of that sort. -/
+def decA (h : TAPre.IsSetModel M) : PreModelA :=
+  ofStructA (ManySorted.decode (isSetModel_typingA h))
 
 /-- A set-model of `𝕋_A` is a set-model of `𝕋_{A'}`. -/
 theorem isSetModel_TAPre (h : TA.IsSetModel M) : TAPre.IsSetModel M :=
@@ -321,7 +381,7 @@ theorem isSetModel_TAPre (h : TA.IsSetModel M) : TAPre.IsSetModel M :=
 /-- The model of `𝕋_A` (in the sense of `PartMaterial`) of a set-model of `𝕋_A`. -/
 def decModelA (h : TA.IsSetModel M) : ModelA where
   toPreModelA := decA (isSetModel_TAPre h)
-  fd := fun (p q : {x : M // HasA .part x}) hpq =>
+  fd := fun (p q : {x : M // ManySorted.HasSort (S := SA) ASort.part x}) hpq =>
     Subtype.ext (h fdSeq (Set.mem_insert _ _) ![p.1, q.1]
       (And.intro p.2 (And.intro q.2 (congrArg Subtype.val hpq))))
 
@@ -421,127 +481,141 @@ def axB : BAx → Sequent.{0} LB
 /-- The theory `𝕋_B`. -/
 def TB : GeometricTheory.{0} LB := Set.range axB
 
-/-! ## The encoding of a structure of the signature of `𝕋_B` -/
+/-! ## The many-sorted signature of `𝕋_B`, and the encoding of its structures -/
 
-/-- The one-sorted carrier of a structure of the signature of `𝕋_B`. -/
-abbrev EncB (M : PreModelB) : Type := M.Part ⊕ M.Mat ⊕ M.Str ⊕ M.Re
+/-- The function symbols of the many-sorted signature of `𝕋_B`: the attributes, with their
+sorts. -/
+inductive SBFunc : (n : ℕ) → (Fin n → BSort) → BSort → Type
+  /-- An attribute, from its source sort to its target sort. -/
+  | attr (f : BFunc 1) : SBFunc 1 (fun _ => f.source) f.target
 
-namespace EncB
+/-- The many-sorted signature of `𝕋_B` (lean-pool, `ManySorted.Signature`): no relation symbol. -/
+def SB : ManySorted.Signature.{0} where
+  sort := BSort
+  func := SBFunc
+  rel _ _ := Empty
 
-variable (M : PreModelB)
+/-- The sorts of a structure of the signature of `𝕋_B`. -/
+def carrierB (N : PreModelB) : BSort → Type
+  | .part => N.Part
+  | .mat => N.Mat
+  | .str => N.Str
+  | .re => N.Re
 
-/-- The sort of an element of the encoding. -/
-def sortOf : EncB M → BSort
-  | .inl _ => .part
-  | .inr (.inl _) => .mat
-  | .inr (.inr (.inl _)) => .str
-  | .inr (.inr (.inr _)) => .re
+/-- The attributes of a structure of the signature of `𝕋_B`. -/
+def attrFunB (N : PreModelB) : (f : BFunc 1) → carrierB N f.source → carrierB N f.target
+  | .pid => N.pid
+  | .pname => N.pname
+  | .manuf => N.manuf
+  | .partMat => N.partMat
+  | .mass => N.mass
+  | .desig => N.desig
+  | .dens => N.dens
 
-/-- Extends a function on parts by the identity on the other sorts. -/
-def onPart (g : M.Part → EncB M) : EncB M → EncB M
-  | .inl p => g p
-  | a => a
+/-- The interpretation of the function symbols of `SB`. -/
+def funMapSB (N : PreModelB) : {n : ℕ} → {dom : Fin n → BSort} → {cod : BSort} →
+    SBFunc n dom cod → ((i : Fin n) → carrierB N (dom i)) → carrierB N cod
+  | _, _, _, .attr f, y => attrFunB N f (y 0)
 
-/-- Extends a function on materials by the identity on the other sorts. -/
-def onMat (g : M.Mat → EncB M) : EncB M → EncB M
-  | .inr (.inl m) => g m
-  | a => a
+/-- A structure of the signature of `𝕋_B` as a many-sorted structure of lean-pool. -/
+def structB (N : PreModelB) : ManySorted.Structure.{0, 0} SB where
+  carrier := carrierB N
+  funMap := funMapSB N
+  relMap := fun R _ => Empty.elim R
 
-/-- The interpretation of the attributes. -/
-def funMap : {n : ℕ} → BFunc n → (Fin n → EncB M) → EncB M
-  | _, .pid, xs => onPart M (fun p => .inr (.inr (.inl (M.pid p)))) (xs 0)
-  | _, .pname, xs => onPart M (fun p => .inr (.inr (.inl (M.pname p)))) (xs 0)
-  | _, .manuf, xs => onPart M (fun p => .inr (.inr (.inl (M.manuf p)))) (xs 0)
-  | _, .partMat, xs => onPart M (fun p => .inr (.inl (M.partMat p))) (xs 0)
-  | _, .mass, xs => onPart M (fun p => .inr (.inr (.inr (M.mass p)))) (xs 0)
-  | _, .desig, xs => onMat M (fun m => .inr (.inr (.inl (M.desig m)))) (xs 0)
-  | _, .dens, xs => onMat M (fun m => .inr (.inr (.inr (M.dens m)))) (xs 0)
+/-- The structure of the signature of `𝕋_B` of a many-sorted structure of lean-pool. -/
+def ofStructB (P : ManySorted.Structure.{0, 0} SB) : PreModelB where
+  Part := P.carrier BSort.part
+  Mat := P.carrier BSort.mat
+  Str := P.carrier BSort.str
+  Re := P.carrier BSort.re
+  pid p := P.funMap (SBFunc.attr .pid) fun _ => p
+  pname p := P.funMap (SBFunc.attr .pname) fun _ => p
+  manuf p := P.funMap (SBFunc.attr .manuf) fun _ => p
+  partMat p := P.funMap (SBFunc.attr .partMat) fun _ => p
+  mass p := P.funMap (SBFunc.attr .mass) fun _ => p
+  desig p := P.funMap (SBFunc.attr .desig) fun _ => p
+  dens p := P.funMap (SBFunc.attr .dens) fun _ => p
 
-/-- The interpretation of the sort predicates. -/
-def relMap : {n : ℕ} → BRel n → (Fin n → EncB M) → Prop
-  | _, .is s, xs => sortOf M (xs 0) = s
+/-- An attribute as a function symbol of lean-pool's encoding of `SB`. -/
+def symB (f : BFunc 1) : ManySorted.EncFunc SB 1 :=
+  .mk (S := SB) (fun _ => f.source) f.target (SBFunc.attr f)
 
-end EncB
+/-- The function symbols of `LB`, in lean-pool's encoding of `SB`. -/
+def funSB : {n : ℕ} → BFunc n → ManySorted.EncFunc SB n
+  | _, .pid => symB .pid
+  | _, .pname => symB .pname
+  | _, .manuf => symB .manuf
+  | _, .partMat => symB .partMat
+  | _, .mass => symB .mass
+  | _, .desig => symB .desig
+  | _, .dens => symB .dens
 
-/-- The encoding as an `LB`-structure. -/
-instance (M : PreModelB) : LB.Structure (EncB M) where
-  funMap := EncB.funMap M
-  RelMap := EncB.relMap M
+/-- The relation symbols of `LB`, in lean-pool's encoding of `SB`. -/
+def relSB : {n : ℕ} → BRel n → ManySorted.EncRel SB n
+  | _, .is s => .is (S := SB) s
 
-namespace EncB
+/-- The one-sorted carrier of a structure of the signature of `𝕋_B`: the disjoint union of its
+sorts (lean-pool, `ManySorted.Structure.Enc`). -/
+abbrev EncB (N : PreModelB) : Type := (structB N).Enc
 
-variable (M : PreModelB)
+/-- The encoding as an `LB`-structure: lean-pool's, read through `funSB` and `relSB`. -/
+noncomputable instance (N : PreModelB) : LB.Structure (EncB N) where
+  funMap f x := (structB N).encFunMap (funSB f) x
+  RelMap r x := (structB N).encRelMap (relSB r) x
 
-/-- The attributes map their source sort to their target sort. -/
-theorem sortOf_funMap (f : BFunc 1) (a : EncB M) (h : sortOf M a = f.source) :
-    sortOf M (funMap M f fun _ => a) = f.target := by
-  rcases a with _ | _ | _ | _ <;> cases f <;> first | rfl | cases h
+/-- An attribute applied to an element of a structure of `LB`. -/
+def appB {M : Type} [LB.Structure M] (f : BFunc 1) (x : M) : M :=
+  FirstOrder.Language.Structure.funMap (L := LB) f fun _ : Fin 1 => x
 
-/-- The attributes are the identity outside their source sort. -/
-theorem funMap_eq_self (f : BFunc 1) (a : EncB M) (h : sortOf M a ≠ f.source) :
-    funMap M f (fun _ => a) = a := by
-  rcases a with _ | _ | _ | _ <;> cases f <;> first | rfl | exact absurd rfl h
+theorem appB_eq (N : PreModelB) (f : BFunc 1) (a : EncB N) :
+    appB f a = (structB N).encFunMap (symB f) fun _ => a := by
+  cases f <;> rfl
 
-/-- Every element has a sort. -/
-theorem exists_sortOf (a : EncB M) : ∃ s, sortOf M a = s :=
-  ⟨_, rfl⟩
-
-/-- No element has two different sorts. -/
-theorem not_sortOf_and (s t : BSort) (hst : s ≠ t) (a : EncB M)
-    (h : sortOf M a = s ∧ sortOf M a = t) : False :=
-  hst (h.1.symm.trans h.2)
-
-/-- `designation` injective gives the injectivity axiom in the encoding. -/
-theorem eq_of_funMap_desig_eq (hinj : Function.Injective M.desig) (a b : EncB M)
-    (h : sortOf M a = .mat ∧ sortOf M b = .mat ∧
-      funMap M .desig (fun _ => a) = funMap M .desig (fun _ => b)) :
-    a = b := by
-  obtain ⟨ha, hb, hab⟩ := h
-  rcases a with _ | m | _ | _
-  · cases ha
-  · rcases b with _ | m' | _ | _
-    · cases hb
-    · exact congrArg (fun x => (Sum.inr (Sum.inl x) : EncB M))
-        (hinj (Sum.inl_injective (Sum.inr_injective (Sum.inr_injective hab))))
-    · cases hb
-    · cases hb
-  · cases ha
-  · cases ha
-
-/-- `part_mat` surjective gives the surjectivity axiom in the encoding. -/
-theorem exists_funMap_partMat_eq (hsurj : Function.Surjective M.partMat) (x : Fin 1 → EncB M)
-    (h : sortOf M (x 0) = .mat) :
-    ∃ b : EncB M, sortOf M b = .part ∧ funMap M .partMat (fun _ => b) = x 0 := by
-  generalize x 0 = a at h ⊢
-  rcases a with _ | m | _ | _
-  · cases h
-  · obtain ⟨p, hp⟩ := hsurj m
-    exact ⟨Sum.inl p, rfl, congrArg (fun y => (Sum.inr (Sum.inl y) : EncB M)) hp⟩
-  · cases h
-  · cases h
-
-end EncB
+/-- The attributes of the encoding are those of the structure. -/
+theorem appB_encB (N : PreModelB) (f : BFunc 1) (p : carrierB N f.source) :
+    appB f (⟨f.source, p⟩ : EncB N) = ⟨f.target, attrFunB N f p⟩ :=
+  (appB_eq N f _).trans
+    (ManySorted.Structure.encFunMap_mk (M := structB N) (SBFunc.attr f) fun _ => p)
 
 /-- The encoding of a model of `𝕋_B` (in the sense of `PartMaterial`) is a set-model of the
 encoded `𝕋_B`. -/
 theorem isSetModel_encB (M : ModelB) : TB.IsSetModel (EncB M.toPreModelB) := by
+  have h := ManySorted.isSetModel_enc (structB M.toPreModelB)
   intro σ hσ
   obtain ⟨a, rfl⟩ := Set.mem_range.1 hσ
   cases a with
-  | ty f => exact fun (x : Fin 1 → EncB M.toPreModelB) hx => EncB.sortOf_funMap _ f (x 0) hx
-  | exh => exact fun (x : Fin 1 → EncB M.toPreModelB) _ => EncB.exists_sortOf _ (x 0)
+  | ty f =>
+    intro (x : Fin 1 → EncB M.toPreModelB) (hx : (x 0).1 = f.source)
+    have h' := ManySorted.hasSort_mapF h (SBFunc.attr f) (fun _ => x 0) fun _ => hx
+    exact (congrArg Sigma.fst (appB_eq M.toPreModelB f (x 0))).trans h'
+  | exh => exact fun (x : Fin 1 → EncB M.toPreModelB) _ => ⟨(x 0).1, rfl⟩
   | disj s t hst =>
-    exact fun (x : Fin 1 → EncB M.toPreModelB) hx =>
-      (EncB.not_sortOf_and _ s t hst (x 0) hx).elim
+    exact fun (x : Fin 1 → EncB M.toPreModelB) (hx : (x 0).1 = s ∧ (x 0).1 = t) =>
+      (hst (hx.1.symm.trans hx.2)).elim
   | idt f s hs =>
-    exact fun (x : Fin 1 → EncB M.toPreModelB) hx =>
-      EncB.funMap_eq_self _ f (x 0) fun h => hs ((show _ = s from hx).symm.trans h)
+    exact fun (x : Fin 1 → EncB M.toPreModelB) (hx : (x 0).1 = s) =>
+      (appB_eq M.toPreModelB f (x 0)).trans (ManySorted.Structure.encFunMap_junk
+        (M := structB M.toPreModelB) (SBFunc.attr f) (fun _ => x 0) 0 fun h' => hs (hx.symm.trans h'))
   | inj =>
-    exact fun (x : Fin 2 → EncB M.toPreModelB) hx =>
-      EncB.eq_of_funMap_desig_eq _ M.inj (x 0) (x 1) hx
+    have e := appB_encB M.toPreModelB .desig
+    have key : ∀ a b : EncB M.toPreModelB, a.1 = BSort.mat ∧ b.1 = BSort.mat ∧
+        appB .desig a = appB .desig b → a = b := by
+      rintro ⟨s, m⟩ ⟨t, m'⟩ ⟨hs, ht, hm⟩
+      obtain rfl : s = BSort.mat := hs
+      obtain rfl : t = BSort.mat := ht
+      exact congrArg (fun r => (⟨BSort.mat, r⟩ : EncB M.toPreModelB))
+        (M.inj (eq_of_heq (Sigma.mk.inj ((e m).symm.trans (hm.trans (e m')))).2))
+    exact fun (x : Fin 2 → EncB M.toPreModelB) hx => key (x 0) (x 1) hx
   | surj =>
-    exact fun (x : Fin 1 → EncB M.toPreModelB) hx =>
-      EncB.exists_funMap_partMat_eq _ M.surj x hx
+    have key : ∀ a : EncB M.toPreModelB, a.1 = BSort.mat →
+        ∃ b : EncB M.toPreModelB, b.1 = BSort.part ∧ appB .partMat b = a := by
+      rintro ⟨s, m⟩ hs
+      obtain rfl : s = BSort.mat := hs
+      obtain ⟨p, hp⟩ := M.surj m
+      exact ⟨⟨BSort.part, p⟩, rfl, (appB_encB M.toPreModelB .partMat p).trans
+        (congrArg (fun r => (⟨BSort.mat, r⟩ : EncB M.toPreModelB)) hp)⟩
+    exact fun (x : Fin 1 → EncB M.toPreModelB) hx => key (x 0) hx
 
 /-- The same in the categorical semantics of lean-pool, in the topos `Type`. -/
 theorem isModel_ofStructure_encB (M : ModelB) :
@@ -554,40 +628,63 @@ section DecodeB
 
 variable {M : Type} [LB.Structure M]
 
-/-- An element of `M` has sort `s`. -/
-def HasB (s : BSort) (x : M) : Prop :=
-  FirstOrder.Language.Structure.RelMap (L := LB) (BRel.is s) fun _ : Fin 1 => x
+/-- The function symbols of lean-pool's encoding of `SB`, in `LB`. -/
+def funLB : {n : ℕ} → ManySorted.EncFunc SB n → BFunc n
+  | _, .mk _ _ (SBFunc.attr f) => f
 
-/-- An attribute applied to an element of `M`. -/
-def appB (f : BFunc 1) (x : M) : M :=
-  FirstOrder.Language.Structure.funMap (L := LB) f fun _ : Fin 1 => x
+/-- The relation symbols of lean-pool's encoding of `SB`, in `LB`. -/
+def relLB : {n : ℕ} → ManySorted.EncRel SB n → BRel n
+  | _, .is s => .is s
+  | _, .rel _ R => Empty.elim R
 
-/-- In a set-model of `𝕋_B`, the attributes map their source sort to their target sort. -/
-theorem hasB_appB (h : TB.IsSetModel M) (f : BFunc 1) (x : M) (hx : HasB f.source x) :
-    HasB f.target (appB f x) :=
-  h _ (Set.mem_range_self (f := axB) (BAx.ty f)) (fun _ => x) hx
+/-- A structure of `LB` as a structure of lean-pool's encoding of `SB`. -/
+@[reducible]
+def encStructB (M : Type) [LB.Structure M] : SB.language.Structure M where
+  funMap f x := FirstOrder.Language.Structure.funMap (L := LB) (funLB f) x
+  RelMap r x := FirstOrder.Language.Structure.RelMap (L := LB) (relLB r) x
 
-/-- The many-sorted structure of a set-model of `𝕋_B`. -/
-def decB (h : TB.IsSetModel M) : PreModelB where
-  Part := {x : M // HasB .part x}
-  Mat := {x : M // HasB .mat x}
-  Str := {x : M // HasB .str x}
-  Re := {x : M // HasB .re x}
-  pid p := ⟨appB .pid p.1, hasB_appB h .pid p.1 p.2⟩
-  pname p := ⟨appB .pname p.1, hasB_appB h .pname p.1 p.2⟩
-  manuf p := ⟨appB .manuf p.1, hasB_appB h .manuf p.1 p.2⟩
-  partMat p := ⟨appB .partMat p.1, hasB_appB h .partMat p.1 p.2⟩
-  mass p := ⟨appB .mass p.1, hasB_appB h .mass p.1 p.2⟩
-  desig m := ⟨appB .desig m.1, hasB_appB h .desig m.1 m.2⟩
-  dens m := ⟨appB .dens m.1, hasB_appB h .dens m.1 m.2⟩
+attribute [local instance] encStructB
+
+/-- A set-model of `𝕋_B` is a set-model of lean-pool's typing theory of `SB`. -/
+theorem isSetModel_typingB (h : TB.IsSetModel M) : SB.typing.IsSetModel M := by
+  have hc (x : Fin 1 → M) : ∃ a, x = fun _ => a :=
+    ⟨x 0, funext fun i => congrArg x (Subsingleton.elim i 0)⟩
+  rintro _ ⟨a, rfl⟩
+  cases a with
+  | exh =>
+    intro (x : Fin 1 → M) _
+    obtain ⟨s, hs⟩ := h _ (Set.mem_range_self (f := axB) BAx.exh) x trivial
+    exact ⟨s, hs⟩
+  | disj s t hst =>
+    exact fun (x : Fin 1 → M) hx => (GeometricFormula.realize_bot _
+      (h _ (Set.mem_range_self (f := axB) (BAx.disj s t hst)) x (And.intro hx.1 hx.2))).elim
+  | func dom cod f =>
+    cases f with
+    | attr g =>
+      intro (x : Fin 1 → M) hx
+      have hx := (ManySorted.realize_typed _ x).1 hx 0
+      obtain ⟨a, rfl⟩ := hc x
+      exact h _ (Set.mem_range_self (f := axB) (BAx.ty g)) (fun _ => a) hx
+  | junk dom cod f i s hs =>
+    cases f with
+    | attr g =>
+      intro (x : Fin 1 → M) hx
+      obtain ⟨a, rfl⟩ := hc x
+      exact h _ (Set.mem_range_self (f := axB) (BAx.idt g s hs)) (fun _ => a) hx
+  | rel dom R => exact Empty.elim R
+
+/-- The many-sorted structure of a set-model of `𝕋_B` (lean-pool, `ManySorted.decode`): each sort
+is the subtype of the elements of that sort. -/
+def decB (h : TB.IsSetModel M) : PreModelB :=
+  ofStructB (ManySorted.decode (isSetModel_typingB h))
 
 /-- The model of `𝕋_B` (in the sense of `PartMaterial`) of a set-model of `𝕋_B`. -/
 def decModelB (h : TB.IsSetModel M) : ModelB where
   toPreModelB := decB h
-  inj := fun (m m' : {x : M // HasB .mat x}) hmm' =>
+  inj := fun (m m' : {x : M // ManySorted.HasSort (S := SB) BSort.mat x}) hmm' =>
     Subtype.ext (h _ (Set.mem_range_self (f := axB) BAx.inj) ![m.1, m'.1]
       (And.intro m.2 (And.intro m'.2 (congrArg Subtype.val hmm'))))
-  surj := fun (m : {x : M // HasB .mat x}) => by
+  surj := fun (m : {x : M // ManySorted.HasSort (S := SB) BSort.mat x}) => by
     obtain ⟨a, ha, hma⟩ := h _ (Set.mem_range_self (f := axB) BAx.surj) (fun _ => m.1) m.2
     exact ⟨Subtype.mk a ha, Subtype.ext hma⟩
 
