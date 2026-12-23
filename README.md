@@ -180,7 +180,7 @@ Arrows go from a module to the modules it imports. Every module imports Mathlib 
 
 ```mermaid
 flowchart BT
-  LP["lean-pool @ 42356de<br/>ClassifyingTopoi: TypeSemantics,<br/>Quotients, Bridges, Unconditional;<br/>SheafRegular;<br/>DisjointCover"]
+  LP["lean-pool @ 42356de<br/>ClassifyingTopoi: ManySorted, TypeSemantics,<br/>Quotients, Bridges, Unconditional;<br/>SheafRegular;<br/>DisjointCover"]
   subgraph P["Paviot2026 — the paper"]
     PM[PartMaterial]
     PC[PedagogicalChecks]
@@ -241,7 +241,7 @@ What the graph shows:
 
 - `PartMaterial` holds `exists_normalization_iff`. Six modules reuse it: `PedagogicalChecks`, `Classifying`, `Industrial` (the engineering view as a normalised table), `Eurocode.Basic` (twice, for grade and profile), `SBOM.Basic` (for the package URL) and `Process.Alkylation` (for the formula).
 - `Categorical` (Proposition 5.1 in a category with effective-epi/mono factorisations) and `Industrial` (the solver checks of Section 6) depend on Mathlib alone. `Categorical` does not import `PartMaterial`; its `Type` instance covers the set case independently.
-- `Classifying` and the `Classifying*` modules built on it are the only modules that depend on lean-pool, and through lean-pool on Tau Ceti (aa3cfad). `Classifying` uses `exists_isClassifyingSite`, `IsClassifyingSite.quotient`, `quotientTopology`, `isModel_sheafify_iff_quotientTopology_le`, `isSheaf_rightAdjoint_of_isModel`, `MoritaEquivalent` and `exists_orderIso_quotients_of_moritaEquivalent`. It imports `Categorical` and lean-pool's `SheafRegular` (`regular_sheaf`: a sheaf topos is a regular category), so Proposition 5.1 holds for many-sorted models in every sheaf topos. `ClassifyingMorita` builds on it toward the Morita equivalence, which the chain `ClassifyingEncode`, `ClassifyingRoundTrip`, `ClassifyingCongr`, `ClassifyingNatural`, `ClassifyingUnconditional` completes. `DisjointCover` depends on Mathlib alone.
+- `Classifying` and the `Classifying*` modules built on it are the only modules that depend on lean-pool, and through lean-pool on Tau Ceti (aa3cfad). `Classifying` uses `exists_isClassifyingSite`, `IsClassifyingSite.quotient`, `quotientTopology`, `isModel_sheafify_iff_quotientTopology_le`, `isSheaf_rightAdjoint_of_isModel`, `MoritaEquivalent` and `exists_orderIso_quotients_of_moritaEquivalent`; its set-level encodings and decodings (`isSetModel_encA_iff`, `decModelA`, `isSetModel_encB`, `decModelB`) come from `ManySorted`. It imports `Categorical` and lean-pool's `SheafRegular` (`regular_sheaf`: a sheaf topos is a regular category), so Proposition 5.1 holds for many-sorted models in every sheaf topos. `ClassifyingMorita` builds on it toward the Morita equivalence, which the chain `ClassifyingEncode`, `ClassifyingRoundTrip`, `ClassifyingCongr`, `ClassifyingNatural`, `ClassifyingUnconditional` completes. `DisjointCover` depends on Mathlib alone.
 - `Challenge.lean` imports Mathlib alone, so the comparator covers the statements about sets and categories. It does not cover those of `Classifying` or of `Hua/`.
 
 ## Relation to other libraries
