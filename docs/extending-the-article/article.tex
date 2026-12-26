@@ -36,12 +36,12 @@
 \newcommand{\PM}[2]{\LL{Paviot2026/PartMaterial}{#1}{#2}}
 \newcommand{\CT}[2]{\LL{Paviot2026/Categorical}{#1}{#2}}
 \newcommand{\CL}[2]{\LL{Paviot2026/Classifying}{#1}{#2}}
-% Declarations added on the branch of PR 6, cited at its head until the merge
-% (then: move \leancommit to main and recalibrate the line numbers below).
-\newcommand{\leanprcommit}{9089a02e108c1b2a5c2d1da6dc0d9c7e0dc1185b}
+% Second set of links, at a later commit of the main branch.
+\newcommand{\leanprcommit}{9c2b77175850e2c39fef8861c11dd2988d560165}
 \newcommand{\LP}[3]{\href{https://github.com/Commutator-IO/PaviotBridgesProofs/blob/\leanprcommit/PaviotBridges/#1.lean\#L#2}{\textcolor{penHua}{\texttt{\let\_\brkus#3}}}}
 \newcommand{\CLp}[2]{\LP{Paviot2026/Classifying}{#1}{#2}}
 \newcommand{\CM}[2]{\LP{Paviot2026/ClassifyingMorita}{#1}{#2}}
+\newcommand{\CS}[2]{\LP{Paviot2026/ClassifyingManySorted}{#1}{#2}}
 \newcommand{\CE}[2]{\LP{Paviot2026/ClassifyingEncode}{#1}{#2}}
 \newcommand{\CR}[2]{\LP{Paviot2026/ClassifyingRoundTrip}{#1}{#2}}
 \newcommand{\CU}[2]{\LP{Paviot2026/ClassifyingUnconditional}{#1}{#2}}
@@ -185,8 +185,8 @@ article in the margin, \textcolor{penHua}{blue} for the extensions of this note.
 Figure~\ref{fig:deps} shows how the Lean modules depend on each other. The lemma
 \PM{573}{exists\_normalization\_iff} of the set-level module is reused as the restoring
 condition by the pedagogical checks, by the classifying toposes and by both extensions.
-\texttt{Classifying}, which imports \texttt{Categorical}, and the six modules built on it, from
-\texttt{ClassifyingMorita} to \texttt{ClassifyingUnconditional}, are the only modules that depend
+\texttt{Classifying}, which imports \texttt{Categorical}, and the five modules built on it, from
+\texttt{ClassifyingManySorted} to \texttt{ClassifyingUnconditional}, are the only modules that depend
 on lean-pool~\cite{leanpool}.
 \texttt{Categorical} and \texttt{Industrial} depend on Mathlib alone, and the statements that the
 comparator checks (\texttt{Challenge.lean}) import Mathlib alone.
@@ -199,12 +199,12 @@ comparator checks (\texttt{Challenge.lean}) import Mathlib alone.
   hu/.style={m,draw=penHua,text=penHua},
   ext/.style={m,fill=black!5}]
 \node[ext,minimum width=14.0cm] (ml) at (-0.9,0) {Mathlib v4.36.0 (imported by every module)};
-\node[ext,align=center] (lp) at (-7.25,1.5) {lean-pool \texttt{42356de}\\\texttt{ClassifyingTopoi},\\\texttt{SheafRegular},\\\texttt{DisjointCover}};
+\node[ext,align=center] (lp) at (-7.25,1.5) {lean-pool \texttt{88ccf53}\\\texttt{ClassifyingTopoi},\\\texttt{SheafRegular}};
 \node[pv] (pm) at (-1.3,1.5) {\texttt{PartMaterial}};
 \node[pv] (ct) at (2.0,1.5) {\texttt{Categorical}};
 \node[pv] (in) at (4.8,1.5) {\texttt{Industrial}};
 \node[pv] (cl) at (-6.0,3.0) {\texttt{Classifying}};
-\node[pv,align=center] (cm) at (-6.0,4.5) {\texttt{ClassifyingMorita},\\\ldots,\\\texttt{ClassifyingUnconditional}};
+\node[pv,align=center] (cm) at (-6.0,4.5) {\texttt{ClassifyingManySorted},\\\ldots,\\\texttt{ClassifyingUnconditional}};
 \node[pv] (pc) at (-3.2,3.0) {\texttt{PedagogicalChecks}};
 \node[hu] (eb) at (0.4,3.0) {\texttt{Eurocode.Basic}};
 \node[hu] (sb) at (3.4,3.0) {\texttt{SBOM.Basic}};
@@ -282,8 +282,8 @@ monomorphism, flattening is an equivalence.\footnote{\CT{449}{Categorical.flatte
 regular categories have such factorisations, and so does \texttt{Type}. Every topos of sheaves on a site is
 regular~\cite{johnstone2002}. Mathlib does not prove it; lean-pool proves it for sheaves on a
 small site (\texttt{regular\_sheaf}, submitted to lean-pool and copied in the repository until it is merged). \hua{With it, flattening is an
-equivalence in every topos of sheaves $\mathrm{Sh}(C,J)$,\footnote{\CLp{612}{nonempty\_equivalence\_sheaf}.}
-and the restoring condition and the minimality of the FD hold there too.\footnote{\CLp{618}{exists\_iso\_flatten\_iff\_sheaf}, \CLp{626}{fd\_of\_restoring\_sheaf}.}}
+equivalence in every topos of sheaves $\mathrm{Sh}(C,J)$,\footnote{\CLp{710}{nonempty\_equivalence\_sheaf}.}
+and the restoring condition and the minimality of the FD hold there too.\footnote{\CLp{716}{exists\_iso\_flatten\_iff\_sheaf}, \CLp{724}{fd\_of\_restoring\_sheaf}.}}
 
 The same setting gives the model-theoretic content of Section~5.2.4. \paviot{A structure of the flat
 signature is isomorphic to a flattened model if and only if it satisfies the FD.\footnote{\CT{437}{exists\_iso\_flatten\_iff}.}}{\S5.2.4} \hua{Among isomorphism-closed conditions, the FD is
@@ -303,7 +303,7 @@ The lean-pool library~\cite{leanpool} encodes each theory in one-sorted geometri
 unary relation per sort; \hua{the encoding is faithful on set-models.\footnote{\CL{248}{isSetModel\_encA\_iff}, \CL{302}{decModelA}, \CL{554}{decModelB}.}}
 \paviot{$\E_{\T_A}$ is the largest subtopos of $\E_{\T_{A'}}$ in which the FD holds}{\S4.5,
 \S5.2.4},\footnote{\CL{599}{fd\_largestSubtopos}.} and \hua{it is equivalent to $\E_{\T_B}$,
-which is Proposition~5.1 at the level of toposes.\footnote{\CU{388}{moritaEquivalent\_TA\_TB}.}
+which is Proposition~5.1 at the level of toposes.\footnote{\CU{189}{moritaEquivalent\_TA\_TB}.}
 The proof builds two translations between the encoded theories in every topos of sheaves, inverse
 to each other on models and commuting with inverse images. It uses only the construction of the
 classifying topos from a site~\cite{makkaireyes1977,johnstone2002}; Appendix~2 gives it in full.}
@@ -1064,7 +1064,7 @@ $\mathbf{Set}[\T_A+\mathrm{FD}]\simeq\mathbf{Set}[\T_B]$.
 Section~\ref{sec:topos}: a predicate $\mathrm{isA}_s$ for each sort $s$, axioms saying that
 every element has exactly one sort (exhaustion and disjointness), typing axioms for the
 attributes, and the identity axioms ($\mathrm{idt}$) saying that an attribute is the identity
-outside its source sort.\footnote{\CLp{147}{AAx.idt}.} The one-sorted encoding makes each
+outside its source sort.\footnote{\CLp{154}{AAx.idt}.} The one-sorted encoding makes each
 attribute a total function on the whole carrier, and the typing axioms constrain it only on its
 source sort; without $\mathrm{idt}$, two encodings of the same many-sorted model need not be
 isomorphic. The axiom is added to the encodings only; the many-sorted theories of the article are
@@ -1097,10 +1097,14 @@ and then
 using successively the choice of $G$, the naturality of $t'$, the choice of $F$ with the
 invariance of $t'$ under isomorphism, and the fact that $t'$ undoes $t$. By the uniqueness part
 of the universal property of $U$, $F\circ G\cong\mathrm{id}$; symmetrically,
-$G\circ F\cong\mathrm{id}$, and $\mathrm{Sh}(C,J)\simeq\mathrm{Sh}(D,K)$.\footnote{\CM{129}{moritaEquivalent\_of\_translations};
+$G\circ F\cong\mathrm{id}$, and $\mathrm{Sh}(C,J)\simeq\mathrm{Sh}(D,K)$.\footnote{\CM{127}{moritaEquivalent\_of\_translations};
 the argument is lean-pool's proof that two classifying toposes of the same theory are
 equivalent, the case $t=t'=\mathrm{id}$.} It remains to build $t$ and $t'$ for $\T_A$ and
-$\T_B$; they are composites of decoding, encoding and flattening.
+$\T_B$; they are composites of decoding, encoding and flattening. Decoding and encoding exist for
+every many-sorted signature, with the properties of Steps~2--5: this is a general construction of
+lean-pool, and $\T_A$ and $\T_B$ are two instances of it.\footnote{\CS{511}{isModel\_enc\_iff\_TA},
+\CS{829}{isModel\_enc\_iff\_TB}; in lean-pool, \texttt{ManySorted.isModel\_enc\_iff} and
+\texttt{ManySorted.isModel\_decodeCat}.}
 
 \paragraph{Step 2: decoding a one-sorted model.} Let $M$ be a one-sorted model of $\T_A$ in a
 topos, and $M_s\hookrightarrow M$ the subobject interpreting $\mathrm{isA}_s(x)$. The typing
@@ -1117,8 +1121,8 @@ $\mathrm{dec}(M)$, and the FD axiom of $\T_A$ becomes \eqref{eq:fd} for it. For 
 same construction applies; the injectivity axiom makes the designation a monomorphism, and the
 axiom ``every material is the material of some part'', an existential, says that the image of
 the material map is all of $M_{\mathrm{Material}}$: the material map is an epimorphism, and in
-a topos every epimorphism is effective.\footnote{\CM{322}{decodeModelA}, \CM{521}{decodeModelB},
-\CM{465}{decodeB\_partMat\_epi}.}
+a topos every epimorphism is effective.\footnote{\CM{172}{decodeModelA}, \CM{198}{decodeModelB},
+\CM{189}{decodeB\_partMat\_epi}.}
 
 \paragraph{Step 3: encoding a many-sorted model.} Conversely, a many-sorted structure $N$ in a
 topos is encoded on the coproduct of its sorts, with $\mathrm{isA}_s$ the injection $\iota_s$
@@ -1130,10 +1134,10 @@ and each attribute $f\colon N_\sigma\to N_\tau$ extended by the identity:
 In a topos finite coproducts are disjoint and the injections cover the coproduct, which gives
 exhaustion and disjointness; the typing and identity axioms hold by construction, and the FD
 passes from $N$ to $\mathrm{enc}(N)$. For $\T_B$ the existential axiom holds because the image
-of an epimorphism followed by a monomorphism is that monomorphism.\footnote{\CE{288}{isModel\_encA},
-\CE{431}{isModel\_encB}.}
+of an epimorphism followed by a monomorphism is that monomorphism.\footnote{\CE{63}{isModel\_encA},
+\CE{76}{isModel\_encB}.}
 
-\paragraph{Step 4: the round trips.} $\mathrm{dec}(\mathrm{enc}(N))=N$, since the sort
+\paragraph{Step 4: the round trips.} $\mathrm{dec}(\mathrm{enc}(N))\cong N$, since the sort
 predicates of the encoding are the injections. In the other direction, the inclusions
 $j_s\colon M_s\hookrightarrow M$ induce
 \[
@@ -1144,17 +1148,17 @@ $M$; in a topos it is therefore an isomorphism $\mathrm{enc}(\mathrm{dec}(M))\co
 commutes with the attributes: on $M_\sigma$ by construction, and on the other summands both
 sides are the identity, by the axiom $\mathrm{idt}$. This is the only place where the identity
 axioms are used: without them an attribute of $M$ could act arbitrarily outside its source
-sort, and $\mathrm{enc}(\mathrm{dec}(M))$ would forget that action.\footnote{\CR{349}{encA\_decodeA\_isomorphic},
-\CR{465}{encB\_decodeB\_isomorphic}; the coproduct step is
-\texttt{DisjointCover.isIso\_sigmaDesc}, in lean-pool.}
+sort, and $\mathrm{enc}(\mathrm{dec}(M))$ would forget that action.\footnote{\CR{102}{encA\_decodeA\_isomorphic},
+\CR{168}{encB\_decodeB\_isomorphic}; the coproduct step is in
+lean-pool, \texttt{ManySorted.isomorphic\_enc\_decodeCat}.}
 
 \paragraph{Step 5: isomorphisms and inverse images.} An isomorphism of one-sorted models maps
 each $M_s$ onto the corresponding subobject, so it restricts to isomorphisms of the sorts that
 commute with the attributes; encoding clearly respects isomorphisms. An inverse image functor
 $F$ preserves finite limits and, as a left adjoint, colimits; so it preserves images,
-pullbacks and coproducts, which are all that decoding and encoding use,\footnote{The modules
-\texttt{ClassifyingCongr} and \texttt{ClassifyingNatural}; for encoding, \CU{220}{encB\_map}
-and its analogue for $\T_A$.} and
+pullbacks and coproducts, which are all that decoding and encoding use,\footnote{\CR{149}{decodeB\_congr},
+\CR{186}{nonempty\_decodeB\_map}, \CR{144}{encB\_congr}, \CR{195}{encB\_map} and their analogues
+for $\T_A$.} and
 \[
 F(\mathrm{dec}\,M)\cong\mathrm{dec}(F M),\qquad F(\mathrm{enc}\,N)\cong\mathrm{enc}(F N).
 \]
@@ -1177,10 +1181,10 @@ t'(t(M))=\mathrm{enc}\,\mathrm{flat}\,\mathrm{dec}\,\mathrm{enc}\,\mathrm{lift}\
 \cong \mathrm{enc}\,\mathrm{dec}(M)\cong M
 \]
 by Step~4, the choice of $\mathrm{lift}$, and Step~4 again; the other composite is
-similar.\footnote{\CU{324}{transAB}, \CU{345}{transBA}.}
+similar.\footnote{\CU{122}{transAB}, \CU{144}{transBA}.}
 
 \paragraph{Conclusion.} Step~1 applies to the classifying sites that lean-pool constructs for
-$\T_A$ and $\T_B$, so $\mathbf{Set}[\T_A+\mathrm{FD}]\simeq\mathbf{Set}[\T_B]$.\footnote{\CU{388}{moritaEquivalent\_TA\_TB}.}
+$\T_A$ and $\T_B$, so $\mathbf{Set}[\T_A+\mathrm{FD}]\simeq\mathbf{Set}[\T_B]$.\footnote{\CU{189}{moritaEquivalent\_TA\_TB}.}
 The proof uses about the
 toposes only that finite coproducts are disjoint and stable, that epimorphisms are effective,
 that a morphism which is both a monomorphism and an epimorphism is an isomorphism, and that
