@@ -40,14 +40,14 @@ $$\mathsf{mat\\_desig}(p_1) = \mathsf{mat\\_desig}(p_2) \vdash_{p_1,p_2} \mathsf
 | Prop. 5.1 in a category | $\mathbb T_B\text{-Mod}(\mathcal C) \simeq \mathbb T_A\text{-Mod}(\mathcal C)$ | `Categorical.flatten_isEquivalence`, `Categorical.nonempty_equivalence` | proved when every morphism of $\mathcal C$ factors as an effective epi followed by a mono (every regular category, `Type`) |
 | App. A, step 2 in a category | FD ⇔ the density factors through the image of the designation | `Categorical.PreModelA.fd_iff_exists_factor` | proved |
 | §5.2.4 in a category | FD is the restoring axiom | `Categorical.exists_iso_flatten_iff` | proved |
-| Prop. 5.1 in a Grothendieck topos | | | follows from the above once Mathlib proves that a topos is regular |
+| Prop. 5.1 in a Grothendieck topos | | `Classifying.nonempty_equivalence_sheaf`, `Classifying.exists_iso_flatten_iff_sheaf` | proved for sheaves on any small site, through lean-pool's `regular_sheaf` |
 | App. A, topos part | definitional extensions preserve classifying toposes | | not formalised |
-| Prop. 5.1 between classifying toposes | $\mathcal E_{\mathbb T_A} \simeq \mathcal E_{\mathbb T_B}$ | `Classifying.moritaEquivalent_TA_TB_iff` | reduced to an equivalence of the two toposes of sheaves on lean-pool's classifying sites; not proved |
+| Prop. 5.1 between classifying toposes | $\mathcal E_{\mathbb T_A} \simeq \mathcal E_{\mathbb T_B}$ | `ClassifyingMorita.moritaEquivalent_TA_TB` | proved, through translations between one-sorted models (encode, decode, flatten), the encodings being lean-pool's |
 | §5, encodings | $\mathbb T_{A'}$, $\mathbb T_A$, $\mathbb T_B$ as geometric theories | `Classifying.isSetModel_encA_iff`, `Classifying.decModelA`, `Classifying.isSetModel_encB`, `Classifying.decModelB` | one-sorted; set-models correspond both ways |
 | §5.2.4 | FD is the restoring axiom | `exists_iso_flatten_iff`, `exists_normalization_iff` | proved |
 | Prop. 5.1, "depends essentially" | each of the three axioms is needed | `not_exists_iso_flatten_fdCounterexample`, `not_fd_flatten_of_not_injective`, `flatten_eq_of_not_surjective` | proved |
 | §4.5, §5.2.4 | FD is the minimal restoring condition, for classes of models | `Categorical.fd_of_restoring`, `Categorical.of_fd_of_flatten` | proved |
-| §5.2.4 | $\mathcal E_{\mathbb T_A}$ is the largest subtopos of $\mathcal E_{\mathbb T_{A'}}$ in which the FD holds | `Classifying.fd_largestSubtopos` | proved; "equivalent to $\mathcal E_{\mathbb T_B}$" waits for the row above (see review, M2) |
+| §5.2.4 | $\mathcal E_{\mathbb T_A}$ is the largest subtopos of $\mathcal E_{\mathbb T_{A'}}$ in which the FD holds | `Classifying.fd_largestSubtopos` | proved; "equivalent to $\mathcal E_{\mathbb T_B}$" by the row on Prop. 5.1 between classifying toposes (see review, M2) |
 
 ## Table 14: the pedagogical checks
 

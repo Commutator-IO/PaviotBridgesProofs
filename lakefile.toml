@@ -17,12 +17,13 @@ rev = "aa3cfad1274c06cff25f2b58848498b3c3f68d0f"
 # (`LeanPool.ToposTheoreticBridges.ClassifyingTopoi`), used by `Paviot2026.Classifying`. Only the
 # modules imported here are compiled, with lean-pool's own options; there is no public cache, so the
 # CI keeps `.lake` between runs.
-# Pinned to the main branch after PR #1483, which adds `ToposTheoreticBridges.DisjointCover` and
-# `ClassifyingTopoi.ManySorted` (same Mathlib v4.36.0 and Tau Ceti aa3cfad, checked).
+# Pinned to the main branch after PR #1572, which adds `ClassifyingTopoi.ManySortedFormula`,
+# `ClassifyingTopoi.ManySortedCat` and `ToposTheoreticBridges.ExtensiveCoproducts` (same Mathlib
+# v4.36.0 and Tau Ceti aa3cfad, checked).
 [[require]]
 name = "lean-pool"
 git = "https://github.com/LeanPool/lean-pool"
-rev = "42356de1feef2cd24ab06f49a2f89659f2be4ae6"
+rev = "88ccf53a2616c085498163f1057c3a3f4160c149"
 
 # Mathlib v4.36.0 (fc4f59e), the pin of lean-pool and of Commutator-IO/GrothendieckArchivesProofs.
 # Declared last, so that this pin is the workspace's.

@@ -7,11 +7,10 @@ module
 
 public import PaviotBridges.Paviot2026.Categorical
 public import PaviotBridges.Paviot2026.Classifying
+public import PaviotBridges.Paviot2026.ClassifyingManySorted
 public import PaviotBridges.Paviot2026.ClassifyingMorita
 public import PaviotBridges.Paviot2026.ClassifyingEncode
 public import PaviotBridges.Paviot2026.ClassifyingRoundTrip
-public import PaviotBridges.Paviot2026.ClassifyingCongr
-public import PaviotBridges.Paviot2026.ClassifyingNatural
 public import PaviotBridges.Paviot2026.ClassifyingUnconditional
 public import PaviotBridges.Paviot2026.PartMaterial
 public import PaviotBridges.Paviot2026.PedagogicalChecks
